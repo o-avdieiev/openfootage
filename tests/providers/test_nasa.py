@@ -137,7 +137,7 @@ class TestNasaContract(ProviderContract):
         await provider.search(search_request(size=500))
         assert route.calls.last.request.url.params["page_size"] == "100"
 
-    async def test_non_video_record_is_unusable_and_bad_ids_are_skipped(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+    async def test_non_video_record_and_bad_ids_are_unusable(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         body = load("search_credits.json")
         items = body["collection"]["items"]
         items[0]["data"][0]["media_type"] = "image"
@@ -145,9 +145,10 @@ class TestNasaContract(ProviderContract):
         items[2] = {"href": "no data"}
         page = await self.search_with(provider, respx_mock, body)
         assert page.native_count == 5
-        assert len(page.clips) == 3
+        assert len(page.clips) == 5
         assert page.clips[0].unusable_reason == "not a video (image)"
-        assert all(c.unusable_reason is None for c in page.clips[1:])
+        assert [c.unusable_reason for c in page.clips[1:3]] == ["unusable record", "unusable record"]
+        assert all(c.unusable_reason is None for c in page.clips[3:])
 
     async def test_missing_title_falls_back_to_id(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         body = load("search_credits.json")

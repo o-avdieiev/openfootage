@@ -29,7 +29,7 @@ observed on 2026-12-19).
   start with a digit (`10:30`) are kept.
 - `query.pages` is unordered; pages are sorted by `index` (search rank). `native_count` is the number of pages
   returned. A page without `imageinfo` becomes a clip with `unusable_reason="no imageinfo"`; a page whose
-  `mediatype` is not `VIDEO` gets `unusable_reason="not a video (…)"`. A page without a title is skipped but counted.
+  `mediatype` is not `VIDEO` gets `unusable_reason="not a video (…)"`. A page without a title, or a malformed record, becomes an unusable placeholder clip (never dropped).
 - The result is exhausted when the response has no `continue.gsroffset`. A body without `query` is an empty,
   exhausted page.
 - Paging: offsets up to 10,000 (verified: `gsroffset=9990&gsrlimit=50` returns 10 results and no continuation;

@@ -36,7 +36,7 @@ the Scraping API). openfootage therefore uses conservative settings:
   `OR`, `NOT` are lowercased, so `title:foo` is searched literally and users cannot add field queries. A blank query
   searches the collections only.
 - `native_count` is the number of returned docs. A doc without an identifier, or whose identifier does not match the
-  clip id pattern, is skipped but still counted. The page is exhausted when it is short or reaches `numFound`.
+  clip id pattern, becomes an unusable placeholder clip (never dropped, so positions stay exact). The page is exhausted when it is short or reaches `numFound`.
 - HTTP **507** or an `error` body containing `DEEP_PAGING` → exhausted page with a `DEEP_PAGING_LIMIT` warning. Any
   other `error` body (served with HTTP 200, e.g. `[BACKEND_ERROR] …` or a query syntax message) is never cached, is
   retried like a 503 and then raised as `UPSTREAM_ERROR`.

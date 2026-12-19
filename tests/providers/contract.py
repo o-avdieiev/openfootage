@@ -109,7 +109,7 @@ class ProviderContract(ABC):
     async def test_search_fixture_maps_clips(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         page = await self.search_with(provider, respx_mock, self.search_fixture())
         assert page.clips
-        assert len(page.clips) <= page.native_count
+        assert len(page.clips) == page.native_count
         for clip in page.clips:
             assert clip.source == provider.info.id
             assert clip.title
@@ -180,14 +180,17 @@ class ProviderContract(ABC):
             page = await self.search_with(provider, respx_mock, body)
             assert page.exhausted or page.native_count > 0
 
-    async def test_native_count_counts_dropped_items(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+    async def test_unusable_record_becomes_unusable_clip(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        """Providers never drop a record: one clip per native record keeps cursor positions exact."""
         body, native_records = self.unusable_item_fixture()
         page = await self.search_with(provider, respx_mock, body)
         assert page.native_count == native_records
-        if len(page.clips) == native_records:
-            assert any(clip.unusable_reason for clip in page.clips)
-        else:
-            assert len(page.clips) == native_records - 1
+        assert len(page.clips) == native_records
+        assert any(clip.unusable_reason for clip in page.clips)
+
+    async def test_one_clip_per_native_record(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        page = await self.search_with(provider, respx_mock, self.search_fixture())
+        assert len(page.clips) == page.native_count
 
     async def test_mid_page_offset_maps_to_native_params(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         size = min(10, provider.info.max_page_size)

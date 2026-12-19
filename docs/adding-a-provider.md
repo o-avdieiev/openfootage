@@ -25,7 +25,7 @@ Sources that need an API key are planned for v0.2. The plumbing (`requires_key`,
 
 ## Rules
 
-- **Never drop native results.** If a record cannot be offered (not a video, missing fields), return it as a `Clip` with `unusable_reason` set; the service hides it as `filtered`. If you must skip a record, still count it in `native_count`.
+- **Never drop native results.** If a record cannot be offered (not a video, missing fields), return it as a `Clip` with `unusable_reason` set; the service hides it as `filtered`. A record you cannot map at all (no or unsafe id, wrong shape) becomes `base.unusable_clip(info, position, reason)`, so a page always holds exactly one clip per native record (`len(clips) == native_count`, checked by the contract suite). The service still tolerates a provider that drops records, but it then consumes the whole window and warns (`upstream_error`) about the records it lost and the visible results it had to skip.
 - **Never return an empty page for an error.** Detect error bodies served with HTTP 200 and raise; pass an `accept` check to `HttpClient.get_json` so they are never cached.
 - **A page that is not exhausted must cover at least one native result** (`native_count > 0`).
 - **Map rights with `licenses.py`** (`build_license`, `unknown_license`, `from_cc_url`, `from_commons_code`). Do not set flags by hand. When in doubt, the license is unknown.
@@ -76,6 +76,7 @@ from openfootage.providers.base import (
     ProviderPage,
     ProviderSearch,
     pick_rendition,
+    unusable_clip,
     validate_clip_id,
 )
 
@@ -170,11 +171,11 @@ class ExampleProvider:
         raw_items = body["results"]
         assert isinstance(raw_items, list)
         clips: list[Clip] = []
-        for raw in raw_items:
+        for position, raw in enumerate(raw_items):
             try:
                 clips.append(self._clip(_Item.model_validate(raw)))
             except ValidationError:
-                continue  # skipped, but still counted in native_count below
+                clips.append(unusable_clip(self.info, position, "unparseable record"))  # never dropped
         return ProviderPage(
             clips=tuple(clips),
             native_count=len(raw_items),

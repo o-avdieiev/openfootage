@@ -25,6 +25,7 @@ from openfootage.providers.base import (
     ProviderPage,
     ProviderSearch,
     pick_rendition,
+    unusable_clip,
     validate_clip_id,
 )
 
@@ -234,16 +235,19 @@ class CommonsProvider:
         if response.query is None:
             return ProviderPage(clips=(), native_count=0, exhausted=True)
         raw_pages = response.query.pages
-        pages: list[_Page] = []
+        pages: list[_Page | None] = []
         for raw in raw_pages:
             try:
                 pages.append(_Page.model_validate(raw))
             except ValidationError:
-                continue  # malformed record: counted in native_count, not returned
-        pages.sort(key=lambda p: len(raw_pages) if p.index is None else p.index)
-        clips = tuple(clip for clip in map(self._clip, pages) if clip is not None)
+                pages.append(None)  # malformed record: becomes an unusable placeholder, never dropped
+        pages.sort(key=lambda p: len(raw_pages) if p is None or p.index is None else p.index)
+        clips: list[Clip] = []
+        for position, page in enumerate(pages):
+            clip = self._clip(page) if page is not None else None
+            clips.append(clip if clip is not None else unusable_clip(self.info, position, "unusable record"))
         exhausted = response.continuation is None or "gsroffset" not in response.continuation
-        return ProviderPage(clips=clips, native_count=len(raw_pages), exhausted=exhausted)
+        return ProviderPage(clips=tuple(clips), native_count=len(raw_pages), exhausted=exhausted)
 
     async def details(self, clip_id: str) -> ClipDetails:
         clip_id = validate_clip_id(self.info, clip_id)

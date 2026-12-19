@@ -12,6 +12,7 @@ from openfootage.config import Settings
 from openfootage.cursor import page_window
 from openfootage.errors import ErrorCode, OpenFootageError, SourceWarning
 from openfootage.http import HttpClient, Politeness
+from openfootage.licenses import AttributionParts, unknown_license
 from openfootage.models import Clip, ClipDetails, Rendition, StrictModel
 
 PROTOCOL_VERSION: Final = 1
@@ -116,6 +117,24 @@ def validate_clip_id(info: ProviderInfo, clip_id: str) -> str:
     return normalised
 
 
+def unusable_clip(info: ProviderInfo, position: int, reason: str) -> Clip:
+    """A placeholder for a native record that cannot be mapped (no or unsafe id, wrong shape, not an item).
+
+    Providers return one of these instead of dropping the record, so a page always holds one clip per native record
+    and cursor positions stay exact. Such a clip is always hidden (counted as ``filtered``) and never shown.
+    """
+    title = f"unusable record {position}"
+    parts = AttributionParts(title=title, author=None, source_name=info.name, page_url=info.homepage)
+    return Clip(
+        source=info.id,
+        clip_id=f"unusable-{position}",
+        unusable_reason=reason,
+        title=title,
+        page_url=info.homepage,
+        license=unknown_license(parts),
+    )
+
+
 def _size_key(rendition: Rendition) -> tuple[int, int, int]:
     return (rendition.height or 0, rendition.width or 0, rendition.bytes or 0)
 
@@ -136,9 +155,8 @@ def pick_rendition(renditions: Sequence[Rendition], wanted: str, *, source: str 
 async def fetch_page_window(off: int, size: int, fetch_page: Callable[[int, int], Awaitable[ProviderPage]]) -> ProviderPage:
     """Serve an offset window from a page-based API with at most two page requests.
 
-    ``fetch_page(page_number, page_size)`` returns one native page. Clip positions are assumed to match native
-    positions; a provider that drops items inside a page makes the slice approximate, which the cursor tolerates
-    because such a window is consumed whole.
+    ``fetch_page(page_number, page_size)`` returns one native page with one clip per native record (unmappable
+    records become ``unusable_clip`` placeholders), so slicing clips by native positions is exact.
     """
     clips: list[Clip] = []
     native_count = 0

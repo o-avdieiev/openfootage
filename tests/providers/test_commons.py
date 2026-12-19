@@ -136,10 +136,10 @@ class TestCommonsContract(ProviderContract):
         assert unusable[0].license.confidence is Confidence.UNKNOWN
         assert unusable[0].page_url == "https://commons.wikimedia.org/wiki/File:M%C3%B3nica_Mih%C3%A1novich_experiencia_Apollo_11.webm"
 
-    async def test_page_without_title_is_counted_not_returned(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+    async def test_page_without_title_becomes_unusable(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         page = await self.search_with(provider, respx_mock, search_body(fixture_page(1), {"pageid": 1, "ns": 6, "index": 2}))
         assert page.native_count == 2
-        assert len(page.clips) == 1
+        assert [c.unusable_reason is not None for c in page.clips] == [False, True]
 
     async def test_non_video_mediatype_is_unusable(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         item = fixture_page(1)
@@ -171,7 +171,7 @@ class TestCommonsContract(ProviderContract):
         bad_title = {"pageid": 2, "ns": 6, "index": 2, "title": "File:a/b.webm"}
         page = await self.search_with(provider, respx_mock, search_body(fixture_page(1), "not a page", bad_title))  # type: ignore[arg-type]
         assert page.native_count == 3
-        assert len(page.clips) == 1
+        assert [c.unusable_reason is not None for c in page.clips] == [False, True, True]
 
     async def test_foreign_license_url_falls_back_to_canonical(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         lic = await self.license_of(provider, respx_mock, with_metadata(fixture_page(4), LicenseUrl="https://example.org/by/3.0"))

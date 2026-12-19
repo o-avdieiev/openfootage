@@ -28,6 +28,7 @@ from openfootage.providers.base import (
     ProviderSearch,
     fetch_page_window,
     pick_rendition,
+    unusable_clip,
     validate_clip_id,
 )
 
@@ -228,7 +229,7 @@ class NasaProvider:
         )
 
     def _clip(self, item: _NasaItem, metadata: _Metadata | None = None) -> Clip | None:
-        """Map one record; ``None`` when its id is unsafe (the record still counts in ``native_count``)."""
+        """Map one record; ``None`` when its id is unsafe (search then returns an ``unusable_clip`` placeholder)."""
         data = item.data[0]
         try:
             clip_id = validate_clip_id(self.info, data.nasa_id)
@@ -296,7 +297,11 @@ class NasaProvider:
                 return self._deep_paging_page()
             raise
         collection, raw_items = self._collection(body)
-        clips = [clip for raw in raw_items if (item := self._parse(raw)) is not None and (clip := self._clip(item)) is not None]
+        clips: list[Clip] = []
+        for position, raw in enumerate(raw_items):
+            item = self._parse(raw)
+            clip = self._clip(item) if item is not None else None
+            clips.append(clip if clip is not None else unusable_clip(self.info, position, "unusable record"))
         metadata = collection.get("metadata")
         total = metadata.get("total_hits") if isinstance(metadata, dict) else None
         links = collection.get("links")

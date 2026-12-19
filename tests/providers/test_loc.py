@@ -168,7 +168,7 @@ async def test_unexpected_shape_is_upstream_error(respx_mock: respx.MockRouter) 
 
 
 @pytest.mark.respx(assert_all_mocked=True)
-async def test_result_without_item_id_is_counted_but_skipped(respx_mock: respx.MockRouter) -> None:
+async def test_result_without_item_id_becomes_unusable(respx_mock: respx.MockRouter) -> None:
     body = fixture("search_edison_train.json")
     assert isinstance(body, dict) and isinstance(body["results"], list)
     body["results"].append({"id": "https://www.loc.gov/collections/some-collection/", "title": "A collection"})
@@ -176,7 +176,8 @@ async def test_result_without_item_id_is_counted_but_skipped(respx_mock: respx.M
     respx_mock.get(SEARCH_URL).respond(200, json=body)
     page = await make_provider().search(search_request(size=10))
     assert page.native_count == 7
-    assert len(page.clips) == 5
+    assert len(page.clips) == 7
+    assert [c.unusable_reason for c in page.clips[5:]] == ["not an item record", "not an item record"]
 
 
 @pytest.mark.respx(assert_all_mocked=True)

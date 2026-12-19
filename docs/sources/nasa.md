@@ -35,7 +35,7 @@ Status: implemented (v0.1). Enabled by default. No API key.
 - NASA search has no duration or resolution, so `duration_s` and `height` are unknown in search results and
   duration/height filters cannot be verified for NASA hits. For the same reason a NASA clip and its Internet Archive
   mirror are rarely deduplicated (deduplication needs a duration).
-- Records with an unsafe or missing `nasa_id` are skipped but counted in `native_count`; a record whose
+- Records with an unsafe or missing `nasa_id` become unusable placeholder clips (never dropped); a record whose
   `media_type` is not `video` becomes a clip with `unusable_reason`.
 
 ## License mapping

@@ -266,6 +266,20 @@ async def test_dropped_items_consume_whole_window_and_count_filtered() -> None:
     assert [hit.clip_id for hit in result.hits] == ["a", "c0", "c1"]
     assert result.hidden.filtered == 1
     assert decoded(result.next_cursor)["alpha"]["off"] == 4
+    assert [(w.code, w.source) for w in result.warnings] == [(ErrorCode.UPSTREAM_ERROR, "alpha")]
+    assert "1 of 4 records" in result.warnings[0].message
+
+
+async def test_dropped_items_warn_about_skipped_visible_clips() -> None:
+    script = Script(items=[ScriptedItem(clip_id="a"), ScriptedItem(clip_id="b", dropped=True), *items("c", 5)])
+    other = make_scripted_provider("able", Script(items=items("x", 5)))  # sorts first on rank ties
+    service = make_service(make_scripted_provider("alpha", script, max_page_size=4), other)
+    result = await service.search(q(limit=3))
+    assert "c0" not in [hit.clip_id for hit in result.hits]
+    assert decoded(result.next_cursor)["alpha"]["off"] == 3
+    (warning,) = result.warnings
+    assert warning.source == "alpha"
+    assert "1 visible result in the same page were skipped" in warning.message
 
 
 async def test_empty_non_exhausted_page_is_done_with_warning() -> None:

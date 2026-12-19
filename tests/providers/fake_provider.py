@@ -28,6 +28,7 @@ from openfootage.providers.base import (
     ProviderPage,
     ProviderSearch,
     pick_rendition,
+    unusable_clip,
     validate_clip_id,
 )
 
@@ -133,11 +134,11 @@ class FakeProvider:
         raw_items = body["results"]
         assert isinstance(raw_items, list)
         clips: list[Clip] = []
-        for raw in raw_items:
+        for position, raw in enumerate(raw_items):
             try:
                 clips.append(self._clip(_FakeItem.model_validate(raw)))
             except ValidationError:
-                continue  # unusable record without an id: skipped, but still counted in native_count
+                clips.append(unusable_clip(self.info, position, "unparseable record"))  # never dropped
         total = body.get("total")
         return ProviderPage(
             clips=tuple(clips),

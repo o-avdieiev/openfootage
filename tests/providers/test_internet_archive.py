@@ -174,14 +174,15 @@ class TestInternetArchiveContract(ProviderContract):
         assert clip.title == "NoTitle1950"
         assert clip.description is not None and len(clip.description) == 500
 
-    async def test_invalid_identifier_is_counted_but_skipped(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+    async def test_invalid_identifier_becomes_unusable(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         docs: list[JsonValue] = [
             {"identifier": "../escape", "title": "bad", "collection": ["prelinger"]},
             {"identifier": "good-one", "title": "good", "collection": ["prelinger"]},
         ]
         page = await self.search_with(provider, respx_mock, search_body(*docs))
         assert page.native_count == 2
-        assert [c.clip_id for c in page.clips] == ["good-one"]
+        assert [c.unusable_reason for c in page.clips] == ["unsafe identifier", None]
+        assert page.clips[1].clip_id == "good-one"
 
     async def test_exhausted_when_last_page_reaches_num_found(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         docs: list[JsonValue] = [{"identifier": f"item-{i}", "title": f"t{i}", "collection": ["prelinger"]} for i in range(10)]

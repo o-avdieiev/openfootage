@@ -48,6 +48,13 @@ def _warning(error: OpenFootageError, source: str) -> SourceWarning:
     return warning if warning.source is not None else warning.model_copy(update={"source": source})
 
 
+def _dropped_warning(source: str, dropped: int, native: int, skipped: int) -> SourceWarning:
+    detail = f"{dropped} of {native} records in this page could not be used"
+    if skipped:
+        detail += f"; {skipped} visible result{'s' if skipped != 1 else ''} in the same page were skipped"
+    return ProviderError(ErrorCode.UPSTREAM_ERROR, source=source, detail=detail).to_warning()
+
+
 class FootageService:
     def __init__(self, registry: Registry, http: HttpClient, settings: Settings, *, clock: Callable[[], float] = time.monotonic) -> None:
         self.registry = registry
@@ -162,6 +169,11 @@ class FootageService:
             whole_window = len(group) != item.page.native_count
             consumed = len(group) if whole_window else cursor.consumed_prefix(flags)
             counts: dict[str, int] = {"filtered": item.page.native_count - len(group)}
+            if whole_window:
+                # The protocol asks providers for one clip per native record; a provider that drops records makes
+                # positions ambiguous, so the window is consumed whole and outranked visible clips are lost: say so.
+                skipped = sum(1 for c in group if c.verdict is Verdict.VISIBLE and id(c) not in emitted_ids and id(c) not in duplicate_ids)
+                warnings.append(_dropped_warning(item.source, item.page.native_count - len(group), item.page.native_count, skipped))
             for candidate in group[:consumed]:
                 field = "duplicates" if id(candidate) in duplicate_ids else _HIDDEN_FIELD.get(candidate.verdict)
                 if field is not None:

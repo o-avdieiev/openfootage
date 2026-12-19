@@ -23,6 +23,7 @@ from openfootage.providers.base import (
     ProviderSearch,
     fetch_page_window,
     pick_rendition,
+    unusable_clip,
     validate_clip_id,
 )
 
@@ -419,13 +420,14 @@ class InternetArchiveProvider:
         if not isinstance(response, dict) or not isinstance(docs, list):
             raise ProviderError(ErrorCode.UPSTREAM_ERROR, source=self.info.id, detail="unexpected search response shape")
         clips: list[Clip] = []
-        for raw in docs:
+        for position, raw in enumerate(docs):
             try:
                 doc = _IaDoc.model_validate(raw)
             except ValidationError:
-                continue  # unusable record: skipped, but still counted in native_count
-            if self._valid_id(doc.identifier):
-                clips.append(self._clip(doc))
+                clips.append(unusable_clip(self.info, position, "unparseable record"))
+                continue
+            valid = self._valid_id(doc.identifier)
+            clips.append(self._clip(doc) if valid else unusable_clip(self.info, position, "unsafe identifier"))
         found = response.get("numFound")
         total = found if isinstance(found, int) else None
         exhausted = len(docs) < rows or (total is not None and (page - 1) * rows + len(docs) >= total)

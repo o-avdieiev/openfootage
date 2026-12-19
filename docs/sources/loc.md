@@ -38,8 +38,8 @@ by the shared HTTP client and then reported as `rate_limited`.
   `fetch_page_window` (page-based, at most two requests per window).
 - `native_count = len(results)`; the page is exhausted when `pagination.next` is null; `total = pagination.of`.
 - `clip_id` = `<id>` from the result `id` URL `http://www.loc.gov/item/<id>/` (ids look like `00694211`,
-  `2021689967`, `afc2001001.105051`, `video-12402`). Results that are not items (no `/item/` URL) are skipped but
-  still counted in `native_count`.
+  `2021689967`, `afc2001001.105051`, `video-12402`). Results that are not items (no `/item/` URL) become unusable
+  placeholder clips, so positions match native positions.
 - Results whose `online_format` lacks `video` (for example audio-only oral histories) are kept as clips with
   `unusable_reason="not a video (<formats>)"`; the service hides them as `filtered`.
 - `title`; `date`; `creator = contributor[0]` (lower-cased by the search index); `description = description[0]`

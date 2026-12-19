@@ -27,6 +27,7 @@ from openfootage.providers.base import (
     ProviderSearch,
     fetch_page_window,
     pick_rendition,
+    unusable_clip,
     validate_clip_id,
 )
 
@@ -248,13 +249,13 @@ class LocProvider:
         except ValidationError:
             raise ProviderError(ErrorCode.UPSTREAM_ERROR, source=self.info.id, detail="unexpected search response shape") from None
         clips: list[Clip] = []
-        for raw in parsed.results:
+        for position, raw in enumerate(parsed.results):
             try:
                 clip = self._clip(_Result.model_validate(raw))
             except ValidationError:
                 clip = None
-            if clip is not None:  # records that are not items are skipped, but still counted in native_count
-                clips.append(clip)
+            # Records that are not items become unusable placeholders, so positions match native positions.
+            clips.append(clip if clip is not None else unusable_clip(self.info, position, "not an item record"))
         return ProviderPage(
             clips=tuple(clips),
             native_count=len(parsed.results),
