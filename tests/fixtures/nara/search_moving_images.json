@@ -1,0 +1,545 @@
+{
+  "body": {
+    "hits": {
+      "total": {
+        "value": 1834,
+        "relation": "eq"
+      },
+      "max_score": 12.5,
+      "hits": [
+        {
+          "_index": "records",
+          "_id": "100000001",
+          "_score": 12.5,
+          "_source": {
+            "record": {
+              "naId": 100000001,
+              "title": "Army Signal Corps footage of a field hospital",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Moving Images"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Army. Office of the Chief Signal Officer. 1917-1964",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 305255
+                }
+              ],
+              "productionDates": [
+                {
+                  "logicalDate": "1945-06-12",
+                  "year": 1945,
+                  "month": 6,
+                  "day": 12
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description of army signal corps footage of a field hospital.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000001-1",
+                  "objectType": "Video (.mp4)",
+                  "objectFilename": "100000001.mp4",
+                  "objectFileSize": 734003200,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000001/100000001.mp4",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000001.jpg"
+                },
+                {
+                  "objectId": "100000001-2",
+                  "objectType": "Image (JPG)",
+                  "objectFilename": "100000001.jpg",
+                  "objectFileSize": 20000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/images/100000001.jpg"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000002",
+          "_score": 12.5,
+          "_source": {
+            "record": {
+              "naId": 100000002,
+              "title": "Universal Newsreel, Volume 18, Release 466",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Moving Images"
+              ],
+              "creators": [
+                {
+                  "heading": "Universal Pictures Company, Inc. 1936-",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 305255
+                }
+              ],
+              "productionDates": [
+                {
+                  "logicalDate": "1945-01-01",
+                  "year": 1945
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description of universal newsreel, volume 18, release 466.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000002-1",
+                  "objectType": "Video (.mp4)",
+                  "objectFilename": "100000002.mp4",
+                  "objectFileSize": 401000000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000002/100000002.mp4",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000002.jpg"
+                }
+              ],
+              "useRestriction": {
+                "status": "Restricted - Partly",
+                "note": "Some or all of the images in this series may be subject to copyright or other intellectual property restrictions.",
+                "specificUseRestrictions": [
+                  "Copyright"
+                ]
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000003",
+          "_score": 12.5,
+          "_source": {
+            "record": {
+              "naId": 100000003,
+              "title": "Highlights of the 1952 Olympic trials",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Moving Images"
+              ],
+              "creators": [
+                {
+                  "heading": "Example Sports Films Inc.",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 305255
+                }
+              ],
+              "productionDates": [
+                {
+                  "logicalDate": "1945-06-12",
+                  "year": 1945,
+                  "month": 6,
+                  "day": 12
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description of highlights of the 1952 olympic trials.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000003-1",
+                  "objectType": "Video (.mov)",
+                  "objectFilename": "100000003.mov",
+                  "objectFileSize": 150000000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000003/100000003.mov",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000003.jpg"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted",
+                "note": "© 1952 Example Sports Films Inc. Reproduced with permission."
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000004",
+          "_score": 12.5,
+          "_source": {
+            "record": {
+              "naId": 100000004,
+              "title": "Interview with a returning veteran",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Moving Images"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Army. Office of the Chief Signal Officer. 1917-1964",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 305255
+                }
+              ],
+              "productionDates": [
+                {
+                  "logicalDate": "1945-06-12",
+                  "year": 1945,
+                  "month": 6,
+                  "day": 12
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description of interview with a returning veteran.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000004-1",
+                  "objectType": "Video (.mp4)",
+                  "objectFilename": "100000004.mp4",
+                  "objectFileSize": 99000000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000004/100000004.mp4",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000004.jpg"
+                }
+              ],
+              "useRestriction": {
+                "status": "Restricted - Possibly"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000005",
+          "_score": 12.5,
+          "_source": {
+            "record": {
+              "naId": 100000005,
+              "title": "Home movies of a naval officer's family",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Moving Images"
+              ],
+              "creators": [
+                {
+                  "heading": "Smith, John, 1910-1990",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 305255
+                }
+              ],
+              "productionDates": [
+                {
+                  "logicalDate": "1945-06-12",
+                  "year": 1945,
+                  "month": 6,
+                  "day": 12
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description of home movies of a naval officer's family.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000005-1",
+                  "objectType": "Video (.mp4)",
+                  "objectFilename": "100000005.mp4",
+                  "objectFileSize": 120000000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000005/100000005.mp4",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000005.jpg"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted",
+                "specificUseRestrictions": [
+                  "Donor Restrictions"
+                ]
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000006",
+          "_score": 12.5,
+          "_source": {
+            "record": {
+              "naId": 100000006,
+              "title": "Reel of an untitled training film",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Moving Images"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Army. Office of the Chief Signal Officer. 1917-1964",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 305255
+                }
+              ],
+              "productionDates": [
+                {
+                  "logicalDate": "1945-06-12",
+                  "year": 1945,
+                  "month": 6,
+                  "day": 12
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description of reel of an untitled training film.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000006-1",
+                  "objectType": "Video (.mp4)",
+                  "objectFilename": "100000006.m4v",
+                  "objectFileSize": 55000000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000006/100000006.m4v",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000006.jpg"
+                }
+              ]
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000007",
+          "_score": 12.5,
+          "_source": {
+            "record": {
+              "naId": 100000007,
+              "title": "Still photograph of a newsreel cameraman",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Moving Images"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Army. Office of the Chief Signal Officer. 1917-1964",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 305255
+                }
+              ],
+              "productionDates": [
+                {
+                  "logicalDate": "1945-06-12",
+                  "year": 1945,
+                  "month": 6,
+                  "day": 12
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description of still photograph of a newsreel cameraman.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000007-1",
+                  "objectType": "Image (JPG)",
+                  "objectFilename": "100000007.jpg",
+                  "objectFileSize": 20000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/images/100000007.jpg"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000008",
+          "_score": 12.5,
+          "_source": {
+            "record": {
+              "naId": 100000008,
+              "title": "Presidential library film hosted elsewhere",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Moving Images"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Army. Office of the Chief Signal Officer. 1917-1964",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 305255
+                }
+              ],
+              "productionDates": [
+                {
+                  "logicalDate": "1945-06-12",
+                  "year": 1945,
+                  "month": 6,
+                  "day": 12
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description of presidential library film hosted elsewhere.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000008-1",
+                  "objectType": "Video (.mp4)",
+                  "objectFilename": "100000008.mp4",
+                  "objectFileSize": 66000000,
+                  "objectUrl": "http://www.reaganlibrary.archives.gov/video/100000008.mp4",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000008.jpg"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000009",
+          "_score": 12.5,
+          "_source": {
+            "record": {
+              "naId": 100000009,
+              "title": "Navy film report in two reels",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Moving Images"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Navy. 1798-",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 305255
+                }
+              ],
+              "productionDates": [
+                {
+                  "logicalDate": "1952-03-01",
+                  "year": 1952,
+                  "month": 3
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description of navy film report in two reels.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000009-1",
+                  "objectType": "Video (.mp4)",
+                  "objectFilename": "100000009-reel1.mp4",
+                  "objectFileSize": 300000000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000009/100000009-reel1.mp4",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000009.jpg"
+                },
+                {
+                  "objectId": "100000009-2",
+                  "objectType": "Video (.mp4)",
+                  "objectFilename": "100000009-reel2.mp4",
+                  "objectFileSize": 280000000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000009/100000009-reel2.mp4",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000009.jpg"
+                },
+                {
+                  "objectId": "100000009-3",
+                  "objectType": "Video (.mp4)",
+                  "objectFilename": "100000009-reel1.mp4",
+                  "objectFileSize": 300000000,
+                  "objectUrl": "http://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000009/100000009-reel1.mp4",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000009.jpg"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000010",
+          "_score": 12.5,
+          "_source": {
+            "record": {
+              "naId": 100000010,
+              "title": "Coast Guard cutter on ice patrol",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Moving Images"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of Homeland Security. U.S. Coast Guard. 2003-",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 305255
+                }
+              ],
+              "productionDates": [
+                {
+                  "logicalDate": "1961-01-01",
+                  "year": 1961
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description of coast guard cutter on ice patrol.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000010-1",
+                  "objectType": "Video (.mp4)",
+                  "objectFilename": "100000010.mp4",
+                  "objectFileSize": 250000000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000010/100000010.mp4",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000010.jpg"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

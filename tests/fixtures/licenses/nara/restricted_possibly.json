@@ -1,0 +1,60 @@
+{
+  "note": "synthetic (documented schema): Restricted - Possibly, no note",
+  "input": {
+    "naId": 100000004,
+    "title": "Interview with a returning veteran",
+    "levelOfDescription": "item",
+    "generalRecordsTypes": [
+      "Moving Images"
+    ],
+    "creators": [
+      {
+        "heading": "Department of the Army. Office of the Chief Signal Officer. 1917-1964",
+        "creatorType": "Most Recent",
+        "authorityType": "organization",
+        "naId": 305255
+      }
+    ],
+    "productionDates": [
+      {
+        "logicalDate": "1945-06-12",
+        "year": 1945,
+        "month": 6,
+        "day": 12
+      }
+    ],
+    "scopeAndContentNote": "Synthetic description of interview with a returning veteran.",
+    "accessRestriction": {
+      "status": "Unrestricted"
+    },
+    "digitalObjects": [
+      {
+        "objectId": "100000004-1",
+        "objectType": "Video (.mp4)",
+        "objectFilename": "100000004.mp4",
+        "objectFileSize": 99000000,
+        "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000004/100000004.mp4",
+        "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000004.jpg"
+      }
+    ],
+    "useRestriction": {
+      "status": "Restricted - Possibly"
+    }
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Interview with a returning veteran\" — National Archives (NAID 100000004), https://catalog.archives.gov/id/100000004 (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": "Restricted - Possibly"
+  }
+}
