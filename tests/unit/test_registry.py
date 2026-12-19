@@ -12,6 +12,7 @@ from openfootage.providers import BUILTIN_PROVIDERS
 from openfootage.providers.base import ProviderFactory, ProviderInfo
 from openfootage.registry import ENTRY_POINT_GROUP, Registry, default_entry_points
 from tests.providers.fake_provider import Script, make_scripted_provider
+from tests.providers.stub_provider import make_stub_provider
 
 BUILTIN_IDS = {"nasa", "commons", "internet_archive", "loc"}
 
@@ -58,17 +59,20 @@ def test_builtin_tuple_loads() -> None:
 
 
 def test_stubs_report_not_implemented() -> None:
-    for row in load().sources().sources:
+    stubs = (make_stub_provider("stub_a"), make_stub_provider("stub_b", default_enabled=False))
+    rows = load(builtins=stubs).sources().sources
+    assert [row.id for row in rows] == ["stub_a", "stub_b"]
+    for row in rows:
         assert row.enabled is False
         assert row.disabled_reason == "not implemented yet"
 
 
 def test_stubs_are_excluded_requested_stub_is_disabled_and_never_searched() -> None:
     script = Script()
-    registry = load(builtins=(*BUILTIN_PROVIDERS, make_scripted_provider("live", script)))
+    registry = load(builtins=(make_stub_provider("stub"), make_scripted_provider("live", script)))
     assert registry.resolve_sources(None) == ("live",)
     with pytest.raises(OpenFootageError) as exc:
-        registry.resolve_sources(["nasa"])
+        registry.resolve_sources(["stub"])
     assert exc.value.code is ErrorCode.SOURCE_DISABLED
     assert "not implemented yet" in exc.value.model_message()
     assert script.calls == []
@@ -177,9 +181,9 @@ def test_enabled_sources_overrides_defaults() -> None:
 
 
 def test_enabled_sources_cannot_enable_a_stub() -> None:
-    registry = load(Settings(enabled_sources=("loc",)))
+    registry = load(Settings(enabled_sources=("stub",)), builtins=(make_stub_provider("stub"),))
     assert registry.resolve_sources(None) == ()
-    row = next(r for r in registry.sources().sources if r.id == "loc")
+    row = next(r for r in registry.sources().sources if r.id == "stub")
     assert row.disabled_reason == "not implemented yet"
 
 

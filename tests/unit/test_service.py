@@ -15,11 +15,11 @@ from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
 from openfootage.http import HttpClient, create_client
 from openfootage.models import Confidence, HiddenCounts, Origin, Rendition, SearchQuery, SearchResult
-from openfootage.providers import BUILTIN_PROVIDERS
 from openfootage.providers.base import ProviderFactory, ProviderSearch
 from openfootage.registry import Registry
 from openfootage.service import FootageService
 from tests.providers.fake_provider import API, FakeProvider, Script, ScriptedItem, make_scripted_provider
+from tests.providers.stub_provider import make_stub_provider
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "openfootage"
 
@@ -385,16 +385,17 @@ async def test_unverified_filters_reported_on_hits() -> None:
 
 
 async def test_disabled_source_requested() -> None:
-    service = make_service(*BUILTIN_PROVIDERS, make_scripted_provider("alpha", Script(items=items("a", 1))))
+    service = make_service(make_stub_provider("stub"), make_scripted_provider("alpha", Script(items=items("a", 1))))
     with pytest.raises(OpenFootageError) as exc:
-        await service.search(q(sources=["loc"]))
+        await service.search(q(sources=["stub"]))
     assert exc.value.code is ErrorCode.SOURCE_DISABLED
     rows = (await service.list_sources()).sources
-    assert {row.id for row in rows} == {"nasa", "commons", "internet_archive", "loc", "alpha"}
+    assert {row.id for row in rows} == {"stub", "alpha"}
 
 
 async def test_no_enabled_sources_returns_empty_result() -> None:
-    result = await make_service(*BUILTIN_PROVIDERS).search(q())
+    optin = make_scripted_provider("optin", Script(items=items("o", 1)), default_enabled=False)
+    result = await make_service(make_stub_provider("stub_a"), make_stub_provider("stub_b"), optin).search(q())
     assert result.hits == ()
     assert result.next_cursor is None
 
