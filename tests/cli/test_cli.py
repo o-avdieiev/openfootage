@@ -55,6 +55,20 @@ def alpha_items() -> list[ScriptedItem]:
 
 
 @pytest.fixture(autouse=True)
+def restore_logging() -> Iterator[None]:
+    """CLI runs configure logging against CliRunner's temporary streams; never leak that into later tests."""
+    import logging
+
+    root = logging.getLogger()
+    saved_handlers = list(root.handlers)
+    saved_levels = {name: logging.getLogger(name).level for name in ("openfootage", "httpx", "httpcore")}
+    yield
+    root.handlers[:] = saved_handlers
+    for name, level in saved_levels.items():
+        logging.getLogger(name).setLevel(level)
+
+
+@pytest.fixture(autouse=True)
 def clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in list(Settings.model_fields):
         monkeypatch.delenv(f"OPENFOOTAGE_{name.upper()}", raising=False)
