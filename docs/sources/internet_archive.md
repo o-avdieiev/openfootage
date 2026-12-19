@@ -35,6 +35,12 @@ the Scraping API). openfootage therefore uses conservative settings:
 - The user query is escaped for Lucene special characters (`+ - & | ! ( ) { } [ ] ^ " ~ * ? : \ /`) and bare `AND`,
   `OR`, `NOT` are lowercased, so `title:foo` is searched literally and users cannot add field queries. A blank query
   searches the collections only.
+- A query of two or more words becomes `title:(<w1> OR <w2> …) AND (<escaped query>) AND …`: every word must occur
+  somewhere (IA's default operator is AND) and at least one in the title. Relevance ordering cannot be used (IA
+  rejects `sort[]=score`, and the default relevance order repeated items across pages in a live check on
+  2026-12-19), and with the downloads sort alone "apollo moon landing" ranked *Experiments in the Revival of
+  Organisms* first. With the title rule the top results were Apollo films (55 → 41 matches); single-word queries are
+  unchanged.
 - `native_count` is the number of returned docs. A doc without an identifier, or whose identifier does not match the
   clip id pattern, becomes an unusable placeholder clip (never dropped, so positions stay exact). The page is exhausted when it is short or reaches `numFound`.
 - HTTP **507** or an `error` body containing `DEEP_PAGING` → exhausted page with a `DEEP_PAGING_LIMIT` warning. Any

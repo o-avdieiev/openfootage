@@ -110,6 +110,17 @@ class TestInternetArchiveContract(ProviderContract):
     def test_escape_query(self, raw: str, escaped: str) -> None:
         assert escape_query(raw) == escaped
 
+    async def test_multi_word_query_needs_a_title_word(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        # Every word in some field (IA's default AND) and at least one in the title: the downloads sort otherwise ranks
+        # popular films that mention the words only in passing ("Experiments in the Revival of Organisms").
+        route = self.route_search(respx_mock, httpx.Response(200, json=self.empty_fixture()))
+        request = ProviderSearch(query="apollo moon landing", offset=0, size=5, filters=MetadataFilters(), deadline=time.monotonic() + 60)
+        await provider.search(request)
+        assert route.calls[0].request.url.params["q"] == (
+            "title:(apollo OR moon OR landing) AND (apollo moon landing) AND "
+            "mediatype:movies AND collection:(prelinger OR FedFlix OR usgovfilms OR nasa)"
+        )
+
     async def test_blank_query_searches_collections_only(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         route = self.route_search(respx_mock, httpx.Response(200, json=self.empty_fixture()))
         request = ProviderSearch(query="   ", offset=0, size=5, filters=MetadataFilters(), deadline=time.monotonic() + 60)

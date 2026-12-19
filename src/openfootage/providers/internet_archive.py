@@ -388,7 +388,14 @@ class InternetArchiveProvider:
     @staticmethod
     def _query(text: str) -> str:
         escaped = escape_query(text)
-        return f"({escaped}) AND {_COLLECTION_FILTER}" if escaped else _COLLECTION_FILTER
+        if not escaped:
+            return _COLLECTION_FILTER
+        words = escaped.split()
+        if len(words) == 1:
+            return f"({escaped}) AND {_COLLECTION_FILTER}"
+        # Results are sorted by downloads (relevance order is not stable across pages), so a multi-word query also
+        # needs one of its words in the title; otherwise popular films that mention the words in passing rank first.
+        return f"title:({' OR '.join(words)}) AND ({escaped}) AND {_COLLECTION_FILTER}"
 
     def _deep_paging_page(self) -> ProviderPage:
         warning = ProviderError(ErrorCode.DEEP_PAGING_LIMIT, source=self.info.id).to_warning()
