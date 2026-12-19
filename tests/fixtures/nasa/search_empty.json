@@ -1,0 +1,10 @@
+{
+ "collection": {
+  "version": "1.1",
+  "href": "http://images-api.nasa.gov/search?q=zzqqxxnotathing&media_type=video&page=1&page_size=20",
+  "items": [],
+  "metadata": {
+   "total_hits": 0
+  }
+ }
+}

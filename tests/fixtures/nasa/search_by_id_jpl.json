@@ -1,0 +1,38 @@
+{
+ "collection": {
+  "version": "1.1",
+  "href": "http://images-api.nasa.gov/search?nasa_id=JPL-20231227-M2020f-0001-Perseverance%20Rover%20Zooms%20in%20on%20Ancient%20Mars%20River&media_type=video",
+  "items": [
+   {
+    "href": "https://images-assets.nasa.gov/video/JPL-20231227-M2020f-0001-Perseverance Rover Zooms in on Ancient Mars River/collection.json",
+    "data": [
+     {
+      "center": "JPL",
+      "date_created": "2023-12-27T00:00:00Z",
+      "description": "After 1,000 Martian days of exploration, NASA’s Perseverance rover is studying rocks that show several eras in the history of a river delta billions of years old. Scientists are investigating this reg … Credit: NASA/JPL-Caltech/ASU/MSSS; ESA/DLR/FU-Berlin",
+      "media_type": "video",
+      "nasa_id": "JPL-20231227-M2020f-0001-Perseverance Rover Zooms in on Ancient Mars River",
+      "title": "Perseverance Rover Zooms in on Ancient Mars River"
+     }
+    ],
+    "links": [
+     {
+      "href": "https://images-assets.nasa.gov/video/JPL-20231227-M2020f-0001-Perseverance Rover Zooms in on Ancient Mars River/JPL-20231227-M2020f-0001-Perseverance Rover Zooms in on Ancient Mars River~thumb.jpg",
+      "rel": "preview",
+      "render": "image",
+      "width": 300,
+      "size": 10000,
+      "height": 168
+     },
+     {
+      "href": "https://images-assets.nasa.gov/video/JPL-20231227-M2020f-0001-Perseverance Rover Zooms in on Ancient Mars River/JPL-20231227-M2020f-0001-Perseverance Rover Zooms in on Ancient Mars River.srt",
+      "rel": "captions"
+     }
+    ]
+   }
+  ],
+  "metadata": {
+   "total_hits": 1
+  }
+ }
+}
