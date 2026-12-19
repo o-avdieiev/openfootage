@@ -42,20 +42,26 @@ Status: implemented (v0.1). Enabled by default. No API key.
 
 - Default: id `LicenseRef-openfootage-us-gov-pd`, basis `us-gov-work`, confidence `source-default`,
   `jurisdiction_note` = the US government work note.
-- `center == "JPL"`: basis `agency-policy`, caveat `contractor_made` (JPL is operated by Caltech), and a note that
-  the work may not be a US government work.
-- Credits are read from the last `Credit:` / `Image credit:` / `Video credit:` line of the description, plus
-  `secondary_creator` and `photographer`, split on `/ , ;` and the word `and`:
-  - tokens naming an organisation in the curated `NON_NASA_ORGS` list (`nasa.py`; ESA, JAXA, CSA, Roscosmos,
-    ISRO, DLR, CNES, SpaceX, Boeing, Lockheed Martin, Northrop Grumman, Blue Origin, Sierra Space, Axiom, ASU,
-    MSSS, SwRI, APL, JHUAPL, University, Getty, AP, Associated Press, Reuters, AFP; whole word, any case) add
-    `third_party_content`;
+- `center == "JPL"`: caveat `contractor_made` (JPL is operated by Caltech).
+- Credits are read from the last `Credit:` / `Image credit:` / `Video credit:` line of the description, every
+  `courtesy (of) …` segment, plus `secondary_creator` and `photographer`, split on `/ , ; &` and the words `and`/`for`
+  (`licenses.credit_caveats`, shared with the Internet Archive `nasa` collection):
+  - tokens naming an organisation in the curated `NON_GOV_ORGS` list (`licenses.py`; ESA, JAXA, CSA, Roscosmos,
+    ISRO, DLR, CNES, SpaceX, Boeing, Lockheed Martin, Northrop Grumman, Blue Origin, Sierra Space, Axiom, ULA /
+    United Launch Alliance, STScI, Rocket Lab, Firefly, Intuitive Machines, Astrobotic, Bigelow, Virgin Galactic,
+    Ball Aerospace, ASU, MSSS, SwRI, APL, JHUAPL, University, Getty, AP, Associated Press, Reuters, AFP; whole word,
+    any case) add `third_party_content`;
   - tokens naming JPL, JPL-Caltech, Caltech or Jet Propulsion Laboratory add `contractor_made`;
   - every other token (NASA, centre codes, personal names such as `NASA/Bill Ingalls`) counts as NASA.
   The list is curated because staff are credited by personal name; an open-ended rule would flag them all.
-- `third_party_content` or `contractor_made` makes `commercial_use` unknown and caps confidence at `inferred`
-  (the shared downgrade rule).
-- Attribution author = the credit line, else `NASA`.
+- A copyright notice (`©`, `(c) <year>`, "copyright" not negated as in "not protected by copyright") in
+  `XMP:Rights` or the description adds `third_party_content`.
+- `third_party_content` or `contractor_made` switches the id to `LicenseRef-openfootage-nasa-media-guidelines`
+  (basis `agency-policy`, `attribution_required=true`, commercial use and derivatives unknown, confidence capped at
+  `inferred`) with a note that the work may not be a US government work. The credit line never says "public domain"
+  for these items.
+- Attribution author = the credit line, else (for downgraded items) the creator field naming the third party,
+  else `NASA`.
 - `source_statement` = `XMP:Rights` from `metadata.json`, in details only.
 - Downgrade rate over the recorded search fixtures: 9 of 21 records (8 JPL records, 1 crediting Northrop Grumman).
   The fixtures lean towards Mars missions, so treat this as an upper-range example, not a library-wide figure.

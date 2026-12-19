@@ -1,0 +1,19 @@
+{
+  "origin": "synthetic, v0.1 code review scenario",
+  "doc": {
+    "collection": [
+      "FedFlix"
+    ],
+    "creator": "Food and Drug Administration",
+    "identifier": "gov.x1",
+    "licenseurl": "http://creativecommons.org/licenses/by-nc/3.0/",
+    "title": "Gov id with NC licence"
+  },
+  "expected": {
+    "id": "CC-BY-NC-3.0",
+    "basis": "cc-license",
+    "confidence": "uploader-asserted",
+    "commercial_use": false,
+    "caveats": []
+  }
+}

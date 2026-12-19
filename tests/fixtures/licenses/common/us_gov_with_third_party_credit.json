@@ -18,23 +18,23 @@
     }
   },
   "expected": {
-    "id": "LicenseRef-openfootage-us-gov-pd",
+    "id": "LicenseRef-openfootage-gov-hosted",
     "url": null,
     "version": null,
-    "basis": "us-gov-work",
+    "basis": "agency-policy",
     "confidence": "inferred",
     "commercial_use": null,
-    "derivatives_allowed": true,
-    "attribution_required": false,
-    "share_alike": false,
-    "jurisdiction_note": "Public domain in the United States as a US government work (17 U.S.C. §105); status elsewhere may differ.",
+    "derivatives_allowed": null,
+    "attribution_required": true,
+    "share_alike": null,
+    "jurisdiction_note": "Hosted by a US government agency but credited to or made by another party; it may not be a US government work, and that party may hold rights.",
     "caveats": [
       "no_endorsement",
       "publicity_likeness",
       "third_party_content",
       "trademark_insignia"
     ],
-    "attribution_text": "\"Mars sample return\" — courtesy NASA/ESA, via NASA (public domain, US government work). Source: https://images.nasa.gov/details/x",
+    "attribution_text": "\"Mars sample return\" — courtesy NASA/ESA, via NASA (hosted by a US government agency, not confirmed as a US government work). Source: https://images.nasa.gov/details/x",
     "alternatives": [],
     "source_statement": null
   }

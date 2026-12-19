@@ -1,0 +1,19 @@
+{
+  "origin": "synthetic, v0.1 code review scenario",
+  "doc": {
+    "collection": [
+      "usgovfilms"
+    ],
+    "creator": "United States. Navy",
+    "identifier": "NavyInCopyright",
+    "possible-copyright-status": "http://rightsstatements.org/vocab/InC/1.0/",
+    "title": "Navy film in copyright"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "caveats": []
+  }
+}

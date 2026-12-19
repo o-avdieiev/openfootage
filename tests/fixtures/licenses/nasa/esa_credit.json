@@ -29,23 +29,23 @@
     ]
   },
   "expected": {
-    "id": "LicenseRef-openfootage-us-gov-pd",
+    "id": "LicenseRef-openfootage-nasa-media-guidelines",
     "url": null,
     "version": null,
-    "basis": "us-gov-work",
+    "basis": "agency-policy",
     "confidence": "inferred",
     "commercial_use": null,
-    "derivatives_allowed": true,
-    "attribution_required": false,
-    "share_alike": false,
-    "jurisdiction_note": "Public domain in the United States as a US government work (17 U.S.C. §105); status elsewhere may differ.",
+    "derivatives_allowed": null,
+    "attribution_required": true,
+    "share_alike": null,
+    "jurisdiction_note": "Credited to an organisation other than NASA, or carries a copyright notice; that party may hold rights, and the work may not be a US government work.",
     "caveats": [
       "publicity_likeness",
       "trademark_insignia",
       "third_party_content",
       "no_endorsement"
     ],
-    "attribution_text": "\"James Webb Space Telescope Mirror Alignment Update\" — courtesy ESA/NASA, via NASA (public domain, US government work). Source: https://images.nasa.gov/details/GSFC_20220315_Webb_Alignment_Briefing",
+    "attribution_text": "\"James Webb Space Telescope Mirror Alignment Update\" — courtesy ESA/NASA, via NASA (NASA media guidelines; not confirmed as a US government work). Source: https://images.nasa.gov/details/GSFC_20220315_Webb_Alignment_Briefing",
     "alternatives": [],
     "source_statement": null
   }

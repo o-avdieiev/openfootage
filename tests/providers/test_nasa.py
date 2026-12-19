@@ -8,6 +8,7 @@ import pytest
 import respx
 from pydantic import JsonValue
 
+from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError
 from openfootage.http import HttpClient
@@ -389,7 +390,7 @@ def test_credit_line(description: str | None, expected: str | None) -> None:
     ],
 )
 def test_credit_caveats(credits: list[str | None], expected: set[Caveat]) -> None:
-    assert nasa.credit_caveats(credits) == expected
+    assert licenses.credit_caveats(credits) == expected
 
 
 # --- license goldens -------------------------------------------------------------------------------------------
@@ -441,3 +442,71 @@ def test_downgrade_rate_over_recorded_fixtures() -> None:
     ]
     downgraded = [lic for lic in licenses if lic.commercial_use is None]
     assert (len(downgraded), len(licenses)) == (9, 21)
+
+
+# --- review fixes: JPL / contractor / third-party licences ---------------------------------------------------------
+
+
+def _license_for(**data: str) -> License:
+    record: dict[str, str] = {"nasa_id": "review-1", "title": "T", "media_type": "video", **data}
+    provider = NasaProvider.__new__(NasaProvider)
+    clip = provider._clip(nasa._NasaItem.model_validate({"data": [record]}))
+    assert clip is not None
+    return clip.license
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"center": "JPL", "description": "Rover. Credit: NASA/JPL-Caltech"},
+        {"center": "KSC", "description": "Launch. Credit: NASA/JPL-Caltech"},
+        {"center": "GSFC", "description": "Image courtesy of ESA/Hubble."},
+        {"center": "KSC", "description": "Atlas V launch. Image credit: ULA"},
+        {"center": "GSFC", "description": "Webb image. Credit: NASA, ESA, CSA, STScI"},
+    ],
+)
+def test_contractor_or_partner_credit_is_not_us_gov_pd(data: dict[str, str]) -> None:
+    lic = _license_for(**data)
+    assert lic.id == licenses.NASA_MEDIA_GUIDELINES
+    assert lic.basis is RightsBasis.AGENCY_POLICY
+    assert lic.commercial_use is None
+    assert lic.derivatives_allowed is None
+    assert lic.attribution_required is True
+    assert lic.confidence is Confidence.INFERRED
+    assert "public domain" not in lic.attribution_text.lower()
+    assert lic.caveats & {Caveat.CONTRACTOR_MADE, Caveat.THIRD_PARTY_CONTENT}
+
+
+def test_plain_nasa_credit_stays_us_gov_pd() -> None:
+    lic = _license_for(center="JSC", description="Spacewalk. Credit: NASA/Bill Ingalls")
+    assert lic.id == licenses.US_GOV_PD
+    assert lic.commercial_use is True
+
+
+def test_xmp_rights_copyright_is_third_party() -> None:
+    provider = NasaProvider.__new__(NasaProvider)
+    item = nasa._NasaItem.model_validate({"data": [{"nasa_id": "review-2", "title": "T", "media_type": "video", "center": "KSC"}]})
+    clip = provider._clip(item, nasa._Metadata({"XMP:Rights": "Copyright SpaceX"}))
+    assert clip is not None
+    assert Caveat.THIRD_PARTY_CONTENT in clip.license.caveats
+    assert clip.license.commercial_use is None
+    assert clip.license.id == licenses.NASA_MEDIA_GUIDELINES
+
+
+def test_description_copyright_notice_is_third_party() -> None:
+    lic = _license_for(center="KSC", description="Footage © 2019 Blue Sky Films, used with permission.")
+    assert Caveat.THIRD_PARTY_CONTENT in lic.caveats
+
+
+def test_not_protected_by_copyright_phrase_stays_nasa() -> None:
+    lic = _license_for(center="KSC", description="NASA material is not protected by copyright unless noted.")
+    assert lic.id == licenses.US_GOV_PD
+
+
+def test_description_is_html_stripped_and_capped() -> None:
+    provider = NasaProvider.__new__(NasaProvider)
+    record = {"nasa_id": "review-3", "title": "T", "media_type": "video", "description": "<p>Hello <b>world</b></p>" + "x" * 2000}
+    clip = provider._clip(nasa._NasaItem.model_validate({"data": [record]}))
+    assert clip is not None and clip.description is not None
+    assert clip.description.startswith("Hello world")
+    assert len(clip.description) <= 500

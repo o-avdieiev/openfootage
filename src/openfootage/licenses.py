@@ -26,9 +26,62 @@ PD_MARK: Final = "LicenseRef-openfootage-pd-mark"
 PD_UNSPECIFIED: Final = "LicenseRef-openfootage-pd-unspecified"
 RS_NOC_US: Final = "LicenseRef-openfootage-rs-noc-us"
 NO_KNOWN_RESTRICTIONS: Final = "LicenseRef-openfootage-no-known-restrictions"
+# Media on a US government site that is credited to, or made by, someone other than the government: reuse follows the
+# hosting agency's media policy and the credited party's rights, never "US government work".
+GOV_HOSTED: Final = "LicenseRef-openfootage-gov-hosted"
+NASA_MEDIA_GUIDELINES: Final = "LicenseRef-openfootage-nasa-media-guidelines"
 UNKNOWN: Final = "LicenseRef-openfootage-unknown"
 
 US_GOV_NOTE: Final = "Public domain in the United States as a US government work (17 U.S.C. §105); status elsewhere may differ."
+GOV_HOSTED_NOTE: Final = (
+    "Hosted by a US government agency but credited to or made by another party; it may not be a US government work, "
+    "and that party may hold rights."
+)
+
+# Curated organisations that hold their own rights in media hosted by US government agencies (NASA in particular):
+# partner agencies, contractors, universities and wire services. Staff are credited by personal name
+# ("NASA/Bill Ingalls"), so an open rule such as "any token that is not NASA" would flag every staff photographer.
+NON_GOV_ORGS: Final = (
+    "ESA",
+    "JAXA",
+    "CSA",
+    "Roscosmos",
+    "ISRO",
+    "DLR",
+    "CNES",
+    "SpaceX",
+    "Boeing",
+    "Lockheed Martin",
+    "Northrop Grumman",
+    "Blue Origin",
+    "Sierra Space",
+    "Axiom",
+    "ULA",
+    "United Launch Alliance",
+    "STScI",
+    "Space Telescope Science Institute",
+    "Rocket Lab",
+    "Firefly",
+    "Firefly Aerospace",
+    "Intuitive Machines",
+    "Astrobotic",
+    "Bigelow",
+    "Bigelow Aerospace",
+    "Virgin Galactic",
+    "Ball Aerospace",
+    "ASU",
+    "MSSS",
+    "SwRI",
+    "APL",
+    "JHUAPL",
+    "University",
+    "Getty",
+    "AP",
+    "Associated Press",
+    "Reuters",
+    "AFP",
+)
+CONTRACTOR_ORGS: Final = ("JPL", "JPL-Caltech", "Caltech", "Jet Propulsion Laboratory")
 
 _CC_CODES: Final = frozenset({"by", "by-sa", "by-nc", "by-nc-sa", "by-nd", "by-nc-nd"})
 _CC_VERSIONS: Final = frozenset({"1.0", "2.0", "2.5", "3.0", "4.0"})
@@ -37,6 +90,13 @@ _COMMONS_CC_RE: Final = re.compile(r"^cc-(by(?:-nc)?(?:-sa|-nd)?)-(\d\.\d)(?:-(.
 _PD_FREE_IDS: Final = frozenset({"CC0-1.0", "CC-PDDC", PD_MARK, PD_UNSPECIFIED, US_GOV_PD})
 _RS_IDS: Final = frozenset({RS_NOC_US, NO_KNOWN_RESTRICTIONS})
 _DOWNGRADE_CAVEATS: Final = frozenset({Caveat.THIRD_PARTY_CONTENT, Caveat.CONTRACTOR_MADE})
+# Credit (not commercial-use) is all these licences establish: commercial use and derivatives depend on the credited party.
+_CREDIT_ONLY_IDS: Final = frozenset({GOV_HOSTED, NASA_MEDIA_GUIDELINES})
+_NON_GOV_RE: Final = re.compile(r"\b(?:" + "|".join(re.escape(org) for org in NON_GOV_ORGS) + r")\b", re.IGNORECASE)
+_CONTRACTOR_RE: Final = re.compile(r"\b(?:" + "|".join(re.escape(org) for org in CONTRACTOR_ORGS) + r")\b", re.IGNORECASE)
+_TOKEN_SPLIT_RE: Final = re.compile(r"\s*(?:/|,|;|&|\band\b|\bfor\b)\s*", re.IGNORECASE)
+_COPYRIGHT_RE: Final = re.compile(r"©|\(c\)\s*\d{4}|\bcopyright(?:ed)?\b", re.IGNORECASE)
+_NEGATION_RE: Final = re.compile(r"\b(?:not|no|without|non)\b[^.©]{0,40}$", re.IGNORECASE)
 
 _SHORT_NAMES: Final = {
     "CC0-1.0": "CC0 1.0",
@@ -44,6 +104,8 @@ _SHORT_NAMES: Final = {
     PD_MARK: "Public Domain Mark 1.0",
     PD_UNSPECIFIED: "public domain",
     US_GOV_PD: "public domain, US government work",
+    GOV_HOSTED: "hosted by a US government agency, not confirmed as a US government work",
+    NASA_MEDIA_GUIDELINES: "NASA media guidelines; not confirmed as a US government work",
     RS_NOC_US: "No Copyright - United States",
     NO_KNOWN_RESTRICTIONS: "no known restrictions on publication",
 }
@@ -111,6 +173,8 @@ def flags_for(license_id: str, basis: RightsBasis) -> tuple[bool | None, bool | 
         return True, True, False, False
     if license_id in _RS_IDS:
         return True, True, None, None
+    if license_id in _CREDIT_ONLY_IDS:
+        return None, None, True, None
     match = _CC_ID_RE.match(license_id)
     if match is None:
         return None, None, None, None
@@ -142,12 +206,19 @@ def _is_known(license_id: str, basis: RightsBasis) -> bool:
     return flags_for(license_id, basis) != (None, None, None, None)
 
 
-def attribution_text(license_id: str, basis: RightsBasis, url: str | None, short_name: str, parts: AttributionParts) -> str:
-    """Ready-made credit line: TASL for CC licenses, a courtesy credit for public domain, a warning for unknown."""
+def attribution_text(
+    license_id: str, basis: RightsBasis, url: str | None, short_name: str, parts: AttributionParts, *, downgraded: bool = False
+) -> str:
+    """Ready-made credit line: TASL for CC licenses, a courtesy credit for public domain, a warning for unknown.
+
+    A downgraded public-domain claim (third-party or contractor material) never reads "public domain".
+    """
     title = f'"{parts.title}"'
     is_cc = license_id.startswith("CC-") and license_id != "CC-PDDC"
     if not is_cc and (license_id == UNKNOWN or not _is_known(license_id, basis)):
         return f"{title} — {parts.source_name}, {parts.page_url} (license unknown; verify before use)"
+    if downgraded and license_id in _PD_FREE_IDS:
+        short_name = "rights unconfirmed: may contain third-party material; verify before use"
     if is_cc:
         by = f" by {parts.author}" if parts.author else ""
         link = f" ({url})" if url else ""
@@ -163,6 +234,34 @@ def apply_caveat_downgrade(license: License) -> License:
         return license
     confidence = license.confidence if Confidence.INFERRED.at_least(license.confidence) else Confidence.INFERRED
     return license.model_copy(update={"commercial_use": None, "confidence": confidence})
+
+
+def credit_caveats(credits: Iterable[str | None]) -> frozenset[Caveat]:
+    """Classify credit tokens: curated non-government organisations and JPL/Caltech; every other token is the agency's."""
+    caveats: set[Caveat] = set()
+    for credit in credits:
+        for token in _TOKEN_SPLIT_RE.split(credit or ""):
+            if _NON_GOV_RE.search(token):
+                caveats.add(Caveat.THIRD_PARTY_CONTENT)
+            if _CONTRACTOR_RE.search(token):
+                caveats.add(Caveat.CONTRACTOR_MADE)
+    return frozenset(caveats)
+
+
+def has_copyright_notice(text: str | None) -> bool:
+    """A ``©`` / ``(c) <year>`` / "copyright" notice that is not negated ("not protected by copyright")."""
+    if not text:
+        return False
+    for match in _COPYRIGHT_RE.finditer(text):
+        if _NEGATION_RE.search(text[max(0, match.start() - 60) : match.start()]) is None:
+            return True
+    return False
+
+
+def is_restrictive(license_id: str, basis: RightsBasis) -> bool:
+    """The licence itself forbids commercial use or derivatives (NC or ND)."""
+    commercial, derivatives, _attribution, _share_alike = flags_for(license_id, basis)
+    return commercial is False or derivatives is False
 
 
 def _permissiveness(license: License) -> tuple[int, int, int]:
@@ -194,6 +293,14 @@ def build_license(
     source_statement: str | None = None,
     alternatives: Sequence[License] = (),
 ) -> License:
+    caveat_set = frozenset(caveats)
+    downgraded = bool(caveat_set & _DOWNGRADE_CAVEATS)
+    if downgraded and license_id == US_GOV_PD:
+        # Third-party or contractor material on a government site is not a US government work.
+        license_id = GOV_HOSTED
+        basis = RightsBasis.AGENCY_POLICY if basis is RightsBasis.US_GOV_WORK else basis
+        if jurisdiction_note in (None, US_GOV_NOTE):
+            jurisdiction_note = GOV_HOSTED_NOTE
     commercial, derivatives, attribution, share_alike = flags_for(license_id, basis)
     if url is None:
         url = _canonical_url(license_id)
@@ -210,14 +317,18 @@ def build_license(
         attribution_required=attribution,
         share_alike=share_alike,
         jurisdiction_note=jurisdiction_note,
-        caveats=frozenset(caveats),
-        attribution_text=attribution_text(license_id, basis, url, _short_name(license_id), parts),
+        caveats=caveat_set,
+        attribution_text=attribution_text(license_id, basis, url, _short_name(license_id), parts, downgraded=downgraded),
         source_statement=strip_html(source_statement, max_len=300) if source_statement else None,
     )
     license = apply_caveat_downgrade(license)
     if not alternatives:
         return license
-    flat = [license, *(alt.model_copy(update={"alternatives": ()}) for alt in alternatives)]
+    # Caveats describe the material, not one licence: every candidate carries them, so no alternative can undo a downgrade.
+    flat = [license]
+    for alt in alternatives:
+        merged = alt.model_copy(update={"alternatives": (), "caveats": alt.caveats | caveat_set})
+        flat.append(apply_caveat_downgrade(merged))
     primary, rest = most_permissive(flat)
     return primary.model_copy(update={"alternatives": rest})
 

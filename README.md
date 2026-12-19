@@ -28,7 +28,7 @@ openfootage is an [MCP](https://modelcontextprotocol.io) server and a command-li
 
 | id | Source | Default | License notes |
 |---|---|---|---|
-| `nasa` | [NASA Image and Video Library](https://images.nasa.gov) | on | US government works, public domain in the US. NASA insignia, endorsement and likeness rules still apply. JPL and partner material is flagged. |
+| `nasa` | [NASA Image and Video Library](https://images.nasa.gov) | on | US government works, public domain in the US. NASA insignia, endorsement and likeness rules still apply. JPL, contractor and partner material is flagged and reported under NASA's media guidelines (credit required, commercial use unknown). |
 | `commons` | [Wikimedia Commons](https://commons.wikimedia.org) | on | Per-file Creative Commons licenses and public-domain tags, reviewed by the community. |
 | `internet_archive` | [Internet Archive](https://archive.org) | on | Only the Prelinger, FedFlix, US government films and NASA collections. Rights are as asserted by uploaders. |
 | `loc` | [Library of Congress](https://www.loc.gov) | **off** | Search results carry no rights field, so every hit is "unknown" until you open its details. Enable it with `OPENFOOTAGE_ENABLED_SOURCES`. |

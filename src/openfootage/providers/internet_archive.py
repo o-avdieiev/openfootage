@@ -77,6 +77,11 @@ FEDERAL_AGENCIES: Final = (
     "U.S. Information Agency",
 )
 NASA_CAVEATS: Final = frozenset({Caveat.TRADEMARK_INSIGNIA, Caveat.NO_ENDORSEMENT, Caveat.PUBLICITY_LIKENESS})
+DOWNGRADE_CAVEATS: Final = frozenset({Caveat.THIRD_PARTY_CONTENT, Caveat.CONTRACTOR_MADE})
+NASA_PARTNER_NOTE: Final = (
+    "Credited to NASA together with a partner agency, contractor or other organisation; NASA's media guidelines "
+    "generally allow reuse with credit, but the work may not be a US government work."
+)
 RS_NOC_US_NOTE: Final = "No copyright in the United States; status elsewhere may differ."
 
 FIELDS: Final = "identifier,title,description,creator,date,year,licenseurl,possible-copyright-status,rights,collection,runtime"
@@ -97,6 +102,8 @@ _SECONDS: Final = re.compile(r"^\d+(?:\.\d+)?$")
 _RS_URL: Final = re.compile(r"rightsstatements\.org/vocab/([A-Za-z-]+)/", re.IGNORECASE)
 _PUBLIC_DOMAIN_TEXT: Final = re.compile(r"^\s*public domain\.?\s*$", re.IGNORECASE)
 _NASA_WORD: Final = re.compile(r"\bNASA\b")
+# After a federal agency name, these introduce a second party rather than a sub-unit of the agency.
+_MULTI_PARTY: Final = re.compile(r"[,;&+]|\b(?:and|with|by|for)\b", re.IGNORECASE)
 _BASIS_BY_ID: Final = {"CC0-1.0": RightsBasis.CC0, licenses.PD_MARK: RightsBasis.PD_MARK, "CC-PDDC": RightsBasis.PD_UNSPECIFIED}
 
 
@@ -123,10 +130,21 @@ def parse_runtime(value: str | None) -> float | None:
 
 
 def is_federal_creator(creator: str) -> bool:
+    """One creator string that names only a US federal body (a sub-unit such as ``NASA/Johnson Space Center`` is fine).
+
+    A credit that also names another party ("NASA, Lockheed Martin", "U.S. Army and Walt Disney") is not federal.
+    """
     text = creator.strip()
+    if licenses.credit_caveats([text]):
+        return False
     if any(pattern.match(text) for pattern in US_GOV_CREATOR_PATTERNS):
         return True
-    return any(text == agency or (text.startswith(agency) and not text[len(agency)].isalnum()) for agency in FEDERAL_AGENCIES)
+    for agency in FEDERAL_AGENCIES:
+        if text == agency:
+            return True
+        if text.startswith(agency) and not text[len(agency)].isalnum():
+            return _MULTI_PARTY.search(text[len(agency) :]) is None
+    return False
 
 
 class _IaDoc(BaseModel):
@@ -204,6 +222,18 @@ def _is_deep_paging(body: JsonValue | None) -> bool:
     return isinstance(body, dict) and "DEEP_PAGING" in str(body.get("error"))
 
 
+def _is_restrictive(doc: _IaDoc, claim: _Claim | None) -> bool:
+    """The item's own fields say it is not freely usable: an NC/ND licence, an in-copyright or not-evaluated rights
+    statement (anything but NoC-US), or a copyright notice in the rights text. Such a statement always wins over
+    government signals inferred from the collection, identifier or creator."""
+    if claim is not None and licenses.is_restrictive(claim.license_id, claim.basis):
+        return True
+    statement = _RS_URL.search(doc.possible_copyright_status or "")
+    if statement is not None and statement.group(1).upper() != "NOC-US":
+        return True
+    return any(licenses.has_copyright_notice(licenses.strip_html(text)) for text in _as_list(doc.rights))
+
+
 def _claim_from_fields(doc: _IaDoc) -> _Claim | None:
     """The item's own rights fields, in order: licenseurl, possible-copyright-status, a bare "Public Domain" rights text."""
     if doc.licenseurl:
@@ -279,20 +309,34 @@ class InternetArchiveProvider:
         if "prelinger" in collections:
             caveats.add(Caveat.MUSIC_RIGHTS)  # soundtracks are the known risk in Prelinger films, whatever the licence
         claim = _claim_from_fields(doc)
+        restrictive = _is_restrictive(doc, claim)
         creators = _creators(doc)
+        gov: _Claim | None = None
         if collections & GOV_COLLECTIONS:
             # Positive government signals only: these collections also hold state, university and commercial films.
             if doc.identifier.startswith(THIRD_PARTY_ID_PREFIXES):
                 caveats.add(Caveat.THIRD_PARTY_CONTENT)
             elif doc.identifier.startswith(GOV_ID_PREFIXES):
-                claim = _us_gov(Confidence.COLLECTION_DEFAULT)  # outranks any uploader-asserted claim from the item's fields
-            elif any(is_federal_creator(c) for c in creators):
-                claim = _us_gov(Confidence.INFERRED)
+                gov = _us_gov(Confidence.COLLECTION_DEFAULT)  # outranks a permissive uploader claim, never a restrictive one
+                caveats |= licenses.credit_caveats(creators)
+            elif creators and all(is_federal_creator(c) for c in creators):
+                gov = _us_gov(Confidence.INFERRED)
             else:
                 caveats.add(Caveat.THIRD_PARTY_CONTENT)
         elif "nasa" in collections and any(_NASA_WORD.search(c) for c in creators):
-            claim = _us_gov(Confidence.COLLECTION_DEFAULT)
             caveats |= NASA_CAVEATS
+            if all(_NASA_WORD.search(c) or is_federal_creator(c) for c in creators):
+                caveats |= licenses.credit_caveats(creators)
+                gov = _us_gov(Confidence.COLLECTION_DEFAULT)
+                if caveats & DOWNGRADE_CAVEATS:
+                    # Partner or contractor credit: NASA's media guidelines, as in the NASA provider.
+                    gov = _Claim(
+                        licenses.NASA_MEDIA_GUIDELINES, RightsBasis.AGENCY_POLICY, Confidence.COLLECTION_DEFAULT, jurisdiction_note=NASA_PARTNER_NOTE
+                    )
+            else:
+                caveats.add(Caveat.THIRD_PARTY_CONTENT)  # NASA next to a party that is not a government body
+        if gov is not None and not restrictive:
+            claim = gov
         if claim is None:
             return licenses.unknown_license(parts, source_statement=statement, caveats=caveats)
         return licenses.build_license(

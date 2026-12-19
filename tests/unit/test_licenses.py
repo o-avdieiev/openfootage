@@ -247,9 +247,11 @@ def test_downgrade_on_third_party_and_contractor(caveat: Caveat) -> None:
     )
     assert lic.commercial_use is None
     assert lic.confidence is Confidence.INFERRED
-    assert lic.derivatives_allowed is True
-    assert lic.attribution_required is False
-    assert lic.share_alike is False
+    # Not a US government work any more: only the credit requirement is known.
+    assert lic.id == L.GOV_HOSTED
+    assert lic.derivatives_allowed is None
+    assert lic.attribution_required is True
+    assert lic.share_alike is None
 
 
 def test_downgrade_keeps_lower_confidence() -> None:

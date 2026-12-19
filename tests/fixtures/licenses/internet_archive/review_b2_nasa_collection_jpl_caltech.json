@@ -1,0 +1,23 @@
+{
+  "origin": "synthetic, v0.1 code review scenario",
+  "doc": {
+    "collection": [
+      "nasa"
+    ],
+    "creator": "NASA/JPL-Caltech",
+    "identifier": "JplFilm",
+    "title": "JPL film"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-nasa-media-guidelines",
+    "basis": "agency-policy",
+    "confidence": "inferred",
+    "commercial_use": null,
+    "caveats": [
+      "contractor_made",
+      "no_endorsement",
+      "publicity_likeness",
+      "trademark_insignia"
+    ]
+  }
+}

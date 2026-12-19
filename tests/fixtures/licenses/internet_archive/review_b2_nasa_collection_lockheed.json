@@ -1,0 +1,23 @@
+{
+  "origin": "synthetic, v0.1 code review scenario",
+  "doc": {
+    "collection": [
+      "nasa"
+    ],
+    "creator": "Lockheed Martin for NASA",
+    "identifier": "LockheedFilm",
+    "title": "Lockheed film"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-nasa-media-guidelines",
+    "basis": "agency-policy",
+    "confidence": "inferred",
+    "commercial_use": null,
+    "caveats": [
+      "no_endorsement",
+      "publicity_likeness",
+      "third_party_content",
+      "trademark_insignia"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "origin": "synthetic, v0.1 code review scenario",
+  "doc": {
+    "collection": [
+      "nasa"
+    ],
+    "creator": "NASA",
+    "identifier": "NasaByNd",
+    "licenseurl": "https://creativecommons.org/licenses/by-nd/2.0/",
+    "title": "NASA item with ND licence"
+  },
+  "expected": {
+    "id": "CC-BY-ND-2.0",
+    "basis": "cc-license",
+    "confidence": "uploader-asserted",
+    "commercial_use": true,
+    "caveats": [
+      "no_endorsement",
+      "publicity_likeness",
+      "trademark_insignia"
+    ]
+  }
+}

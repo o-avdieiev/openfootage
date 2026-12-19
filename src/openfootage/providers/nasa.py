@@ -6,7 +6,7 @@ source default (US government work) refined by the free-text credits NASA attach
 
 import asyncio
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from typing import ClassVar, Final
 from urllib.parse import quote, urlsplit, urlunsplit
 
@@ -42,45 +42,16 @@ NASA_POLICY_NOTE: Final = (
     "Made at JPL, which Caltech operates for NASA; NASA's media guidelines generally allow reuse, "
     "but the work may not be a US government work."
 )
-
-# Curated rather than open-ended: NASA credits name partner agencies, contractors, universities and wire services
-# next to NASA staff, and staff are credited by personal name ("NASA/Bill Ingalls"). An open rule such as "any token
-# that is not NASA" would flag every staff photographer, so only organisations known to hold their own rights in
-# NASA-hosted media are listed. Extend the list when a new kind of third-party credit shows up.
-NON_NASA_ORGS: Final = (
-    "ESA",
-    "JAXA",
-    "CSA",
-    "Roscosmos",
-    "ISRO",
-    "DLR",
-    "CNES",
-    "SpaceX",
-    "Boeing",
-    "Lockheed Martin",
-    "Northrop Grumman",
-    "Blue Origin",
-    "Sierra Space",
-    "Axiom",
-    "ASU",
-    "MSSS",
-    "SwRI",
-    "APL",
-    "JHUAPL",
-    "University",
-    "Getty",
-    "AP",
-    "Associated Press",
-    "Reuters",
-    "AFP",
+THIRD_PARTY_NOTE: Final = (
+    "Credited to an organisation other than NASA, or carries a copyright notice; that party may hold rights, "
+    "and the work may not be a US government work."
 )
-CONTRACTOR_ORGS: Final = ("JPL", "JPL-Caltech", "Caltech", "Jet Propulsion Laboratory")
 
 _BASE_CAVEATS: Final = frozenset({Caveat.TRADEMARK_INSIGNIA, Caveat.NO_ENDORSEMENT, Caveat.PUBLICITY_LIKENESS})
-_NON_NASA_RE: Final = re.compile(r"\b(?:" + "|".join(re.escape(org) for org in NON_NASA_ORGS) + r")\b", re.IGNORECASE)
-_CONTRACTOR_RE: Final = re.compile(r"\b(?:" + "|".join(re.escape(org) for org in CONTRACTOR_ORGS) + r")\b", re.IGNORECASE)
+_DOWNGRADE_CAVEATS: Final = frozenset({Caveat.THIRD_PARTY_CONTENT, Caveat.CONTRACTOR_MADE})
 _CREDIT_RE: Final = re.compile(r"\bcredits?\s*:\s*([^\n]*)", re.IGNORECASE)
-_TOKEN_SPLIT_RE: Final = re.compile(r"\s*(?:/|,|;|\band\b)\s*", re.IGNORECASE)
+_COURTESY_RE: Final = re.compile(r"\bcourtesy(?:\s+of)?\s*:?\s*([^\n]*?)(?:\.(?:\s|$)|\n|$)", re.IGNORECASE)
+DESCRIPTION_MAX: Final = 500
 _RENDITION_RE: Final = re.compile(r"~(orig|large|medium|small|mobile|preview)\.(mp4|mov)$", re.IGNORECASE)
 _RENDITION_ORDER: Final = ("orig", "large", "medium", "small", "mobile", "preview")
 _SMALLEST_ORDER: Final = ("mobile", "preview", "small")
@@ -136,16 +107,11 @@ def credit_line(description: str | None) -> str | None:
     return _clean(matches[-1].strip().rstrip("."))
 
 
-def credit_caveats(credits: Iterable[str | None]) -> frozenset[Caveat]:
-    """Classify credit tokens: curated non-NASA organisations and JPL/Caltech; every other token counts as NASA."""
-    caveats: set[Caveat] = set()
-    for credit in credits:
-        for token in _TOKEN_SPLIT_RE.split(credit or ""):
-            if _NON_NASA_RE.search(token):
-                caveats.add(Caveat.THIRD_PARTY_CONTENT)
-            if _CONTRACTOR_RE.search(token):
-                caveats.add(Caveat.CONTRACTOR_MADE)
-    return frozenset(caveats)
+def courtesy_lines(description: str | None) -> list[str]:
+    """Every ``courtesy of ...`` segment of a description (credits that do not use a ``Credit:`` label)."""
+    if not description:
+        return []
+    return [text for match in _COURTESY_RE.findall(description) if (text := _clean(match.strip()))]
 
 
 def parse_duration(value: JsonValue) -> float | None:
@@ -236,16 +202,23 @@ class NasaProvider:
 
     def _license(self, data: _NasaData, title: str, page_url: str, rights: str | None) -> License:
         credit = credit_line(data.description)
-        caveats = set(_BASE_CAVEATS) | credit_caveats((credit, _clean(data.secondary_creator), _clean(data.photographer)))
-        basis = RightsBasis.US_GOV_WORK
-        note = licenses.US_GOV_NOTE
+        credits = (credit, *courtesy_lines(data.description), _clean(data.secondary_creator), _clean(data.photographer))
+        caveats = set(_BASE_CAVEATS) | licenses.credit_caveats(credits)
+        if licenses.has_copyright_notice(rights) or licenses.has_copyright_notice(data.description):
+            caveats.add(Caveat.THIRD_PARTY_CONTENT)
         if (data.center or "").strip().upper() == "JPL":
-            basis = RightsBasis.AGENCY_POLICY
-            note = NASA_POLICY_NOTE
             caveats.add(Caveat.CONTRACTOR_MADE)
-        parts = AttributionParts(title=title, author=credit or SOURCE_NAME, source_name=SOURCE_NAME, page_url=page_url)
+        license_id, basis, note = licenses.US_GOV_PD, RightsBasis.US_GOV_WORK, licenses.US_GOV_NOTE
+        author = credit
+        if caveats & _DOWNGRADE_CAVEATS:
+            # JPL, contractor or partner material: NASA's media guidelines (credit required), never a US government work.
+            license_id, basis = licenses.NASA_MEDIA_GUIDELINES, RightsBasis.AGENCY_POLICY
+            note = NASA_POLICY_NOTE if Caveat.CONTRACTOR_MADE in caveats else THIRD_PARTY_NOTE
+            # Credit the party that triggered the downgrade when there is no explicit credit line.
+            author = author or next((c for c in credits[1:] if c and licenses.credit_caveats([c])), None)
+        parts = AttributionParts(title=title, author=author or SOURCE_NAME, source_name=SOURCE_NAME, page_url=page_url)
         return licenses.build_license(
-            license_id=licenses.US_GOV_PD,
+            license_id=license_id,
             basis=basis,
             confidence=Confidence.SOURCE_DEFAULT,
             parts=parts,
@@ -271,7 +244,7 @@ class NasaProvider:
             clip_id=clip_id,
             unusable_reason=None if media_type == "video" else f"not a video ({media_type})",
             title=title,
-            description=(data.description or "").strip() or None,
+            description=licenses.strip_html(data.description or "", max_len=DESCRIPTION_MAX) or None,
             duration_s=meta.duration_s,
             width=meta.width,
             height=meta.height,

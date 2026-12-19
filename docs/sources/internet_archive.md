@@ -68,14 +68,25 @@ Collection rules then apply:
   - `org.c-span.*` identifiers → always `third_party_content` (C-SPAN programming is C-SPAN's copyright; the CC0
     `licenseurl` these items carry is not credible). Checked first.
   - Identifier prefix `gov.` or `govntis.` → US government work (`us-gov-work`, `collection-default`, which outranks
-    every uploader-asserted claim).
+    a permissive uploader-asserted claim such as a malformed CC0 URL). Creators naming a partner or contractor on the
+    shared credit list add `third_party_content`/`contractor_made`, which turns the claim into
+    `LicenseRef-openfootage-gov-hosted`.
   - Creator matching an anchored pattern with a federal marker (`^United States\.`,
     `^(United States|U\.S\.) (Department|Dept\.?) of `, `^U\.S\. (Congress|House|Senate)\b`, `^National Archives\b`)
     or starting with a curated federal agency name (`FEDERAL_AGENCIES` in the module) → `us-gov-work`, `inferred`.
+    **Every** creator must match; a creator string that names a second party after the agency
+    (`NASA, Lockheed Martin`, `U.S. Army and Walt Disney`) or a listed partner/contractor does not.
     A bare `Department of …` (state, city or university) never matches.
   - Anything else → `third_party_content`, which makes commercial use unknown and caps confidence at `inferred`.
-- **`nasa`**: a creator containing the word `NASA` → `us-gov-work`, `collection-default`, plus the caveats
-  `trademark_insignia`, `no_endorsement`, `publicity_likeness`. Other creators keep the item's own claim.
+- **`nasa`**: when every creator contains the word `NASA` (or is federal) → `us-gov-work`, `collection-default`,
+  plus the caveats `trademark_insignia`, `no_endorsement`, `publicity_likeness`. Creators naming a partner or
+  contractor (`ESA / NASA`, `NASA/JPL-Caltech`, `Lockheed Martin for NASA`) are classified with the NASA provider's
+  credit list and become `LicenseRef-openfootage-nasa-media-guidelines` (`agency-policy`, commercial use unknown,
+  `inferred`). NASA next to an unlisted non-government creator → the item's own claim plus `third_party_content`.
+  Items with no NASA creator keep the item's own claim.
+- **Restrictive statements win.** None of the government rules above replace the item's own claim when it is
+  restrictive: an NC or ND `licenseurl` is kept (so NC items are hidden as non-commercial), and a rightsstatements
+  value other than NoC-US (`InC*`, `CNE`, `UND`, `NKC`) or a copyright notice in `rights` keeps the item unknown.
 - **`prelinger`**: every item gets `music_rights` (soundtracks are the known risk), whatever its license. Prelinger
   items with no rights field stay unknown, so archival Prelinger films only appear with `include_unknown=true` or
   `commercial_only=false`. A collection-level statement, if adopted later, would map to `pd-unspecified` at `inferred`,
