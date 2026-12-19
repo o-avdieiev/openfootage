@@ -1,0 +1,60 @@
+name: New source request
+description: Propose a new archive or footage source.
+labels: ["new source"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please read docs/adding-a-provider.md first. The license mapping decides whether a source can be added, so most of this form is about rights.
+  - type: input
+    id: name
+    attributes:
+      label: Source name and homepage
+      placeholder: Example Archive, https://example.org
+    validations:
+      required: true
+  - type: input
+    id: api
+    attributes:
+      label: API documentation
+      description: Link to the public search API documentation.
+    validations:
+      required: true
+  - type: input
+    id: terms
+    attributes:
+      label: Terms of use
+      description: Link to the terms that cover automated access and reuse of the media.
+    validations:
+      required: true
+  - type: textarea
+    id: rights
+    attributes:
+      label: How the source expresses rights
+      description: Which fields carry license or rights information, per item or per source? Paste one or two real API records (trimmed) and the license you think each should map to.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Rate limits, paging and API keys
+      description: Published rate limits (with links), paging style and page size, deep-paging caps, whether an API key is needed.
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: Media hosts and formats
+      description: Where the video files are served from (hosts, HTTPS?), formats and typical sizes.
+  - type: textarea
+    id: why
+    attributes:
+      label: Why this source
+      description: What footage does it add that the current sources lack?
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to write the provider myself.
