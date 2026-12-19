@@ -11,7 +11,14 @@ Before you write code, open a [new source request](https://github.com/o-avdieiev
 - Media served over HTTPS from a small, stable set of hosts.
 - Terms of use that allow automated search. Quote the rate limits in the source page.
 
-Sources that need an API key are planned for v0.2. The plumbing (`requires_key`, secret redaction) exists already.
+### Sources with an API key
+
+- Set `ProviderInfo.requires_key` to the environment variable, `OPENFOOTAGE_<ID>_API_KEY` for a built-in source. Add a matching `SecretStr | None` field (`<id>_api_key`) to `Settings`, a row to the README Configuration table and a line to `.env.example` (`tests/unit/test_docs.py` checks both). A third-party provider may name any variable; `Settings.api_key` then reads the process environment.
+- Without the key the registry disables the source with `missing API key: set <VAR>`. Read the key in `__init__` with `settings.api_key(self.info.requires_key)` and keep it private; if it is `None`, `search` and `details` raise `ProviderError(ErrorCode.MISSING_API_KEY, source=..., env_var=...)`.
+- **Header keys** (`Authorization`, `x-api-key`): pass `headers={...}` to `get_json`/`post_json`. Headers are never logged and never part of the cache key. **Query keys**: use a parameter on `redact.SECRET_PARAMS` (`key`, `api_key`, `apikey`, `token`, `access_token`, `wskey`, `x-api-key`); add the name there first if your source uses another one.
+- Map the source's bad-key answer (usually HTTP 401/403; catch `HttpStatusError`) to `ProviderError(ErrorCode.API_KEY_REJECTED, source=..., env_var=...)`. Never put the key in a message, cursor, clip id, fixture or sidecar; fixtures show `REDACTED`.
+- Follow the source's caching rule with `cache_ttl_s` on every request: `0` when its terms forbid storing responses, a longer value when it asks for one.
+- Search APIs that take a JSON body use `HttpClient.post_json(provider_id, politeness, url, *, json_body=..., deadline=..., accept=..., cache_ttl_s=...)`. Retries do not know source-specific caps: never request past a documented limit that answers 5xx.
 
 ## Steps for a built-in source
 
@@ -42,7 +49,7 @@ Sources that need an API key are planned for v0.2. The plumbing (`requires_key`,
 | `id` | Lowercase id, `^[a-z][a-z0-9_]{1,31}$`. Used in tool arguments and file names. |
 | `name`, `homepage`, `terms_url`, `license_summary` | Shown by `list_sources`. URLs must be `https://`. |
 | `protocol_version` | Always `PROTOCOL_VERSION` (currently 1). |
-| `requires_key` | Name of the environment variable holding an API key, or `None`. Without the key, the source is disabled with a reason. |
+| `requires_key` | Name of the environment variable holding an API key, or `None`. Without the key, the source is disabled with a reason. Read it with `settings.api_key(requires_key)`. |
 | `default_enabled` | `False` for sources whose search results are mostly "unknown". |
 | `paging` | `offset`, `page` or `token`. Use `fetch_page_window` for page-based APIs. |
 | `max_page_size` | Largest page the API serves (1–500). |
@@ -222,6 +229,12 @@ class ExampleProvider:
 | `expected_native_params(offset, size)` | The query parameters (a subset per request) your provider must send for that window. |
 | `error_200_fixture()` | Optional: an error body served with HTTP 200, or `None`. |
 | `deep_paging_response()` | Optional: the response past the deep-paging cap, or `None`. |
+| `settings()` | Optional: the `Settings` the provider is built with (default `Settings()`). Keyed providers return one with a fake test key, e.g. `Settings(pexels_api_key="test-key-not-real")`. |
+| `native_params(request)` | Optional: the native paging parameters of one search request (default: its URL query). JSON-body APIs parse `request.content`. |
+| `search_method` | Optional class attribute: the HTTP method of search requests (default `"GET"`). |
+| `rejected_key_response()` | Optional: how a keyed source answers a bad key (default HTTP 401); the provider must raise `api_key_rejected`. |
+
+For a provider with `requires_key`, the suite also checks that the test key is sent (header or query), never appears in a redacted URL, a cache key, a log record, an error, `repr(provider)` or `ProviderInfo`, that a refused key gives `api_key_rejected`, and that a provider built without the key raises `missing_api_key` from `search` and `details` without any request.
 
 ```python
 import httpx
