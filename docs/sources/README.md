@@ -11,6 +11,7 @@ One page per source: terms of use, rate limits (with links), search and license 
 | `pexels` | [Pexels](pexels.md) | on with `OPENFOOTAGE_PEXELS_API_KEY` | page | 80 / none documented | `videos.pexels.com` | Needs a free key (new key issuance paused as of 2026-12-19); built from the API docs, not yet verified live. |
 | `pixabay` | [Pixabay](pixabay.md) | on with `OPENFOOTAGE_PIXABAY_API_KEY` | page | 200 / 500 | `cdn.pixabay.com` | Pixabay Content License for every upload; responses cached 24 h; 100 requests per minute. |
 | `noaa_oer` | [NOAA Ocean Exploration video](noaa_oer.md) | on | offset | 100 / 10,000 | `ncei.noaa.gov`, `nodc.noaa.gov` (`data.nodc.noaa.gov` redirects to `www.ncei.noaa.gov`) | POST-only search; 360p MP4 downloads only (ProRes masters need a portal order). |
+| `europeana` | [Europeana](europeana.md) | on with key (`OPENFOOTAGE_EUROPEANA_API_KEY`) | offset | 100 / 1,000 | `openbeelden.nl`, `filmportal.de` | Openbeelden and filmportal.de; per-item rights; records without a direct file are unusable. |
 
 The license rules for every source are summarised in [licensing-model.md](../licensing-model.md#per-source-mapping).
 

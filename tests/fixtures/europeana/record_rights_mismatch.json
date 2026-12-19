@@ -1,0 +1,183 @@
+{
+ "apikey": "REDACTED",
+ "success": true,
+ "object": {
+  "about": "/08626/1037479000000172089",
+  "type": "VIDEO",
+  "aggregations": [
+   {
+    "about": "/aggregation/provider/08626/1037479000000172089",
+    "edmRights": {
+     "def": [
+      "http://creativecommons.org/publicdomain/mark/1.0/"
+     ]
+    },
+    "edmIsShownBy": "https://www.filmportal.de/sites/default/files/video/BArch_K_265261_1R_Messter_Woche_Nr_6_1.mp4",
+    "edmIsShownAt": "https://www.filmportal.de/node/1220553",
+    "edmObject": "https://www.filmportal.de/sites/default/files/video_thumb/BArch_K_265261_1R_Messter_Woche_Nr_6.jpg",
+    "edmDataProvider": {
+     "def": [
+      "http://data.europeana.eu/organization/4533"
+     ]
+    },
+    "webResources": [
+     {
+      "about": "https://www.filmportal.de/sites/default/files/video_thumb/BArch_K_265261_1R_Messter_Woche_Nr_6.jpg",
+      "textAttributionSnippet": "(de) Messter-Woche Nr. 6 - https://www.europeana.eu/item/08626/1037479000000172089. Federal Archives of Germany - https://www.filmportal.de/node/1220553. Public Domain Mark - http://creativecommons.org/publicdomain/mark/1.0/",
+      "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='de'><a href='http://data.europeana.eu/item/08626/1037479000000172089' target='_blank' rel='noopener'>Messter-Woche Nr. 6</a></dd><dt>Date</dt><dd lang=''>1915</dd><dt>Institution</dt><dd lang=''><a href='https://www.filmportal.de/node/1220553' target='_blank' rel='noopener'>Federal Archives of Germany</a></dd><dt>Country</dt><dd lang=''>Germany</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/publicdomain/mark/1.0/' target='_blank' rel='noopener'><span class='icon-pd'/>Public Domain Mark</a></dd></dl>"
+     },
+     {
+      "about": "https://www.filmportal.de/node/1220553",
+      "textAttributionSnippet": "(de) Messter-Woche Nr. 6 - https://www.europeana.eu/item/08626/1037479000000172089. Federal Archives of Germany - https://www.filmportal.de/node/1220553. Public Domain Mark - http://creativecommons.org/publicdomain/mark/1.0/",
+      "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='de'><a href='http://data.europeana.eu/item/08626/1037479000000172089' target='_blank' rel='noopener'>Messter-Woche Nr. 6</a></dd><dt>Date</dt><dd lang=''>1915</dd><dt>Institution</dt><dd lang=''><a href='https://www.filmportal.de/node/1220553' target='_blank' rel='noopener'>Federal Archives of Germany</a></dd><dt>Country</dt><dd lang=''>Germany</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/publicdomain/mark/1.0/' target='_blank' rel='noopener'><span class='icon-pd'/>Public Domain Mark</a></dd></dl>"
+     },
+     {
+      "webResourceEdmRights": {
+       "def": [
+        "http://creativecommons.org/licenses/by-nc-nd/4.0/"
+       ]
+      },
+      "about": "https://www.filmportal.de/sites/default/files/video/BArch_K_265261_1R_Messter_Woche_Nr_6_1.mp4",
+      "dcFormat": {
+       "en": [
+        "video/mpg4"
+       ]
+      },
+      "dctermsExtent": {
+       "en": [
+        "00:08:42"
+       ]
+      },
+      "textAttributionSnippet": "(de) Messter-Woche Nr. 6 - https://www.europeana.eu/item/08626/1037479000000172089. Federal Archives of Germany - https://www.filmportal.de/node/1220553. Public Domain Mark - http://creativecommons.org/publicdomain/mark/1.0/",
+      "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='de'><a href='http://data.europeana.eu/item/08626/1037479000000172089' target='_blank' rel='noopener'>Messter-Woche Nr. 6</a></dd><dt>Date</dt><dd lang=''>1915</dd><dt>Institution</dt><dd lang=''><a href='https://www.filmportal.de/node/1220553' target='_blank' rel='noopener'>Federal Archives of Germany</a></dd><dt>Country</dt><dd lang=''>Germany</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/publicdomain/mark/1.0/' target='_blank' rel='noopener'><span class='icon-pd'/>Public Domain Mark</a></dd></dl>"
+     }
+    ]
+   },
+   {
+    "about": "/aggregation/aggregator/08626/1037479000000172089",
+    "edmRights": {
+     "def": [
+      "http://creativecommons.org/publicdomain/mark/1.0/"
+     ]
+    },
+    "edmIsShownBy": "https://www.filmportal.de/sites/default/files/video/BArch_K_265261_1R_Messter_Woche_Nr_6_1.mp4",
+    "edmIsShownAt": "https://www.filmportal.de/node/1220553",
+    "edmDataProvider": {
+     "def": [
+      "http://data.europeana.eu/organization/1585"
+     ]
+    },
+    "webResources": [
+     {
+      "about": "https://www.filmportal.de/node/1220553",
+      "textAttributionSnippet": "(de) Messter-Woche Nr. 6 - https://www.europeana.eu/item/08626/1037479000000172089. The European Film Gateway - https://www.filmportal.de/node/1220553. Public Domain Mark - http://creativecommons.org/publicdomain/mark/1.0/",
+      "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='de'><a href='http://data.europeana.eu/item/08626/1037479000000172089' target='_blank' rel='noopener'>Messter-Woche Nr. 6</a></dd><dt>Date</dt><dd lang=''>1915</dd><dt>Institution</dt><dd lang=''><a href='https://www.filmportal.de/node/1220553' target='_blank' rel='noopener'>The European Film Gateway</a></dd><dt>Country</dt><dd lang=''>Germany</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/publicdomain/mark/1.0/' target='_blank' rel='noopener'><span class='icon-pd'/>Public Domain Mark</a></dd></dl>",
+      "ebucoreHasMimeType": "text/html",
+      "ebucoreFileByteSize": 0
+     },
+     {
+      "webResourceEdmRights": {
+       "def": [
+        "http://creativecommons.org/licenses/by-nc-nd/4.0/"
+       ]
+      },
+      "about": "https://www.filmportal.de/sites/default/files/video/BArch_K_265261_1R_Messter_Woche_Nr_6_1.mp4",
+      "dcFormat": {
+       "en": [
+        "video/mpg4"
+       ]
+      },
+      "dctermsExtent": {
+       "en": [
+        "00:08:42"
+       ]
+      },
+      "textAttributionSnippet": "(de) Messter-Woche Nr. 6 - https://www.europeana.eu/item/08626/1037479000000172089. The European Film Gateway - https://www.filmportal.de/node/1220553. Public Domain Mark - http://creativecommons.org/publicdomain/mark/1.0/",
+      "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='de'><a href='http://data.europeana.eu/item/08626/1037479000000172089' target='_blank' rel='noopener'>Messter-Woche Nr. 6</a></dd><dt>Date</dt><dd lang=''>1915</dd><dt>Institution</dt><dd lang=''><a href='https://www.filmportal.de/node/1220553' target='_blank' rel='noopener'>The European Film Gateway</a></dd><dt>Country</dt><dd lang=''>Germany</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/publicdomain/mark/1.0/' target='_blank' rel='noopener'><span class='icon-pd'/>Public Domain Mark</a></dd></dl>",
+      "edmCodecName": "h264",
+      "ebucoreHasMimeType": "video/mp4",
+      "ebucoreFileByteSize": 73411576,
+      "ebucoreDuration": "521979",
+      "ebucoreWidth": 640,
+      "ebucoreHeight": 480,
+      "ebucoreBitRate": 995558,
+      "ebucoreOrientation": "landscape",
+      "ebucoreFrameRate": 23.97603928698663
+     }
+    ]
+   }
+  ],
+  "europeanaAggregation": {
+   "edmPreview": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.filmportal.de%2Fsites%2Fdefault%2Ffiles%2Fvideo_thumb%2FBArch_K_265261_1R_Messter_Woche_Nr_6.jpg&type=VIDEO",
+   "edmLandingPage": "https://www.europeana.eu/item/08626/1037479000000172089"
+  },
+  "organizations": [
+   {
+    "about": "http://data.europeana.eu/organization/1585",
+    "prefLabel": {
+     "en": [
+      "The European Film Gateway"
+     ]
+    }
+   },
+   {
+    "about": "http://data.europeana.eu/organization/4533",
+    "prefLabel": {
+     "de": [
+      "Bundesarchiv"
+     ],
+     "en": [
+      "Federal Archives of Germany"
+     ]
+    }
+   }
+  ],
+  "proxies": [
+   {
+    "about": "/proxy/europeana/08626/1037479000000172089",
+    "europeanaProxy": true,
+    "dctermsCreated": {
+     "def": [
+      "#1915",
+      "#1915"
+     ]
+    },
+    "year": {
+     "def": [
+      "1915"
+     ]
+    },
+    "lineage": [
+     "/proxy/provider/08626/1037479000000172089",
+     "/proxy/aggregator/08626/1037479000000172089"
+    ]
+   },
+   {
+    "about": "/proxy/aggregator/08626/1037479000000172089",
+    "europeanaProxy": false,
+    "dcTitle": {
+     "en": [
+      "Knife Week No. 6"
+     ]
+    },
+    "lineage": [
+     "/proxy/provider/08626/1037479000000172089"
+    ]
+   },
+   {
+    "about": "/proxy/provider/08626/1037479000000172089",
+    "europeanaProxy": false,
+    "dcTitle": {
+     "de": [
+      "Messter-Woche Nr. 6"
+     ]
+    },
+    "dctermsCreated": {
+     "en": [
+      "1915"
+     ]
+    }
+   }
+  ]
+ }
+}
