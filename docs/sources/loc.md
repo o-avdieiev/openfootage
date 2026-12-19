@@ -56,7 +56,7 @@ by the shared HTTP client and then reported as `rate_limited`.
 
 | Rights text (`item.rights` or `item.rights_advisory`) | License |
 |---|---|
-| contains "No known restrictions on publication" | `LicenseRef-openfootage-no-known-restrictions`, basis `rightsstatements`, confidence `inferred`, commercial use and derivatives `true`, attribution unknown, US jurisdiction note |
+| `item.rights_advisory`, or the first `item.rights` paragraph, **starts with** "No known restrictions on publication" (collection prose that merely mentions the phrase does not count) | `LicenseRef-openfootage-no-known-restrictions`, basis `rightsstatements`, confidence `inferred`, commercial use and derivatives `true`, attribution unknown, US jurisdiction note |
 | anything else | unknown, with the stripped text (300 chars) as `source_statement` |
 
 Observed statements (2026-12-19):

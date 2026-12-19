@@ -38,7 +38,8 @@ MEDIA_HOSTS: Final = ("tile.loc.gov",)
 NKR_NOTE: Final = "Assessed by the Library of Congress for the United States; status elsewhere may differ."
 
 _ITEM_PATH_RE: Final = re.compile(r"^https?://www\.loc\.gov/item/([^/?#]+)/?$")
-_NKR_RE: Final = re.compile(r"no known restrictions on publication", re.IGNORECASE)
+# Anchored: only a statement that *is* the determination counts, never collection prose that mentions the phrase.
+_NKR_RE: Final = re.compile(r"\s*no known restrictions on publication\b", re.IGNORECASE)
 _CREDIT_RE: Final = re.compile(r"Credit Line:\s*([^.]+)")
 _CONTAINERS: Final = {"video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm", "video/mpeg": "mpg"}
 _DESCRIPTION_MAX: Final = 500
@@ -272,7 +273,8 @@ class LocProvider:
         # The Library asks for its credit line; it reads better than a catalogue name with a role suffix.
         credit = _CREDIT_RE.search(statement)
         parts = self._parts(title, credit.group(1).strip() if credit else creator, clip_id)
-        if _NKR_RE.search(_text(item.rights_advisory)) or _NKR_RE.search(statement):
+        first_rights = _text(item.rights[0] if isinstance(item.rights, list) and item.rights else item.rights)
+        if _NKR_RE.match(_text(item.rights_advisory)) or _NKR_RE.match(first_rights):
             return licenses.build_license(
                 license_id=licenses.NO_KNOWN_RESTRICTIONS,
                 basis=RightsBasis.RIGHTSSTATEMENTS,

@@ -407,3 +407,30 @@ async def test_resource_without_file_list_has_no_renditions(respx_mock: respx.Mo
         await provider.resolve_download(PD_FILM, "best")
     assert exc.value.code is ErrorCode.RENDITION_NOT_FOUND
     assert "view-only" not in exc.value.model_message()
+
+
+@pytest.mark.parametrize(
+    ("rights", "advisory", "expected"),
+    [
+        # Collection-wide prose that merely mentions the phrase is not an item-level determination.
+        (
+            ["<p>Rights vary. Items marked 'No known restrictions on publication' may be used freely; others may not.</p>"],
+            None,
+            UNKNOWN,
+        ),
+        (["Some films are in copyright.", "Items listed as no known restrictions on publication are free."], None, UNKNOWN),
+        (["<p>No known restrictions on publication.</p>"], None, NO_KNOWN_RESTRICTIONS),
+        (["Rights vary; see below."], "No known restrictions on publication.", NO_KNOWN_RESTRICTIONS),
+        (["Rights vary."], "Some items have no known restrictions on publication.", UNKNOWN),
+    ],
+)
+@pytest.mark.respx(assert_all_mocked=True)
+async def test_no_known_restrictions_only_as_item_statement(
+    respx_mock: respx.MockRouter, rights: list[str], advisory: str | None, expected: str
+) -> None:
+    body = fixture("item_no_known_restrictions.json")
+    body["item"]["rights"] = rights
+    body["item"]["rights_advisory"] = advisory
+    respx_mock.get(ITEM_URL.format(clip_id=PD_FILM)).respond(200, json=body)
+    lic = (await make_provider().details(PD_FILM)).clip.license
+    assert lic.id == expected
