@@ -1,3 +1,4 @@
+import sys
 from collections.abc import Iterable
 from importlib.metadata import EntryPoint
 from typing import ClassVar
@@ -58,6 +59,14 @@ def test_builtin_tuple_loads() -> None:
     assert registry.warnings == ()
 
 
+@pytest.fixture
+def all_stubs(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Treat every built-in provider as an unimplemented stub, whichever of them have landed."""
+    for factory in BUILTIN_PROVIDERS:
+        monkeypatch.setattr(sys.modules[factory.__module__], "IMPLEMENTED", False)
+
+
+@pytest.mark.usefixtures("all_stubs")
 def test_stubs_report_not_implemented() -> None:
     stubs = (make_stub_provider("stub_a"), make_stub_provider("stub_b", default_enabled=False))
     rows = load(builtins=stubs).sources().sources
@@ -67,6 +76,7 @@ def test_stubs_report_not_implemented() -> None:
         assert row.disabled_reason == "not implemented yet"
 
 
+@pytest.mark.usefixtures("all_stubs")
 def test_stubs_are_excluded_requested_stub_is_disabled_and_never_searched() -> None:
     script = Script()
     registry = load(builtins=(make_stub_provider("stub"), make_scripted_provider("live", script)))
@@ -180,6 +190,7 @@ def test_enabled_sources_overrides_defaults() -> None:
     assert warning.code is ErrorCode.UNKNOWN_SOURCE
 
 
+@pytest.mark.usefixtures("all_stubs")
 def test_enabled_sources_cannot_enable_a_stub() -> None:
     registry = load(Settings(enabled_sources=("stub",)), builtins=(make_stub_provider("stub"),))
     assert registry.resolve_sources(None) == ()

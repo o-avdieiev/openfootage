@@ -1,0 +1,47 @@
+{
+  "item": {
+    "id": "http://www.loc.gov/item/2021689967/",
+    "title": "Apollo's Fire",
+    "date": "2015",
+    "contributor_names": [
+      "Library of Congress",
+      "Library of Congress. Music Division, sponsoring body"
+    ],
+    "summary": [
+      "Cleveland ensemble Apollo's Fire showcases \"The Power of Love\" in a concert of operatic and instrumental music of Handel and Vivaldi. Under the direction of Jeannette Sorrell, soprano Amanda Forsythe joins the ensemble in a rich garden of musical flowers, culminating in Sorrell's own arrangement of Vivaldi's \"La Folia.\""
+    ],
+    "rights": [
+      "\r\n<p>While the Library of Congress created most of the videos in this   collection, they include copyrighted materials that the Library has   permission from rightsholders to present.  Rights assessment is your   responsibility.  The written permission of the copyright owners in   materials not in the public domain is required for distribution,   reproduction, or other use of protected items beyond that allowed by   fair use or other statutory exemptions. There may also be content that   is protected under the copyright or neighboring-rights laws of other   nations.  Permissions may additionally be required from holders of other   rights (such as publicity and/or privacy rights). Whenever possible, we   provide information that we have about copyright owners and related   matters in the catalog records, finding aids and other texts that   accompany collections. However, the information we have may not be   accurate or complete.</p>\r\n<p>More about <a href=\"https://www.loc.gov/legal/\" rel=\"nofollow\" title=\"Follow link\">Copyright and other Restrictions</a></p>\r\n<p>For guidance about compiling full citations consult <a href=\"https://www.loc.gov/teachers/usingprimarysources/citing.html\" rel=\"nofollow\" title=\"Follow link\">Citing Primary Sources</a>.</p>\r\n<p>Credit Line: Library of Congress</p>\r\n"
+    ],
+    "access_restricted": false,
+    "url": "https://www.loc.gov/item/2021689967/",
+    "image_url": [
+      "https://tile.loc.gov/storage-services/service/gdc/gdcwebcasts/15/11/19/mu/s2/00/0/151119mus2000/151119mus2000_620.0_thumb.jpg"
+    ]
+  },
+  "resources": [
+    {
+      "caption": "Event video",
+      "download_restricted": true,
+      "files": [
+        [
+          {
+            "height": null,
+            "label": "MP4 - 432p",
+            "levels": 1,
+            "mimetype": "video/mp4",
+            "size": 624941713,
+            "url": "https://tile.loc.gov/storage-services/service/gdc/gdcwebcasts/15/11/19/mu/s2/00/0/151119mus2000/151119mus2000_768x432_800.mp4",
+            "width": null
+          }
+        ]
+      ],
+      "image": "https://tile.loc.gov/storage-services/service/gdc/gdcwebcasts/15/11/19/mu/s2/00/0/151119mus2000/151119mus2000_620.0_thumb.jpg",
+      "poster": "https://tile.loc.gov/storage-services/service/gdc/gdcwebcasts/15/11/19/mu/s2/00/0/151119mus2000/151119mus2000_620.0_bg.jpg",
+      "resource_items": false,
+      "url": "https://www.loc.gov/resource/gdcwebcasts.151119mus2000/",
+      "video": "https://tile.loc.gov/storage-services/service/gdc/gdcwebcasts/15/11/19/mu/s2/00/0/151119mus2000/151119mus2000_768x432_800.mp4",
+      "video_stream": "https://tile.loc.gov/streaming-services/iiif/:service:gdc:gdcwebcasts:15:11:19:mu:s2:00:0:151119mus2000:151119mus2000_768x432_800/full/full/0/full/default.m3u8"
+    }
+  ]
+}

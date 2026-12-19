@@ -1,0 +1,22 @@
+{
+  "input": {
+    "fixture": "tests/fixtures/loc/item_no_known_restrictions.json",
+    "clip_id": "00694211"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-no-known-restrictions",
+    "url": null,
+    "version": null,
+    "basis": "rightsstatements",
+    "confidence": "inferred",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": "Assessed by the Library of Congress for the United States; status elsewhere may differ.",
+    "caveats": [],
+    "attribution_text": "\"Freight train\" — courtesy Library of Congress, Motion Picture, Broadcasting, and Recorded Sound Division, via Library of Congress (no known restrictions on publication). Source: https://www.loc.gov/item/00694211/",
+    "alternatives": [],
+    "source_statement": "No known restrictions on publication. Credit Line: Library of Congress, Motion Picture, Broadcasting, and Recorded Sound Division."
+  }
+}

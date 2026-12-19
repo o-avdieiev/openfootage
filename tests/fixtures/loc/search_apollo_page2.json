@@ -1,0 +1,229 @@
+{
+  "pagination": {
+    "current": 2,
+    "next": "https://www.loc.gov/film-and-videos/?c=25&fo=json&q=apollo&sp=3",
+    "of": 158,
+    "perpage": 25,
+    "total": 7
+  },
+  "results": [
+    {
+      "id": "http://www.loc.gov/item/afc2001001.99057/",
+      "title": "James Krajicek Collection",
+      "date": "1942",
+      "contributor": [
+        "stillman, patricia",
+        "university of central florida, special collections & university archives",
+        "krajicek, james"
+      ],
+      "description": [
+        "Army Air Forces/Corps, World War, 1939-1945 - China-Burma-India (CBI) Theater; China; Burma; India; Washington, DC; West Palm Beach, Florida; Prestwick, Scotland. Lieutenant Colonel, Air Force, Vietna"
+      ],
+      "online_format": [
+        "video"
+      ],
+      "original_format": [
+        "film, video",
+        "personal narrative",
+        "manuscript/mixed material"
+      ],
+      "image_url": [
+        "https://tile.loc.gov/streaming-services/iiif/service:vhp:0990:099057:afc2001001_099057_mv0001001_640x480_800/full/512,/0/300,0/default.jpg"
+      ],
+      "url": "https://www.loc.gov/item/afc2001001.99057/",
+      "access_restricted": false,
+      "resources": [
+        {
+          "caption": "Interview / Recording",
+          "duration": 2554,
+          "height": 480,
+          "width": 640,
+          "image": "https://tile.loc.gov/streaming-services/iiif/service:vhp:0990:099057:afc2001001_099057_mv0001001_640x480_800/full/512,/0/300,0/default.jpg",
+          "url": "https://www.loc.gov/resource/afc2001001.99057.mv0001001/",
+          "video": "https://tile.loc.gov/storage-services/service/vhp/0990/099057/afc2001001_099057_mv0001001_640x480_800.mp4",
+          "files": 1
+        }
+      ]
+    },
+    {
+      "id": "http://www.loc.gov/item/2024697087/",
+      "title": "Sophie Blackall: National Book Festival 2020",
+      "date": "2020",
+      "contributor": [
+        "national book festival (u.s.)",
+        "library of congress"
+      ],
+      "description": [
+        "Inspired by the thousands of children Caldecott-winner Sophie Blackall has met during her travels around the world in support of UNICEF and Save the Children, \"If You Come to Earth\" (Chronicle) is the"
+      ],
+      "online_format": [
+        "video",
+        "image",
+        "online text"
+      ],
+      "original_format": [
+        "film, video"
+      ],
+      "image_url": [
+        "https://tile.loc.gov/storage-services/service/gdc/gdcwebcasts/s0/82/_a/11/0_/Bl/ac/ka/ll/_F/in/al/s082_a110_Blackall_Final/s082_a110_Blackall_Final_2000.0_thumb.jpg"
+      ],
+      "url": "https://www.loc.gov/item/2024697087/",
+      "access_restricted": false,
+      "resources": [
+        {
+          "caption": "Event video",
+          "image": "https://tile.loc.gov/storage-services/service/gdc/gdcwebcasts/s0/82/_a/11/0_/Bl/ac/ka/ll/_F/in/al/s082_a110_Blackall_Final/s082_a110_Blackall_Final_2000.0_thumb.jpg",
+          "url": "https://www.loc.gov/resource/gdcwebcasts.s082_a110_Blackall_Final/",
+          "video": "https://tile.loc.gov/storage-services/service/gdc/gdcwebcasts/s0/82/_a/11/0_/Bl/ac/ka/ll/_F/in/al/s082_a110_Blackall_Final/s082_a110_Blackall_Final_1280x720_2000.mp4",
+          "files": 1
+        }
+      ]
+    },
+    {
+      "id": "http://www.loc.gov/item/video-12402/",
+      "title": "Around the Moon and Beyond: A Conversation with NASA’s Artemis II Commander Reid Wiseman",
+      "date": "2026-08-22",
+      "contributor": [
+        "newlen, robert randolph",
+        "rubenstein, david m.",
+        "wiseman, reid",
+        "costa, robert"
+      ],
+      "description": [
+        "<p><span>At this special event, Artemis II commander Reid Wiseman will reveal what it was like leading the first crewed Artemis flight, which marked a key step in NASA, and America’s, long-term return"
+      ],
+      "online_format": [
+        "image",
+        "online text",
+        "video"
+      ],
+      "original_format": [
+        "film, video"
+      ],
+      "image_url": [
+        "https://tile.loc.gov/storage-services/media/webcasts/2026/260822spo0900_BRC_1000/260822spo0900_BRC_1000_thumbnail_00193711.jpg",
+        "https://tile.loc.gov/storage-services/media/webcasts/2026/260822spo0900_BRC_1000/260822spo0900_BRC_1000_background_00193711.jpg"
+      ],
+      "url": "https://www.loc.gov/item/video-12402/",
+      "access_restricted": false,
+      "resources": [
+        {
+          "duration": 3073.0,
+          "height": 1080,
+          "width": 1920,
+          "image": "https://tile.loc.gov/storage-services/media/webcasts/2026/260822spo0900_BRC_1000/260822spo0900_BRC_1000_thumbnail_00193711.jpg",
+          "url": "https://www.loc.gov/item/video-12402/",
+          "video": "https://tile.loc.gov/storage-services/media/webcasts/2026/260822spo0900_BRC_1000/260822spo0900_BRC_1000-1920x1080_6000.mp4",
+          "files": 1
+        }
+      ]
+    },
+    {
+      "id": "http://www.loc.gov/item/2025661529/",
+      "title": "Philia' on Two Violins with Peter Sheppard Skærved & Michael Alec Rose",
+      "date": "2023",
+      "contributor": [
+        "library of congress. music division",
+        "library of congress"
+      ],
+      "description": [
+        "The Library of Congress and violinist Peter Sheppard Skærved invited acclaimed American composer Michael Alec Rose, to write pieces responding to two violins in the collection, by Nicola/Nicolò Amati "
+      ],
+      "online_format": [
+        "video",
+        "online text",
+        "image"
+      ],
+      "original_format": [
+        "film, video"
+      ],
+      "image_url": [
+        "https://tile.loc.gov/storage-services/service/gdc/gdcwebcasts/23/-0/23/mu/s0/00/0_/01/23-023mus0000_01/23-023mus0000_01_118.0_thumb.jpg"
+      ],
+      "url": "https://www.loc.gov/item/2025661529/",
+      "access_restricted": false,
+      "resources": [
+        {
+          "caption": "Event video",
+          "download_restricted": true,
+          "image": "https://tile.loc.gov/storage-services/service/gdc/gdcwebcasts/23/-0/23/mu/s0/00/0_/01/23-023mus0000_01/23-023mus0000_01_118.0_thumb.jpg",
+          "url": "https://www.loc.gov/resource/gdcwebcasts.23-023mus0000_01/",
+          "video": "https://tile.loc.gov/storage-services/service/gdc/gdcwebcasts/23/-0/23/mu/s0/00/0_/01/23-023mus0000_01/23-023mus0000_01-1280x720_2000.mp4",
+          "files": 1
+        }
+      ]
+    },
+    {
+      "id": "http://www.loc.gov/item/afc2001001.00060/",
+      "title": "Richard P. Burkett Collection",
+      "date": "1943",
+      "contributor": [
+        "huffman, emmy",
+        "lugar, richard green",
+        "burkett, richard p.",
+        "u.s. senate/richard lugar"
+      ],
+      "description": [
+        "Signalman, Navy, World War, 1939-1945 - Illinois; New York; Bermuda; Panama Canal; China; Pacific Theater. Sergeant Major, Army, Korean War, 1950-1953 - North Carolina; Georgia; California; Inchon, Ko"
+      ],
+      "online_format": [
+        "audio",
+        "online text"
+      ],
+      "original_format": [
+        "software, e-resource",
+        "personal narrative",
+        "film, video",
+        "sound recording",
+        "manuscript/mixed material"
+      ],
+      "image_url": [
+        "https://www.loc.gov/static/images/original-format/personal-narrative.svg"
+      ],
+      "url": "https://www.loc.gov/item/afc2001001.00060/",
+      "access_restricted": false,
+      "resources": [
+        {
+          "caption": "Interview / Recording",
+          "duration": 1860,
+          "url": "https://www.loc.gov/resource/afc2001001.00060.sr0001001/",
+          "files": 1
+        }
+      ]
+    },
+    {
+      "id": "http://www.loc.gov/item/2021690200/",
+      "title": "OSIRIS-REx: First U.S. Mission to Return Samples from an Asteroid to Earth",
+      "date": "2016",
+      "contributor": [
+        "library of congress. science, technology, and business division",
+        "library of congress"
+      ],
+      "description": [
+        "Jason Dworkin discussed the OSIRIS-REx, the first U.S. space mission that will return samples from an asteroid to Earth."
+      ],
+      "online_format": [
+        "video",
+        "image",
+        "online text"
+      ],
+      "original_format": [
+        "film, video"
+      ],
+      "image_url": [
+        "https://tile.loc.gov/storage-services/service/gdc/gdcwebcasts/16/05/24/st/b1/13/0/160524stb1130/160524stb1130_1219.0_thumb.jpg"
+      ],
+      "url": "https://www.loc.gov/item/2021690200/",
+      "access_restricted": false,
+      "resources": [
+        {
+          "caption": "Event video",
+          "image": "https://tile.loc.gov/storage-services/service/gdc/gdcwebcasts/16/05/24/st/b1/13/0/160524stb1130/160524stb1130_1219.0_thumb.jpg",
+          "url": "https://www.loc.gov/resource/gdcwebcasts.160524stb1130/",
+          "video": "https://tile.loc.gov/storage-services/service/gdc/gdcwebcasts/16/05/24/st/b1/13/0/160524stb1130/160524stb1130_1280x720_2000.mp4",
+          "files": 1
+        }
+      ]
+    }
+  ]
+}

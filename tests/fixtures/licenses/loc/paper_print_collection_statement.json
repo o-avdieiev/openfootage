@@ -1,0 +1,22 @@
+{
+  "input": {
+    "fixture": "tests/fixtures/loc/item_00694211.json",
+    "clip_id": "00694211"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Freight train\" — Library of Congress, https://www.loc.gov/item/00694211/ (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": "The Library of Congress is not aware of any U.S. copyright or other restrictions in the vast majority of motion pictures in these collections. Absent any such restrictions, these materials are free to use and reuse. In rare cases, copyrighted motion pictures are made available by special permission…"
+  }
+}
