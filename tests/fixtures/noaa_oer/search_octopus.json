@@ -1,0 +1,268 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "fileIdentifier": "gov.noaa.ncei.oer:EX1705_VID_20170427_DIVE01_AN_OCTOPUS_FOR_ALMOST_OCTOPUS_FRIDAY",
+        "parentIdentifier": "gov.noaa.ncei.oer:EX1705_COLLECTION",
+        "internalParentIdentifier": "405a9a23-714e-484f-9235-6ba35e810e25",
+        "title": "Highlight Video from DIVE01 of Mountains in the Deep: Exploring the Central Pacific Basin (EX1705) for 54 seconds",
+        "description": "EX1705_VID_20170427_DIVE01_AN_OCTOPUS_FOR_ALMOST_OCTOPUS_FRIDAY.mov of Aunu'u Unit between [*DiveMinDepth*] m and 291.2 m. Keywords include: ",
+        "keywords": [
+          "Highlight",
+          "Aunu'u Unit",
+          "NOAAOceanExploration",
+          "video camera",
+          "US DOC; NOAA; OAR; Office of Ocean Exploration and Research"
+        ],
+        "gcmdProjects": [
+          "NOAAOceanExploration"
+        ],
+        "beginDate": "2017-04-28T01:42:16Z",
+        "dataFormats": [
+          {
+            "name": "QUICKTIME WRAPPED/.MOV, CODEC=APPLE PRORES 422, 1080I, 145MBPS"
+          },
+          {
+            "name": "MP4 WRAPPED/.MP4, CODEC=H.264, 360P, 1.5MBPS"
+          }
+        ],
+        "links": [
+          {
+            "linkName": "EX1705_VID_20170427_DIVE01_AN_OCTOPUS_FOR_ALMOST_OCTOPUS_FRIDAY.mov",
+            "linkProtocol": "video:mp4 or video:mov",
+            "linkUrl": "https://www.nodc.noaa.gov/oer/video/?oerkey=fileIdentifier:EX1705_VID_20170427_DIVE01_AN_OCTOPUS_FOR_ALMOST_OCTOPUS_FRIDAY.mov"
+          },
+          {
+            "linkProtocol": "HTTP",
+            "linkUrl": "https://www.ncei.noaa.gov/data/oceans/oer/video/EX1705/Products/HighlightVideo/Compressed/EX1705_VID_20170427_DIVE01_AN_OCTOPUS_FOR_ALMOST_OCTOPUS_FRIDAY_Low.mp4",
+            "linkDescription": "Navigate directly to the URL for data access and direct download."
+          }
+        ],
+        "citeAsStatements": [
+          "Cite this video data segment by using the citation from the cruise.  Follow the link to the cruise landing page under the Documentation tab for the citation text."
+        ]
+      },
+      "id": "a0b5107e-50a5-11e7-8a0f-5cf3fce58b90",
+      "type": "granule"
+    },
+    {
+      "attributes": {
+        "fileIdentifier": "EX1302_DIVE15_20130605T134322Z_ROVHD_OCTOPUS",
+        "parentIdentifier": "gov.noaa.ncei.oer:EX1302_COLLECTION",
+        "internalParentIdentifier": "c1ad4c20-d81c-11e2-a28f-0800200c9a66",
+        "title": "Video segment from DIVE15 of ROV Shakedown for Deep Discoverer along Continental Shelf in Northeast (EX1302) recorded at 2013-06-05T13:43:22Z for 227 seconds",
+        "description": "EX1302_VID_20130605T134322Z_ROVHD_OCTOPUS.mov recorded by the HD camera on the ROV at  between 1134.3 m and 1135.0 m. Keywords include: OCTOPUS:OCT:OCTOPOD:OCTUPI; OCTOPUS; SHRIMP",
+        "keywords": [
+          "SHRIMP",
+          "OCTOPUS:OCT:OCTOPOD:OCTUPI",
+          "NOAAOceanEXploration",
+          "NOAAOceanExploration",
+          "video camera",
+          "OCTOPUS",
+          "ROVHD",
+          "Segment",
+          "US DOC; NOAA; OAR; Office of Ocean Exploration and Research"
+        ],
+        "gcmdProjects": [
+          "NOAAOceanExploration"
+        ],
+        "beginDate": "2013-06-05T13:43:22Z",
+        "dataFormats": [
+          {
+            "name": "QUICKTIME WRAPPED/.MOV, CODEC=APPLE PRORES 422, 1080I, 145MBPS"
+          },
+          {
+            "name": "MP4 WRAPPED/.MP4, CODEC=H.264, 360P, 1.5MBPS"
+          }
+        ],
+        "links": [
+          {
+            "linkProtocol": "HTTP",
+            "linkUrl": "https://data.nodc.noaa.gov/oer/video/EX1302/Video/EX1302_DIVE15_20130605/Compressed/EX1302_VID_20130605T134322Z_ROVHD_OCTOPUS_Low.mp4",
+            "linkDescription": "Navigate directly to the URL for data access and direct download."
+          },
+          {
+            "linkName": "EX1302_VID_20130605T134322Z_ROVHD_OCTOPUS.mov",
+            "linkUrl": "https://www.nodc.noaa.gov/oer/video/?oerkey=fileIdentifier:EX1302_DIVE15_20130605T134322Z_ROVHD_OCTOPUS"
+          }
+        ],
+        "thumbnail": "https://data.nodc.noaa.gov/oer/video/EX1302/Imagery/EX1302_DIVE15_20130605/EX1302_IMG_20130605T134508Z_ROVHD_OCTOPUS.jpg",
+        "citeAsStatements": [
+          "Cite this video data segment by using the citation from the cruise.  Follow the link to the cruise landing page under the Documentation tab for the citation text."
+        ]
+      },
+      "id": "10d898aa-c8f6-11e5-8a0e-5cf3fce58b90",
+      "type": "granule"
+    },
+    {
+      "attributes": {
+        "fileIdentifier": "EX1004L2_DIVE08_20100708T053140Z_ROVHD_OCTOPUS",
+        "parentIdentifier": "gov.noaa.ncei.oer:EX1004L2_COLLECTION",
+        "internalParentIdentifier": "aeb9f154-2510-4214-ac12-12abe0700833",
+        "title": "Video segment from DIVE08 of INDEX-SATAL: Deep-Sea Exploration of the Sangihe Talaud Region (EX1004L2) recorded at 2010-07-08T05:31:40Z for 74 seconds",
+        "description": "EX1004L2_VID_20100708T053140Z_ROVHD_OCTOPUS.mov recorded by the HD camera on the ROV at K1 (shallow seamount) between 1551.4 m and 1551.4 m. Keywords include: OCTOPUS; OCTOPUS:OCT:OCTOPOD:OCTUPI",
+        "keywords": [
+          "K1 (shallow seamount)",
+          "OCTOPUS:OCT:OCTOPOD:OCTUPI",
+          "NOAAOceanEXploration",
+          "NOAAOceanExploration",
+          "video camera",
+          "OCTOPUS",
+          "ROVHD",
+          "Segment",
+          "US DOC; NOAA; OAR; Office of Ocean Exploration and Research"
+        ],
+        "gcmdProjects": [
+          "NOAAOceanExploration"
+        ],
+        "beginDate": "2010-07-08T05:31:40Z",
+        "dataFormats": [
+          {
+            "name": "QUICKTIME WRAPPED/.MOV, CODEC=APPLE PRORES 422, 1080I, 145MBPS"
+          },
+          {
+            "name": "MP4 WRAPPED/.MP4, CODEC=H.264, 360P, 1.5MBPS"
+          }
+        ],
+        "links": [
+          {
+            "linkName": "EX1004L2_VID_20100708T053140Z_ROVHD_OCTOPUS.mov",
+            "linkUrl": "https://www.nodc.noaa.gov/oer/video/?oerkey=fileIdentifier:EX1004L2_DIVE08_20100708T053140Z_ROVHD_OCTOPUS"
+          },
+          {
+            "linkProtocol": "HTTP",
+            "linkUrl": "https://data.nodc.noaa.gov/oer/video/EX1004L2/Video/EX1004L2_DIVE08_20100708/Compressed/EX1004L2_VID_20100708T053140Z_ROVHD_OCTOPUS_Low.mp4",
+            "linkDescription": "Navigate directly to the URL for data access and direct download."
+          }
+        ],
+        "thumbnail": "https://data.nodc.noaa.gov/oer/video/EX1004L2/Imagery/EX1004L2_DIVE08_20100708/EX1004L2_IMG_20100708T053141Z_ROVHD_OCTOPUS.jpg",
+        "citeAsStatements": [
+          "Cite this video data segment by using the citation from the cruise.  Follow the link to the cruise landing page under the Documentation tab for the citation text."
+        ]
+      },
+      "id": "cae85e16-cbe8-11e5-8a0e-5cf3fce58b90",
+      "type": "granule"
+    },
+    {
+      "attributes": {
+        "fileIdentifier": "EX1603_DIVE01_20160227T223216Z_PTMAN_OCTOPUS",
+        "parentIdentifier": "gov.noaa.ncei.oer:EX1603_COLLECTION",
+        "internalParentIdentifier": "bdbd79aa-b1d5-47f7-a6ff-e41e87d1171e",
+        "title": "Video segment from DIVE01 of ROV Exploration of the Papahanaumokuakea Marine National Monument (EX1603) recorded at 2016-02-27T22:32:16Z for 248 seconds",
+        "description": "EX1603_VID_20160227T223216Z_PTMAN_OCTOPUS.mov recorded by the HD color camera on the Port manipulator arm at East of Necker between 4288.4 m and 4290.3 m. Keywords include: ; HABITAT: PRIMARILY: SEDIMENT-COVERED BASALT BEDROCK; OCTOPUS:OCT:OCTOPOD:OCTUPI; FINE ROCK; PEBBLE; OCTOPUS; SECONDARY: SEDIMENT",
+        "keywords": [
+          "PEBBLE",
+          "FINE ROCK",
+          "SECONDARY: SEDIMENT",
+          "OCTOPUS:OCT:OCTOPOD:OCTUPI",
+          "HABITAT: PRIMARILY: SEDIMENT-COVERED BASALT BEDROCK",
+          "NOAAOceanExploration",
+          "video camera",
+          "OCTOPUS",
+          "ROVHD",
+          "Segment",
+          "US DOC; NOAA; OAR; Office of Ocean Exploration and Research",
+          "East of Necker"
+        ],
+        "gcmdProjects": [
+          "NOAAOceanExploration"
+        ],
+        "beginDate": "2016-02-27T22:32:16Z",
+        "dataFormats": [
+          {
+            "name": "QUICKTIME WRAPPED/.MOV, CODEC=APPLE PRORES 422, 1080I, 145MBPS"
+          },
+          {
+            "name": "MP4 WRAPPED/.MP4, CODEC=H.264, 360P, 1.5MBPS"
+          }
+        ],
+        "links": [
+          {
+            "linkProtocol": "HTTP",
+            "linkUrl": "https://data.nodc.noaa.gov/oer/video/EX1603/Video/EX1603_DIVE01_20160227/Compressed/EX1603_VID_20160227T223216Z_PTMAN_OCTOPUS_Low.mp4",
+            "linkDescription": "Navigate directly to the URL for data access and direct download."
+          },
+          {
+            "linkName": "EX1603_VID_20160227T223216Z_PTMAN_OCTOPUS.mov",
+            "linkUrl": "https://www.nodc.noaa.gov/oer/video/?oerkey=fileIdentifier:EX1603_DIVE01_20160227T223216Z_PTMAN_OCTOPUS"
+          }
+        ],
+        "thumbnail": "https://data.nodc.noaa.gov/oer/video/EX1603/Imagery/EX1603_DIVE01_20160227/EX1603_IMG_20160227T223414Z_PTMAN_OCTOPUS.jpg",
+        "citeAsStatements": [
+          "Cite this video data segment by using the citation from the cruise.  Follow the link to the cruise landing page under the Documentation tab for the citation text."
+        ]
+      },
+      "id": "d85e4b84-433c-11e6-8a0f-5cf3fce58b90",
+      "type": "granule"
+    },
+    {
+      "attributes": {
+        "fileIdentifier": "EX1103L2_DIVE08_20110721T183652Z_ROVHD_OCTOPUS",
+        "parentIdentifier": "gov.noaa.ncei.oer:EX1103L2_COLLECTION",
+        "internalParentIdentifier": "8f2a49f2-51c4-448e-8490-75ccbdece096",
+        "title": "Video segment from DIVE08 of ROV Exploration in Galapagos Spreading Center (EX1103L2) recorded at 2011-07-21T18:36:52Z for 183 seconds",
+        "description": "EX1103L2_VID_20110721T183652Z_ROVHD_OCTOPUS.mov recorded by the HD camera on the ROV at Site 4aE between 2585.4 m and 2587.4 m. Keywords include: LUCINA (HERE); BIVALVIA; LUCINIDAE; LUCINA; LUCINIDA; MOLLUSCA; WALL; ZOOM:ZOM; SHRIMP:SHI; ZOOM; LAVA; SHRIMP; LAVA; PILLOW:PIL; WALL:WAL; OCTOPUS:OCT:OCTOPOD:OCTUPI; OCTOPUS; PILLOW",
+        "keywords": [
+          "WALL",
+          "LAVA",
+          "PILLOW:PIL",
+          "WALL:WAL",
+          "OCTOPUS:OCT:OCTOPOD:OCTUPI",
+          "NOAAOceanEXploration",
+          "video camera",
+          "LUCINIDAE",
+          "ZOOM:ZOM",
+          "PILLOW",
+          "Segment",
+          "US DOC; NOAA; OAR; Office of Ocean Exploration and Research",
+          "LUCINIDA",
+          "SHRIMP",
+          "MOLLUSCA",
+          "SHRIMP:SHI",
+          "NOAAOceanExploration",
+          "BIVALVIA",
+          "ZOOM",
+          "OCTOPUS",
+          "LUCINA (HERE)",
+          "ROVHD",
+          "LUCINA",
+          "Site 4aE"
+        ],
+        "gcmdProjects": [
+          "NOAAOceanExploration"
+        ],
+        "beginDate": "2011-07-21T18:36:52Z",
+        "dataFormats": [
+          {
+            "name": "QUICKTIME WRAPPED/.MOV, CODEC=APPLE PRORES 422, 1080I, 145MBPS"
+          },
+          {
+            "name": "MP4 WRAPPED/.MP4, CODEC=H.264, 360P, 1.5MBPS"
+          }
+        ],
+        "links": [
+          {
+            "linkProtocol": "HTTP",
+            "linkUrl": "https://data.nodc.noaa.gov/oer/video/EX1103L2/Video/EX1103L2_DIVE08_20110721/Compressed/EX1103L2_VID_20110721T183652Z_ROVHD_OCTOPUS_Low.mp4",
+            "linkDescription": "Navigate directly to the URL for data access and direct download."
+          },
+          {
+            "linkName": "EX1103L2_VID_20110721T183652Z_ROVHD_OCTOPUS.mov",
+            "linkUrl": "https://www.nodc.noaa.gov/oer/video/?oerkey=fileIdentifier:EX1103L2_DIVE08_20110721T183652Z_ROVHD_OCTOPUS"
+          }
+        ],
+        "thumbnail": "https://data.nodc.noaa.gov/oer/video/EX1103L2/Imagery/EX1103L2_DIVE08_20110721/EX1103L2_IMG_20110721T183754Z_ROVHD_OCTOPUS.jpg",
+        "citeAsStatements": [
+          "Cite this video data segment by using the citation from the cruise.  Follow the link to the cruise landing page under the Documentation tab for the citation text."
+        ]
+      },
+      "id": "7cdc9b86-cffa-11e5-8a0e-5cf3fce58b90",
+      "type": "granule"
+    }
+  ],
+  "meta": {
+    "took": 34,
+    "total": 889,
+    "exactCount": true
+  }
+}

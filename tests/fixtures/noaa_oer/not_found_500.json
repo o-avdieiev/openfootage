@@ -1,0 +1,14 @@
+{
+  "errors": [
+    {
+      "status": 500,
+      "title": "Sorry, something has gone wrong",
+      "detail": "Looks like something isn't working right now, please try again later"
+    }
+  ],
+  "meta": {
+    "timestamp": 1797724127469,
+    "request": "uri=/onestop/granule/00000000-0000-0000-0000-000000000000",
+    "parameters": {}
+  }
+}

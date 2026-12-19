@@ -8,6 +8,7 @@ One page per source: terms of use, rate limits (with links), search and license 
 | `commons` | [Wikimedia Commons](commons.md) | on | offset | 50 / 10,000 | `upload.wikimedia.org` | Per-file licenses; duration and size known in search. |
 | `internet_archive` | [Internet Archive](internet_archive.md) | on | page | 100 / 10,000 | `archive.org` and its subdomains (downloads redirect to `dnNNN.us.archive.org`) | Prelinger, FedFlix, usgovfilms and nasa collections only; no resolution in search. |
 | `loc` | [Library of Congress](loc.md) | off | page | 100 / 100,000 | `tile.loc.gov` | Licenses are unknown in search; 20 requests per minute. Enable with `OPENFOOTAGE_ENABLED_SOURCES`. |
+| `noaa_oer` | [NOAA Ocean Exploration video](noaa_oer.md) | on | offset | 100 / 10,000 | `ncei.noaa.gov`, `nodc.noaa.gov` (`data.nodc.noaa.gov` redirects to `www.ncei.noaa.gov`) | POST-only search; 360p MP4 downloads only (ProRes masters need a portal order). |
 
 The license rules for every source are summarised in [licensing-model.md](../licensing-model.md#per-source-mapping).
 
