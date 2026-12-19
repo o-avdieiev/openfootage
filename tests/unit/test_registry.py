@@ -13,7 +13,7 @@ from openfootage.providers.base import ProviderFactory, ProviderInfo
 from openfootage.registry import ENTRY_POINT_GROUP, Registry, default_entry_points
 from tests.providers.fake_provider import Script, make_scripted_provider
 
-BUILTIN_IDS = {"nasa", "commons", "internet_archive", "loc", "pexels", "pixabay"}
+BUILTIN_IDS = {"nasa", "commons", "internet_archive", "loc", "pexels", "pixabay", "noaa_oer"}
 
 
 def http() -> HttpClient:

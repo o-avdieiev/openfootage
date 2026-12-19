@@ -1,0 +1,70 @@
+{
+  "note": "synthetic variant of oer_plain: copyright notice in the description",
+  "input": {
+    "attributes": {
+      "fileIdentifier": "EX1302_DIVE15_20130605T134322Z_ROVHD_OCTOPUS",
+      "parentIdentifier": "gov.noaa.ncei.oer:EX1302_COLLECTION",
+      "internalParentIdentifier": "c1ad4c20-d81c-11e2-a28f-0800200c9a66",
+      "title": "Video segment from DIVE15 of ROV Shakedown for Deep Discoverer along Continental Shelf in Northeast (EX1302) recorded at 2013-06-05T13:43:22Z for 227 seconds",
+      "description": "EX1302_VID_20130605T134322Z_ROVHD_OCTOPUS.mov recorded by the HD camera on the ROV at  between 1134.3 m and 1135.0 m. Keywords include: OCTOPUS:OCT:OCTOPOD:OCTUPI; OCTOPUS; SHRIMP Copyright 2014 Example Films.",
+      "keywords": [
+        "SHRIMP",
+        "OCTOPUS:OCT:OCTOPOD:OCTUPI",
+        "NOAAOceanEXploration",
+        "NOAAOceanExploration",
+        "video camera",
+        "OCTOPUS",
+        "ROVHD",
+        "Segment",
+        "US DOC; NOAA; OAR; Office of Ocean Exploration and Research"
+      ],
+      "gcmdProjects": [
+        "NOAAOceanExploration"
+      ],
+      "beginDate": "2013-06-05T13:43:22Z",
+      "dataFormats": [
+        {
+          "name": "QUICKTIME WRAPPED/.MOV, CODEC=APPLE PRORES 422, 1080I, 145MBPS"
+        },
+        {
+          "name": "MP4 WRAPPED/.MP4, CODEC=H.264, 360P, 1.5MBPS"
+        }
+      ],
+      "links": [
+        {
+          "linkProtocol": "HTTP",
+          "linkUrl": "https://data.nodc.noaa.gov/oer/video/EX1302/Video/EX1302_DIVE15_20130605/Compressed/EX1302_VID_20130605T134322Z_ROVHD_OCTOPUS_Low.mp4",
+          "linkDescription": "Navigate directly to the URL for data access and direct download."
+        },
+        {
+          "linkName": "EX1302_VID_20130605T134322Z_ROVHD_OCTOPUS.mov",
+          "linkUrl": "https://www.nodc.noaa.gov/oer/video/?oerkey=fileIdentifier:EX1302_DIVE15_20130605T134322Z_ROVHD_OCTOPUS"
+        }
+      ],
+      "thumbnail": "https://data.nodc.noaa.gov/oer/video/EX1302/Imagery/EX1302_DIVE15_20130605/EX1302_IMG_20130605T134508Z_ROVHD_OCTOPUS.jpg",
+      "citeAsStatements": [
+        "Cite this video data segment by using the citation from the cruise.  Follow the link to the cruise landing page under the Documentation tab for the citation text."
+      ]
+    },
+    "id": "10d898aa-c8f6-11e5-8a0e-5cf3fce58b90",
+    "type": "granule"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [
+      "no_endorsement"
+    ],
+    "attribution_text": "\"Video segment from DIVE15 of ROV Shakedown for Deep Discoverer along Continental Shelf in Northeast (EX1302) recorded at 2013-06-05T13:43:22Z for 227 seconds\" — NOAA Ocean Exploration, https://data.noaa.gov/onestop/granules/details/10d898aa-c8f6-11e5-8a0e-5cf3fce58b90 (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": null
+  }
+}
