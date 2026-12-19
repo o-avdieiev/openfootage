@@ -1,0 +1,277 @@
+"""Fake providers for tests.
+
+``FakeProvider`` talks to a small invented JSON API over HTTP (mocked with respx) and passes the contract suite;
+it doubles as a worked example of a provider. ``ScriptedProvider`` serves scripted pages, delays and failures
+without HTTP, for service tests.
+"""
+
+import asyncio
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from typing import ClassVar, Final
+from urllib.parse import quote
+
+from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
+
+from openfootage import licenses
+from openfootage.config import Settings
+from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
+from openfootage.http import HttpClient, HttpStatusError
+from openfootage.licenses import AttributionParts
+from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, Rendition, RightsBasis
+from openfootage.providers.base import (
+    PROTOCOL_VERSION,
+    DownloadTarget,
+    Paging,
+    ProviderFactory,
+    ProviderInfo,
+    ProviderPage,
+    ProviderSearch,
+    pick_rendition,
+    validate_clip_id,
+)
+
+API: Final = "https://api.fake-footage.example"
+MEDIA_HOST: Final = "media.fake-footage.example"
+
+
+class _FakeItem(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    id: str
+    title: str
+    kind: str = "video"
+    license: str = "unknown"
+    duration: float | None = None
+    height: int | None = None
+    credit: str | None = None
+    third_party: bool = False
+
+
+class _FakeFile(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    name: str
+    url: str
+    height: int | None = None
+    bytes: int | None = None
+
+
+class _FakeDetails(_FakeItem):
+    files: list[_FakeFile] = []
+
+
+def _has_no_error(body: JsonValue) -> bool:
+    return not (isinstance(body, dict) and "error" in body)
+
+
+class FakeProvider:
+    info: ClassVar[ProviderInfo] = ProviderInfo(
+        id="fake",
+        name="Fake Footage",
+        homepage="https://fake-footage.example",
+        terms_url="https://fake-footage.example/terms",
+        license_summary="Invented test data",
+        protocol_version=PROTOCOL_VERSION,
+        paging=Paging.OFFSET,
+        max_page_size=50,
+        max_offset=1000,
+        download_host_suffixes=(MEDIA_HOST,),
+        clip_id_pattern=r"[a-z0-9][a-z0-9-]{0,63}",
+    )
+
+    def __init__(self, http: HttpClient, settings: Settings) -> None:
+        self._http = http
+        self._politeness = self.info.politeness(settings)
+
+    def _license(self, item: _FakeItem) -> License:
+        parts = AttributionParts(title=item.title, author=item.credit, source_name=self.info.name, page_url=self._page_url(item.id))
+        mapped = licenses.from_commons_code(item.license)
+        if mapped is None:
+            return licenses.unknown_license(parts)
+        license_id, basis, version = mapped
+        caveats = [Caveat.THIRD_PARTY_CONTENT] if item.third_party else []
+        return licenses.build_license(
+            license_id=license_id, basis=basis, confidence=Confidence.EXPLICIT_PER_ITEM, parts=parts, version=version, caveats=caveats
+        )
+
+    def _page_url(self, clip_id: str) -> str:
+        return f"https://fake-footage.example/clips/{quote(clip_id)}"
+
+    def _clip(self, item: _FakeItem) -> Clip:
+        return Clip(
+            source=self.info.id,
+            clip_id=item.id,
+            unusable_reason=None if item.kind == "video" else f"not a video ({item.kind})",
+            title=item.title,
+            duration_s=item.duration,
+            height=item.height,
+            page_url=self._page_url(item.id),
+            creator=item.credit,
+            license=self._license(item),
+        )
+
+    async def search(self, request: ProviderSearch) -> ProviderPage:
+        params: dict[str, str | int] = {"q": request.query, "offset": request.offset, "limit": request.size}
+        try:
+            body = await self._http.get_json(
+                self.info.id,
+                self._politeness,
+                f"{API}/search",
+                params=params,
+                deadline=request.deadline,
+                accept=_has_no_error,
+                error_body=True,
+            )
+        except HttpStatusError as exc:
+            if exc.status == 400 and isinstance(exc.body, dict) and "too deep" in str(exc.body.get("error")):
+                warning = ProviderError(ErrorCode.DEEP_PAGING_LIMIT, source=self.info.id).to_warning()
+                return ProviderPage(clips=(), native_count=0, exhausted=True, warnings=(warning,))
+            raise
+        if not isinstance(body, dict) or not isinstance(body.get("results"), list):
+            raise ProviderError(ErrorCode.UPSTREAM_ERROR, source=self.info.id, detail="unexpected response shape")
+        raw_items = body["results"]
+        assert isinstance(raw_items, list)
+        clips: list[Clip] = []
+        for raw in raw_items:
+            try:
+                clips.append(self._clip(_FakeItem.model_validate(raw)))
+            except ValidationError:
+                continue  # unusable record without an id: skipped, but still counted in native_count
+        total = body.get("total")
+        return ProviderPage(
+            clips=tuple(clips),
+            native_count=len(raw_items),
+            exhausted=body.get("has_more") is False,
+            total=total if isinstance(total, int) else None,
+        )
+
+    async def details(self, clip_id: str) -> ClipDetails:
+        clip_id = validate_clip_id(self.info, clip_id)
+        try:
+            body = await self._http.get_json(self.info.id, self._politeness, f"{API}/items/{quote(clip_id, safe='')}", accept=_has_no_error)
+        except HttpStatusError as exc:
+            if exc.status == 404:
+                raise ProviderError(ErrorCode.CLIP_NOT_FOUND, source=self.info.id, clip_id=clip_id) from None
+            raise
+        try:
+            item = _FakeDetails.model_validate(body)
+        except ValidationError:
+            raise ProviderError(ErrorCode.UPSTREAM_ERROR, source=self.info.id, detail="unexpected details shape") from None
+        renditions = tuple(
+            Rendition(id=f.name, url=f.url, container=f.name.rsplit(".", 1)[-1], height=f.height, bytes=f.bytes) for f in item.files
+        )
+        return ClipDetails(clip=self._clip(item), renditions=renditions)
+
+    async def resolve_download(self, clip_id: str, rendition: str) -> DownloadTarget:
+        details = await self.details(clip_id)
+        chosen = pick_rendition(details.renditions, rendition, source=self.info.id)
+        return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
+
+
+# --- scripted provider for service tests -------------------------------------------------------------------------
+
+
+def scripted_license(
+    commercial: bool | None,
+    *,
+    confidence: Confidence = Confidence.EXPLICIT_PER_ITEM,
+    title: str = "t",
+    page_url: str = "https://x.example/",
+) -> License:
+    parts = AttributionParts(title=title, author=None, source_name="Scripted", page_url=page_url)
+    if commercial is None:
+        return licenses.unknown_license(parts)
+    license_id = "CC-BY-4.0" if commercial else "CC-BY-NC-4.0"
+    return licenses.build_license(license_id=license_id, basis=RightsBasis.CC_LICENSE, confidence=confidence, parts=parts)
+
+
+@dataclass
+class ScriptedItem:
+    clip_id: str
+    title: str | None = None
+    commercial: bool | None = True
+    duration_s: float | None = None
+    height: int | None = None
+    unusable: bool = False
+    dropped: bool = False  # counted in native_count but not returned as a clip
+    confidence: Confidence = Confidence.EXPLICIT_PER_ITEM
+
+
+@dataclass
+class Script:
+    """Native result list plus behaviour knobs for a ScriptedProvider."""
+
+    items: Sequence[ScriptedItem] = ()
+    delay_s: float = 0.0
+    fail_with: Callable[[ProviderSearch], Exception | None] | None = None
+    empty_progress_at: int | None = None  # offset at which a non-exhausted empty page is returned
+    renditions: Sequence[Rendition] = ()
+    calls: list[ProviderSearch] = field(default_factory=list)
+
+
+def make_scripted_provider(source_id: str, script: Script, *, default_enabled: bool = True, max_page_size: int = 50) -> ProviderFactory:
+    """Build a provider class with its own ProviderInfo, usable as a ``ProviderFactory``."""
+
+    class ScriptedProvider:
+        info: ClassVar[ProviderInfo] = ProviderInfo(
+            id=source_id,
+            name=f"Scripted {source_id}",
+            homepage="https://scripted.example",
+            terms_url="https://scripted.example/terms",
+            license_summary="Scripted test data",
+            protocol_version=PROTOCOL_VERSION,
+            default_enabled=default_enabled,
+            paging=Paging.OFFSET,
+            max_page_size=max_page_size,
+            max_offset=10_000,
+            download_host_suffixes=("media.scripted.example",),
+            clip_id_pattern=r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}",
+        )
+
+        def __init__(self, http: HttpClient, settings: Settings) -> None:
+            self.script = script
+
+        def _clip(self, item: ScriptedItem) -> Clip:
+            title = item.title or f"{source_id} clip {item.clip_id}"
+            page_url = f"https://scripted.example/{source_id}/{item.clip_id}"
+            return Clip(
+                source=source_id,
+                clip_id=item.clip_id,
+                unusable_reason="unusable" if item.unusable else None,
+                title=title,
+                duration_s=item.duration_s,
+                height=item.height,
+                page_url=page_url,
+                license=scripted_license(item.commercial, confidence=item.confidence, title=title, page_url=page_url),
+            )
+
+        async def search(self, request: ProviderSearch) -> ProviderPage:
+            script.calls.append(request)
+            if script.delay_s:
+                await asyncio.sleep(script.delay_s)
+            if script.fail_with is not None:
+                error = script.fail_with(request)
+                if error is not None:
+                    raise error
+            if script.empty_progress_at is not None and request.offset >= script.empty_progress_at:
+                return ProviderPage(clips=(), native_count=0, exhausted=False)
+            window = list(script.items[request.offset : request.offset + request.size])
+            clips = tuple(self._clip(item) for item in window if not item.dropped)
+            exhausted = request.offset + request.size >= len(script.items)
+            return ProviderPage(clips=clips, native_count=len(window), exhausted=exhausted, total=len(script.items))
+
+        async def details(self, clip_id: str) -> ClipDetails:
+            clip_id = validate_clip_id(self.info, clip_id)
+            for item in script.items:
+                if item.clip_id == clip_id:
+                    return ClipDetails(clip=self._clip(item), renditions=tuple(script.renditions))
+            raise OpenFootageError(ErrorCode.CLIP_NOT_FOUND, source=source_id, clip_id=clip_id)
+
+        async def resolve_download(self, clip_id: str, rendition: str) -> DownloadTarget:
+            details = await self.details(clip_id)
+            chosen = pick_rendition(details.renditions, rendition, source=source_id)
+            return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
+
+    ScriptedProvider.__name__ = f"ScriptedProvider_{source_id}"
+    return ScriptedProvider
