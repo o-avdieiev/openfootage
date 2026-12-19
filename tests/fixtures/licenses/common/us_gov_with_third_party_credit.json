@@ -1,0 +1,41 @@
+{
+  "input": {
+    "license_id": "LicenseRef-openfootage-us-gov-pd",
+    "basis": "us-gov-work",
+    "confidence": "source-default",
+    "jurisdiction_note": "Public domain in the United States as a US government work (17 U.S.C. §105); status elsewhere may differ.",
+    "caveats": [
+      "trademark_insignia",
+      "no_endorsement",
+      "publicity_likeness",
+      "third_party_content"
+    ],
+    "parts": {
+      "title": "Mars sample return",
+      "author": "NASA/ESA",
+      "source_name": "NASA",
+      "page_url": "https://images.nasa.gov/details/x"
+    }
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-us-gov-pd",
+    "url": null,
+    "version": null,
+    "basis": "us-gov-work",
+    "confidence": "inferred",
+    "commercial_use": null,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": "Public domain in the United States as a US government work (17 U.S.C. §105); status elsewhere may differ.",
+    "caveats": [
+      "no_endorsement",
+      "publicity_likeness",
+      "third_party_content",
+      "trademark_insignia"
+    ],
+    "attribution_text": "\"Mars sample return\" — courtesy NASA/ESA, via NASA (public domain, US government work). Source: https://images.nasa.gov/details/x",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

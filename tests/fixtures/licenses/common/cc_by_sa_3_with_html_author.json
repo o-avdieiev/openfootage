@@ -1,0 +1,30 @@
+{
+  "input": {
+    "license_id": "CC-BY-SA-3.0",
+    "basis": "cc-license",
+    "confidence": "explicit-per-item",
+    "version": "3.0",
+    "parts": {
+      "title": "Saturn V liftoff",
+      "author": "Jane Doe",
+      "source_name": "Wikimedia Commons",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Saturn_V_liftoff.webm"
+    }
+  },
+  "expected": {
+    "id": "CC-BY-SA-3.0",
+    "url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "version": "3.0",
+    "basis": "cc-license",
+    "confidence": "explicit-per-item",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": true,
+    "share_alike": true,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Saturn V liftoff\" by Jane Doe is licensed under CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Source: https://commons.wikimedia.org/wiki/File:Saturn_V_liftoff.webm",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

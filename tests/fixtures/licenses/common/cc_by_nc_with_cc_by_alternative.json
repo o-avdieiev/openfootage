@@ -1,0 +1,55 @@
+{
+  "input": {
+    "license_id": "CC-BY-NC-4.0",
+    "basis": "cc-license",
+    "confidence": "explicit-per-item",
+    "version": "4.0",
+    "parts": {
+      "title": "Aurora timelapse",
+      "author": "Sam Roe",
+      "source_name": "Wikimedia Commons",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Aurora.webm"
+    },
+    "alternatives": [
+      {
+        "license_id": "CC-BY-4.0",
+        "basis": "cc-license",
+        "confidence": "explicit-per-item",
+        "version": "4.0"
+      }
+    ]
+  },
+  "expected": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "version": "4.0",
+    "basis": "cc-license",
+    "confidence": "explicit-per-item",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": true,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Aurora timelapse\" by Sam Roe is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://commons.wikimedia.org/wiki/File:Aurora.webm",
+    "alternatives": [
+      {
+        "id": "CC-BY-NC-4.0",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "version": "4.0",
+        "basis": "cc-license",
+        "confidence": "explicit-per-item",
+        "commercial_use": false,
+        "derivatives_allowed": true,
+        "attribution_required": true,
+        "share_alike": false,
+        "jurisdiction_note": null,
+        "caveats": [],
+        "attribution_text": "\"Aurora timelapse\" by Sam Roe is licensed under CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Source: https://commons.wikimedia.org/wiki/File:Aurora.webm",
+        "alternatives": [],
+        "source_statement": null
+      }
+    ],
+    "source_statement": null
+  }
+}

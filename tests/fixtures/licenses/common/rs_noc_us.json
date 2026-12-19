@@ -1,0 +1,30 @@
+{
+  "input": {
+    "license_id": "LicenseRef-openfootage-rs-noc-us",
+    "basis": "rightsstatements",
+    "confidence": "uploader-asserted",
+    "jurisdiction_note": "No copyright in the United States; status elsewhere may differ.",
+    "parts": {
+      "title": "Highway safety film",
+      "author": "U.S. Department of Transportation",
+      "source_name": "Internet Archive",
+      "page_url": "https://archive.org/details/gov.x"
+    }
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-rs-noc-us",
+    "url": "https://rightsstatements.org/vocab/NoC-US/1.0/",
+    "version": null,
+    "basis": "rightsstatements",
+    "confidence": "uploader-asserted",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": "No copyright in the United States; status elsewhere may differ.",
+    "caveats": [],
+    "attribution_text": "\"Highway safety film\" — courtesy U.S. Department of Transportation, via Internet Archive (No Copyright - United States). Source: https://archive.org/details/gov.x",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

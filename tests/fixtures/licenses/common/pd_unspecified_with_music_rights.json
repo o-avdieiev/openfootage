@@ -1,0 +1,35 @@
+{
+  "input": {
+    "license_id": "LicenseRef-openfootage-pd-unspecified",
+    "basis": "pd-unspecified",
+    "confidence": "uploader-asserted",
+    "caveats": [
+      "music_rights"
+    ],
+    "source_statement": "<p>Public Domain</p>",
+    "parts": {
+      "title": "Duck and Cover",
+      "author": "Archer Productions",
+      "source_name": "Internet Archive",
+      "page_url": "https://archive.org/details/DuckandC1951"
+    }
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-pd-unspecified",
+    "url": null,
+    "version": null,
+    "basis": "pd-unspecified",
+    "confidence": "uploader-asserted",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [
+      "music_rights"
+    ],
+    "attribution_text": "\"Duck and Cover\" — courtesy Archer Productions, via Internet Archive (public domain). Source: https://archive.org/details/DuckandC1951",
+    "alternatives": [],
+    "source_statement": "Public Domain"
+  }
+}
