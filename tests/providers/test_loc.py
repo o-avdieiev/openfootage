@@ -430,7 +430,8 @@ async def test_no_known_restrictions_only_as_item_statement(
     respx_mock: respx.MockRouter, rights: list[str], advisory: str | None, expected: str
 ) -> None:
     body = fixture("item_no_known_restrictions.json")
-    body["item"]["rights"] = rights
+    assert isinstance(body, dict) and isinstance(body["item"], dict)
+    body["item"]["rights"] = list[JsonValue](rights)
     body["item"]["rights_advisory"] = advisory
     respx_mock.get(ITEM_URL.format(clip_id=PD_FILM)).respond(200, json=body)
     lic = (await make_provider().details(PD_FILM)).clip.license
