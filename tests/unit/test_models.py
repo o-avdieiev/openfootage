@@ -84,7 +84,7 @@ def _hit(title: str) -> SearchHit:
         title=title,
         duration_s=None,
         height=None,
-        license=LicenseSummary(id="CC0-1.0", commercial_use=True, confidence=Confidence.EXPLICIT_PER_ITEM, attribution_text="t"),
+        license=LicenseSummary(id="CC0-1.0", commercial_use=True, confidence=Confidence.EXPLICIT_PER_ITEM),
         page_url="https://example.org/a",
         thumbnail_url=None,
         origin=Origin.BUILTIN,

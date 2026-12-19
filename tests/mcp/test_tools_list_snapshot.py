@@ -38,8 +38,7 @@ async def test_tools_list_snapshot() -> None:
                 "description": """\
 List every footage source with whether it is enabled, why not if disabled, and a summary of its license terms.
 
-    Use it to pick ids for the `sources` argument of search_footage, or after an unknown or disabled source error.
-    \
+Use it to pick ids for the `sources` argument of search_footage, or after an unknown or disabled source error.\
 """,
                 "inputSchema": {"type": "object", "properties": {}},
                 "outputSchema": {
@@ -114,11 +113,10 @@ List every footage source with whether it is enabled, why not if disabled, and a
                 "description": """\
 Search openly licensed and public-domain video clips across sources and return one page of compact hits.
 
-    Each hit's license has `commercial_use`: true, false, or null meaning unknown. `hidden` counts the clips that were
-    filtered out, by reason. `warnings` lists sources that failed or were cut short; the other sources still answer.
-    While `next_cursor` is not null, call again with the same arguments and that cursor to get more hits.
-    Licenses are reported as the sources state them: verify them yourself before use.
-    \
+Each hit's license has `commercial_use`: true, false, or null meaning unknown. `hidden` counts the clips that were
+filtered out, by reason. `warnings` lists sources that failed or were cut short; the other sources still answer.
+While `next_cursor` is not null, call again with the same arguments and that cursor to get more hits.
+Licenses are reported as the sources state them: verify them yourself before use.\
 """,
                 "inputSchema": {
                     "type": "object",
@@ -244,13 +242,13 @@ Search openly licensed and public-domain video clips across sources and return o
                         },
                         "LicenseSummary": {
                             "additionalProperties": False,
+                            "description": "Compact license for a search hit; get_clip_details returns the full license, attribution text included.",
                             "properties": {
                                 "id": {"type": "string"},
                                 "commercial_use": {"anyOf": [{"type": "boolean"}, {"type": "null"}]},
                                 "confidence": {"$ref": "#/$defs/Confidence"},
-                                "attribution_text": {"type": "string"},
                             },
-                            "required": ["id", "commercial_use", "confidence", "attribution_text"],
+                            "required": ["id", "commercial_use", "confidence"],
                             "title": "LicenseSummary",
                             "type": "object",
                         },
@@ -324,8 +322,7 @@ Search openly licensed and public-domain video clips across sources and return o
                 "description": """\
 Get one clip's full metadata, its full license (basis, confidence, caveats, attribution text) and its renditions.
 
-    Rendition ids from here can be passed to download_clip. Verify the license on the clip's page before use.
-    \
+Rendition ids from here can be passed to download_clip. Verify the license on the clip's page before use.\
 """,
                 "inputSchema": {
                     "type": "object",
@@ -465,9 +462,8 @@ Get one clip's full metadata, its full license (basis, confidence, caveats, attr
                 "description": """\
 Download one rendition of a clip into the download directory, with a `.license.json` sidecar next to it.
 
-    Downloading the same rendition again returns the existing file with already_present=true. The sidecar records the
-    license as reported by the source; verify it yourself before use.
-    \
+Downloading the same rendition again returns the existing file with already_present=true. The sidecar records the
+license as reported by the source; verify it yourself before use.\
 """,
                 "inputSchema": {
                     "type": "object",

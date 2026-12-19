@@ -238,6 +238,7 @@ def test_to_hit_truncates_title_and_copies_fields() -> None:
     assert hit.title.endswith("…")
     assert (hit.duration_s, hit.height, hit.origin) == (12.0, 720, Origin.BUILTIN)
     assert hit.license.id == long.license.id
-    assert hit.license.attribution_text == long.license.attribution_text
+    assert hit.license.confidence == long.license.confidence
+    assert "attribution_text" not in hit.license.model_dump()
     assert hit.unverified_filters == (FilterName.MIN_DURATION,)
     assert R.to_hit(cand(clip("b", title="short"))).title == "short"

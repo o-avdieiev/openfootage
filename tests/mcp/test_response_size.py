@@ -33,9 +33,7 @@ def realistic_hit(index: int, title_len: int) -> SearchHit:
         title=title,
         duration_s=2902.0,
         height=1080,
-        license=LicenseSummary(
-            id=lic.id, commercial_use=lic.commercial_use, confidence=lic.confidence, attribution_text=lic.attribution_text
-        ),
+        license=LicenseSummary(id=lic.id, commercial_use=lic.commercial_use, confidence=lic.confidence),
         page_url=page_url,
         thumbnail_url=f"https://images-assets.nasa.gov/video/{clip_id}/{clip_id}~thumb.jpg",
         origin=Origin.BUILTIN,
@@ -55,10 +53,6 @@ async def structured_size(monkeypatch: pytest.MonkeyPatch, title_len: int) -> in
     return len(json.dumps(result.structured_content, separators=(",", ":"), ensure_ascii=False).encode())
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Measured 9,130 bytes: attribution_text repeats the title and page URL. Needs a decision on the compact hit shape.",
-)
 async def test_ten_hits_with_max_length_titles_fit_in_eight_kilobytes(monkeypatch: pytest.MonkeyPatch) -> None:
     size = await structured_size(monkeypatch, 120)
     assert size <= LIMIT_BYTES, size

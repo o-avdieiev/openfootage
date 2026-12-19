@@ -4,6 +4,7 @@ Tools only translate arguments and errors; every rule lives in the service. stdo
 logging goes to stderr only.
 """
 
+import inspect
 import logging
 import sys
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -163,6 +164,12 @@ async def download_clip(
     return await _guard(_service(ctx).download(source, clip_id, rendition))
 
 
+def _add_tool(server: MCPServer[FootageService], fn: Callable[..., Awaitable[object]], annotations: ToolAnnotations) -> None:
+    # Python 3.13+ dedents docstrings at compile time and older versions do not; cleandoc gives every supported
+    # version the same tool description.
+    server.add_tool(fn, description=inspect.cleandoc(fn.__doc__ or ""), annotations=annotations)
+
+
 def build_server(settings: Settings | None = None, *, open_service: ServiceOpener = FootageService.open) -> MCPServer[FootageService]:
     """Build the MCP server; its lifespan opens one ``FootageService`` (HTTP client, cache, registry) per session."""
     resolved = settings or Settings()
@@ -175,12 +182,13 @@ def build_server(settings: Settings | None = None, *, open_service: ServiceOpene
     server: MCPServer[FootageService] = MCPServer(
         "openfootage", instructions=INSTRUCTIONS, version=__version__, log_level=None, lifespan=lifespan
     )
-    server.add_tool(list_sources, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
-    server.add_tool(search_footage, annotations=_READ_ONLY_OPEN_WORLD)
-    server.add_tool(get_clip_details, annotations=_READ_ONLY_OPEN_WORLD)
-    server.add_tool(
+    _add_tool(server, list_sources, ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    _add_tool(server, search_footage, _READ_ONLY_OPEN_WORLD)
+    _add_tool(server, get_clip_details, _READ_ONLY_OPEN_WORLD)
+    _add_tool(
+        server,
         download_clip,
-        annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True),
+        ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=True),
     )
     return server
 

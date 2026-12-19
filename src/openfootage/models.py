@@ -91,10 +91,11 @@ class License(StrictModel):
 
 
 class LicenseSummary(StrictModel):
+    """Compact license for a search hit; get_clip_details returns the full license, attribution text included."""
+
     id: str
     commercial_use: bool | None
     confidence: Confidence
-    attribution_text: str
 
 
 class Rendition(StrictModel):

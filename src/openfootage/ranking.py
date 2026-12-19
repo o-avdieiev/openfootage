@@ -157,9 +157,7 @@ def to_hit(c: Candidate) -> SearchHit:
         title=title,
         duration_s=clip.duration_s,
         height=clip.height,
-        license=LicenseSummary(
-            id=lic.id, commercial_use=lic.commercial_use, confidence=lic.confidence, attribution_text=lic.attribution_text
-        ),
+        license=LicenseSummary(id=lic.id, commercial_use=lic.commercial_use, confidence=lic.confidence),
         page_url=clip.page_url,
         thumbnail_url=clip.thumbnail_url,
         origin=clip.origin,
