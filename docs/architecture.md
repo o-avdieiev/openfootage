@@ -44,7 +44,7 @@ MCP server (stdio)          CLI (Typer)
 
 1. `registry.resolve_sources` picks the enabled sources, or checks the requested ones (`UNKNOWN_SOURCE`, `SOURCE_DISABLED`).
 2. The cursor is decoded and checked against a hash of the query, filters and sources, or a fresh one is made.
-3. Each source that is not done gets its own task with `size = min(max_page_size, limit)` starting at its consumed offset, wrapped in its own timeout. All tasks share one overall deadline (`OPENFOOTAGE_SEARCH_DEADLINE_S`); sources still running then become `DEADLINE_EXCEEDED` warnings.
+3. Each source that is not done gets its own task with `size = min(max_page_size, limit)` starting at its consumed offset. Each HTTP request has the per-source timeout (`OPENFOOTAGE_PROVIDER_TIMEOUT_S` or `ProviderInfo.timeout_s`), so a search can still make its second page request and retries; the tasks themselves are bounded only by one overall deadline (`OPENFOOTAGE_SEARCH_DEADLINE_S`); sources still running then become `DEADLINE_EXCEEDED` warnings.
 4. A provider error, timeout or bug becomes a `SourceWarning` for that source only. The other sources' results are still returned.
 5. Every clip is classified: unusable → `filtered`; license filters (`commercial_only`, `include_unknown`, `min_confidence`); then metadata filters (`min_height`, `min_duration_s`, `max_duration_s`, `strict_filters`). A known value that fails hides the clip; an unknown value passes and is listed in `unverified_filters`.
 6. Visible clips are deduped (same normalised title and durations within 1 s; the higher confidence wins) and ranked by reciprocal-rank fusion over each source's native rank (`Σ 1/(60 + rank)`), with BM25 over title and description only as a tiebreak, then `(source, clip_id)`.

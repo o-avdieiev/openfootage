@@ -78,12 +78,12 @@ class FootageService:
         return registered.provider.info.politeness(self.settings).timeout_s
 
     async def _fetch(self, source: str, registered: RegisteredProvider, request: ProviderSearch) -> _Fetched:
-        timeout_s = self._timeout(registered)
+        # Only the overall search deadline (enforced by ``search``) bounds a provider's search: one search may make two
+        # page requests plus retries, each with its own per-request timeout from the provider's politeness settings.
         try:
-            async with asyncio.timeout(timeout_s):
-                page = await registered.provider.search(request)
+            page = await registered.provider.search(request)
         except TimeoutError:
-            error = ProviderError(ErrorCode.UPSTREAM_TIMEOUT, source=source, seconds=f"{timeout_s:g}")
+            error = ProviderError(ErrorCode.UPSTREAM_TIMEOUT, source=source, seconds=f"{self._timeout(registered):g}")
             return _Fetched(source, request, None, error.to_warning())
         except OpenFootageError as exc:
             return _Fetched(source, request, None, _warning(exc, source))

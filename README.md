@@ -207,7 +207,7 @@ Every setting is optional and comes from an environment variable. [.env.example]
 | `OPENFOOTAGE_CONTACT` | none | Email or URL appended to the User-Agent sent to the archives. Recommended if you search a lot. |
 | `OPENFOOTAGE_ENABLED_SOURCES` | `nasa,commons,internet_archive` | Comma-separated source ids. Replaces the defaults, e.g. `nasa,commons,loc`. |
 | `OPENFOOTAGE_DISABLE_EXTERNAL_PROVIDERS` | `0` | Set to `1` to skip third-party providers installed through the `openfootage.providers` entry point. |
-| `OPENFOOTAGE_PROVIDER_TIMEOUT_S` | `8` | Per-source request timeout in seconds (at most 60). |
+| `OPENFOOTAGE_PROVIDER_TIMEOUT_S` | `8` | Per-request timeout in seconds for each source (at most 60); a whole search is bounded by `OPENFOOTAGE_SEARCH_DEADLINE_S`. |
 | `OPENFOOTAGE_SEARCH_DEADLINE_S` | `20` | Overall search deadline in seconds (at most 120). Sources still running then are reported as warnings. |
 | `OPENFOOTAGE_MAX_DOWNLOAD_BYTES` | `2147483648` (2 GiB) | Largest download accepted. |
 | `OPENFOOTAGE_CACHE_TTL_S` | `600` | How long upstream responses stay in the in-memory cache, in seconds. |

@@ -137,10 +137,25 @@ async def test_error_without_source_gets_source_filled_in() -> None:
     assert warning.source == "alpha"
 
 
-async def test_provider_timeout_keeps_offset() -> None:
+async def test_provider_search_is_bounded_by_search_deadline_not_request_timeout() -> None:
+    # A search may need two pages and retries, each with the per-request timeout: only the overall deadline bounds it.
     service = make_service(
         make_scripted_provider("alpha", Script(items=items("a", 2))),
-        make_scripted_provider("slow", Script(items=items("s", 2), delay_s=1.0)),
+        make_scripted_provider("slow", Script(items=items("s", 2), delay_s=0.2)),
+        settings=Settings(provider_timeout_s=0.05, search_deadline_s=5),
+    )
+    result = await service.search(q())
+    assert sorted(ids([result])) == ["alpha:a0", "alpha:a1", "slow:s0", "slow:s1"]
+    assert result.warnings == ()
+
+
+async def test_provider_timeout_keeps_offset() -> None:
+    def timeout(request: ProviderSearch) -> Exception | None:
+        return TimeoutError()
+
+    service = make_service(
+        make_scripted_provider("alpha", Script(items=items("a", 2))),
+        make_scripted_provider("slow", Script(items=items("s", 2), fail_with=timeout)),
         settings=Settings(provider_timeout_s=0.05),
     )
     result = await service.search(q())
