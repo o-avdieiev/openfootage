@@ -1,0 +1,26 @@
+{
+  "origin": "live advancedsearch record, 2026-12-19",
+  "doc": {
+    "collection": [
+      "FedFlix",
+      "usgovfilms",
+      "newsandpublicaffairs"
+    ],
+    "creator": "Alaska Cooperative Extension Service",
+    "date": "2009-01-01T00:00:00Z",
+    "description": "Alaska Cooperative Extension Service Video FNH-01284 Making Sauerkraut Preserving Alaska's Bounty. Supported by U.S. Dep",
+    "identifier": "edu.alaska.fnh-01284.1",
+    "licenseurl": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "title": "Making Sauerkraut",
+    "year": 2009
+  },
+  "expected": {
+    "id": "CC0-1.0",
+    "basis": "cc0",
+    "confidence": "inferred",
+    "commercial_use": null,
+    "caveats": [
+      "third_party_content"
+    ]
+  }
+}

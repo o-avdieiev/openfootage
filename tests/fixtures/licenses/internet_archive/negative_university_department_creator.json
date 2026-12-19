@@ -1,0 +1,22 @@
+{
+  "origin": "synthetic record (no live example found; shape copied from live records)",
+  "doc": {
+    "identifier": "edu.example.physics-lab-1",
+    "title": "Physics Laboratory Safety",
+    "creator": "University of X Department of Physics",
+    "collection": [
+      "FedFlix",
+      "usgovfilms"
+    ],
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/"
+  },
+  "expected": {
+    "id": "CC-PDDC",
+    "basis": "pd-unspecified",
+    "confidence": "inferred",
+    "commercial_use": null,
+    "caveats": [
+      "third_party_content"
+    ]
+  }
+}

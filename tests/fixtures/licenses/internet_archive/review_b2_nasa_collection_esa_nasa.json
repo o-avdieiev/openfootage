@@ -1,0 +1,23 @@
+{
+  "origin": "synthetic, v0.1 code review scenario",
+  "doc": {
+    "collection": [
+      "nasa"
+    ],
+    "creator": "ESA / NASA",
+    "identifier": "EsaNasaFilm",
+    "title": "ESA and NASA film"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-nasa-media-guidelines",
+    "basis": "agency-policy",
+    "confidence": "inferred",
+    "commercial_use": null,
+    "caveats": [
+      "no_endorsement",
+      "publicity_likeness",
+      "third_party_content",
+      "trademark_insignia"
+    ]
+  }
+}

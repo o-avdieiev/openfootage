@@ -1,0 +1,20 @@
+{
+  "origin": "synthetic, v0.1 code review scenario",
+  "doc": {
+    "collection": [
+      "FedFlix"
+    ],
+    "creator": "Lockheed Martin",
+    "identifier": "gov.ntis.lockheed1",
+    "title": "NTIS contractor film"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-gov-hosted",
+    "basis": "agency-policy",
+    "confidence": "inferred",
+    "commercial_use": null,
+    "caveats": [
+      "third_party_content"
+    ]
+  }
+}

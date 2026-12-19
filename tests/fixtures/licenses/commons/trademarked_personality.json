@@ -1,0 +1,73 @@
+{
+  "page": {
+    "pageid": 150228290,
+    "ns": 6,
+    "title": "File:I7-14700KF + ASUS TUF GAMING RTX4070Ti Super - LIAN LI VISION Chrome - TERRESTRIAL Build - INVADERPC NO AUDIO.webm",
+    "index": 1,
+    "imagerepository": "local",
+    "imageinfo": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/I7-14700KF_%2B_ASUS_TUF_GAMING_RTX4070Ti_Super_-_LIAN_LI_VISION_Chrome_-_TERRESTRIAL_Build_-_INVADERPC_NO_AUDIO.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "descriptionurl": "https://commons.wikimedia.org/wiki/File:I7-14700KF_%2B_ASUS_TUF_GAMING_RTX4070Ti_Super_-_LIAN_LI_VISION_Chrome_-_TERRESTRIAL_Build_-_INVADERPC_NO_AUDIO.webm",
+        "mime": "video/webm",
+        "mediatype": "VIDEO",
+        "width": 3840,
+        "height": 2160,
+        "duration": 99,
+        "extmetadata": {
+          "ObjectName": {
+            "value": "I7-14700KF + ASUS TUF GAMING RTX4070Ti Super - LIAN LI VISION Chrome - TERRESTRIAL Build - INVADERPC NO AUDIO",
+            "source": "mediawiki-metadata"
+          },
+          "Artist": {
+            "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/@INVADERPC\">INVADER PC</a>",
+            "source": "commons-desc-page"
+          },
+          "LicenseShortName": {
+            "value": "CC BY 3.0",
+            "source": "commons-desc-page"
+          },
+          "AttributionRequired": {
+            "value": "true",
+            "source": "commons-desc-page"
+          },
+          "LicenseUrl": {
+            "value": "https://creativecommons.org/licenses/by/3.0",
+            "source": "commons-desc-page"
+          },
+          "Copyrighted": {
+            "value": "True",
+            "source": "commons-desc-page"
+          },
+          "Restrictions": {
+            "value": "personality|trademarked",
+            "source": "commons-desc-page"
+          },
+          "License": {
+            "value": "cc-by-3.0",
+            "source": "commons-templates"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "id": "CC-BY-3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "version": "3.0",
+    "basis": "cc-license",
+    "confidence": "explicit-per-item",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": true,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [
+      "publicity_likeness",
+      "trademark_insignia"
+    ],
+    "attribution_text": "\"I7-14700KF + ASUS TUF GAMING RTX4070Ti Super - LIAN LI VISION Chrome - TERRESTRIAL Build - INVADERPC NO AUDIO\" by INVADER PC is licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Source: https://commons.wikimedia.org/wiki/File:I7-14700KF_%2B_ASUS_TUF_GAMING_RTX4070Ti_Super_-_LIAN_LI_VISION_Chrome_-_TERRESTRIAL_Build_-_INVADERPC_NO_AUDIO.webm",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

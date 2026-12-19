@@ -1,0 +1,21 @@
+{
+  "origin": "synthetic record (no live example found; shape copied from live records)",
+  "doc": {
+    "identifier": "ExampleFilm1949",
+    "title": "Example Film",
+    "creator": "Example Productions",
+    "collection": [
+      "prelinger"
+    ],
+    "possible-copyright-status": "NOT_IN_COPYRIGHT"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-pd-unspecified",
+    "basis": "pd-unspecified",
+    "confidence": "uploader-asserted",
+    "commercial_use": true,
+    "caveats": [
+      "music_rights"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "origin": "live advancedsearch record, 2026-12-19",
+  "doc": {
+    "collection": [
+      "FedFlix",
+      "usgovfilms",
+      "newsandpublicaffairs"
+    ],
+    "creator": "National Archives",
+    "date": "1945-01-01T00:00:00Z",
+    "description": "The True Glory Produced: 1945 Description This is a film documentary depicting the World War II campaign in Europe from ",
+    "identifier": "111-M-1211-restored",
+    "title": "The True Glory",
+    "year": 1945
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-us-gov-pd",
+    "basis": "us-gov-work",
+    "confidence": "inferred",
+    "commercial_use": true,
+    "caveats": []
+  }
+}

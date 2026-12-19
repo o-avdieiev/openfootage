@@ -1,0 +1,74 @@
+{
+  "page": {
+    "pageid": 99745199,
+    "ns": 6,
+    "title": "File:Apollo 11 Rare NASA Films from the National Archives.webm",
+    "index": 4,
+    "imagerepository": "local",
+    "imageinfo": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Apollo_11_Rare_NASA_Films_from_the_National_Archives.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "descriptionurl": "https://commons.wikimedia.org/wiki/File:Apollo_11_Rare_NASA_Films_from_the_National_Archives.webm",
+        "mime": "video/webm",
+        "mediatype": "VIDEO",
+        "width": 1920,
+        "height": 1080,
+        "duration": 165.728,
+        "extmetadata": {
+          "ObjectName": {
+            "value": "Apollo 11 Rare NASA Films from the National Archives",
+            "source": "mediawiki-metadata"
+          },
+          "Artist": {
+            "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/channel/UCnAsiniI4DF7vAAe7omWWFQ\">US National Archives</a>",
+            "source": "commons-desc-page"
+          },
+          "LicenseShortName": {
+            "value": "CC BY 3.0",
+            "source": "commons-desc-page"
+          },
+          "AttributionRequired": {
+            "value": "true",
+            "source": "commons-desc-page"
+          },
+          "LicenseUrl": {
+            "value": "https://creativecommons.org/licenses/by/3.0",
+            "source": "commons-desc-page"
+          },
+          "Copyrighted": {
+            "value": "True",
+            "source": "commons-desc-page"
+          },
+          "Restrictions": {
+            "value": "",
+            "source": "commons-desc-page"
+          },
+          "License": {
+            "value": "cc-by-3.0",
+            "source": "commons-templates"
+          },
+          "NonFree": {
+            "value": "true",
+            "source": "commons-desc-page"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Apollo 11 Rare NASA Films from the National Archives\" — Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Apollo_11_Rare_NASA_Films_from_the_National_Archives.webm (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": "Marked non-free on Wikimedia Commons (CC BY 3.0)"
+  }
+}

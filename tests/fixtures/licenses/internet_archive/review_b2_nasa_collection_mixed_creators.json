@@ -1,0 +1,26 @@
+{
+  "origin": "synthetic, v0.1 code review scenario",
+  "doc": {
+    "collection": [
+      "nasa"
+    ],
+    "creator": [
+      "NASA",
+      "Walt Disney Productions"
+    ],
+    "identifier": "NasaDisney",
+    "title": "NASA and Disney"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "caveats": [
+      "no_endorsement",
+      "publicity_likeness",
+      "third_party_content",
+      "trademark_insignia"
+    ]
+  }
+}

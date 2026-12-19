@@ -1,0 +1,31 @@
+{
+  "input": {
+    "license_id": "CC0-1.0",
+    "basis": "cc0",
+    "confidence": "uploader-asserted",
+    "version": "1.0",
+    "url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "parts": {
+      "title": "City traffic 1950",
+      "author": null,
+      "source_name": "Internet Archive",
+      "page_url": "https://archive.org/details/citytraffic1950"
+    }
+  },
+  "expected": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "version": "1.0",
+    "basis": "cc0",
+    "confidence": "uploader-asserted",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"City traffic 1950\" — courtesy Internet Archive (CC0 1.0). Source: https://archive.org/details/citytraffic1950",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

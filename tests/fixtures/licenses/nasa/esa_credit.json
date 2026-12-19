@@ -1,0 +1,52 @@
+{
+  "note": "synthetic variant of a recorded GSFC record: credit replaced by 'ESA/NASA'",
+  "input": {
+    "href": "https://images-assets.nasa.gov/video/GSFC_20220315_Webb_Alignment_Briefing/collection.json",
+    "data": [
+      {
+        "center": "GSFC",
+        "date_created": "2022-03-16T00:00:00Z",
+        "description": "Comet flyby animation.\n\nCredit: ESA/NASA",
+        "location": "Goddard Space Flight Center, Greenbelt MD",
+        "media_type": "video",
+        "nasa_id": "GSFC_20220315_Webb_Alignment_Briefing",
+        "title": "James Webb Space Telescope Mirror Alignment Update"
+      }
+    ],
+    "links": [
+      {
+        "href": "https://images-assets.nasa.gov/video/GSFC_20220315_Webb_Alignment_Briefing/GSFC_20220315_Webb_Alignment_Briefing~thumb.jpg",
+        "rel": "preview",
+        "render": "image",
+        "width": 300,
+        "size": 9200,
+        "height": 168
+      },
+      {
+        "href": "https://images-assets.nasa.gov/video/GSFC_20220315_Webb_Alignment_Briefing/GSFC_20220315_Webb_Alignment_Briefing.srt",
+        "rel": "captions"
+      }
+    ]
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-nasa-media-guidelines",
+    "url": null,
+    "version": null,
+    "basis": "agency-policy",
+    "confidence": "inferred",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": true,
+    "share_alike": null,
+    "jurisdiction_note": "Credited to an organisation other than NASA, or carries a copyright notice; that party may hold rights, and the work may not be a US government work.",
+    "caveats": [
+      "publicity_likeness",
+      "trademark_insignia",
+      "third_party_content",
+      "no_endorsement"
+    ],
+    "attribution_text": "\"James Webb Space Telescope Mirror Alignment Update\" — courtesy ESA/NASA, via NASA (NASA media guidelines; not confirmed as a US government work). Source: https://images.nasa.gov/details/GSFC_20220315_Webb_Alignment_Briefing",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

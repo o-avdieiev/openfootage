@@ -1,0 +1,201 @@
+{
+  "pagination": {
+    "current": 1,
+    "next": "https://www.loc.gov/film-and-videos/?c=5&fo=json&q=edison+train&sp=2",
+    "of": 108,
+    "perpage": 5,
+    "total": 22
+  },
+  "results": [
+    {
+      "id": "http://www.loc.gov/item/00694170/",
+      "title": "Catching an early train",
+      "date": "1901",
+      "contributor": [
+        "paper print collection (library of congress)",
+        "thomas a. edison, inc",
+        "porter, edwin s."
+      ],
+      "description": [
+        "\"Shows a suburbanite asleep in bed. He discovers he has overslept himself and jumps out of bed. His shirt, trousers, shoes, collar, tie, coat, vest, hat, cane, cigar and satchel rise from the floor an"
+      ],
+      "online_format": [
+        "image",
+        "video"
+      ],
+      "original_format": [
+        "film, video"
+      ],
+      "image_url": [
+        "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/02611294/02611294.gif"
+      ],
+      "url": "https://www.loc.gov/item/00694170/",
+      "access_restricted": false,
+      "resources": [
+        {
+          "caption": "Digital viewing copy",
+          "duration": 45,
+          "height": 1080,
+          "width": 1440,
+          "image": "//tile.loc.gov/storage-services/service/mbrs/ntscrm/02611294/02611294.gif",
+          "url": "https://www.loc.gov/resource/ntscrm.02611294/",
+          "video": "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/02611294/02611294.mp4",
+          "files": 1
+        }
+      ]
+    },
+    {
+      "id": "http://www.loc.gov/item/00694354/",
+      "title": "Arrival of McKinley's funeral train at Canton, Ohio",
+      "date": "1901",
+      "contributor": [
+        "paper print collection (library of congress)",
+        "thomas a. edison, inc"
+      ],
+      "description": [
+        "\"It is apparent that the camera was placed on a platform of a train station. A steam locomotive pulling several passenger cars can be seen nearing the camera position and coming to a stop. The remaind"
+      ],
+      "online_format": [
+        "image",
+        "video"
+      ],
+      "original_format": [
+        "film, video"
+      ],
+      "image_url": [
+        "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/00045705/00045705.gif"
+      ],
+      "url": "https://www.loc.gov/item/00694354/",
+      "access_restricted": false,
+      "resources": [
+        {
+          "caption": "Digital viewing copy",
+          "duration": 53,
+          "height": 1080,
+          "width": 1440,
+          "image": "//tile.loc.gov/storage-services/service/mbrs/ntscrm/00045705/00045705.gif",
+          "url": "https://www.loc.gov/resource/ntscrm.00045705/",
+          "video": "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/00045705/00045705.mp4",
+          "files": 1
+        }
+      ]
+    },
+    {
+      "id": "http://www.loc.gov/item/00694355/",
+      "title": "Taking President McKinley's body from train at Canton, Ohio",
+      "date": "1901",
+      "contributor": [
+        "paper print collection (library of congress)",
+        "thomas a. edison, inc"
+      ],
+      "description": [
+        "\"Here, as in the other pictures, we secured a most advantageous location, and we present a life-size view of the casket containing the body of President McKinley as it is slowly and carefully taken fr"
+      ],
+      "online_format": [
+        "image",
+        "video"
+      ],
+      "original_format": [
+        "film, video"
+      ],
+      "image_url": [
+        "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/00045722/00045722.gif"
+      ],
+      "url": "https://www.loc.gov/item/00694355/",
+      "access_restricted": false,
+      "resources": [
+        {
+          "caption": "Digital viewing copy",
+          "duration": 73,
+          "height": 1080,
+          "width": 1440,
+          "image": "//tile.loc.gov/storage-services/service/mbrs/ntscrm/00045722/00045722.gif",
+          "url": "https://www.loc.gov/resource/ntscrm.00045722/",
+          "video": "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/00045722/00045722.mp4",
+          "files": 1
+        }
+      ]
+    },
+    {
+      "id": "http://www.loc.gov/item/00694220/",
+      "title": "The great train robbery",
+      "date": "1903",
+      "contributor": [
+        "marble, scott",
+        "museum of modern art collection (library of congress)",
+        "barnes, j. d. (justus d.)",
+        "edison collection (library of congress)",
+        "porter, edwin s.",
+        "anderson, gilbert m.",
+        "thomas a. edison, inc",
+        "paper print collection (library of congress)",
+        "smith, james blair"
+      ],
+      "description": [
+        "H38748 U.S. Copyright Office Copyright: Thomas A. Edison; 1Dec1903; H38748. Incomplete: material in the Edison Collection (viewing copy and viewing print, copy 2) is incomplete. Footages have not been"
+      ],
+      "online_format": [
+        "image",
+        "video"
+      ],
+      "original_format": [
+        "film, video"
+      ],
+      "image_url": [
+        "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/00000765/00000765.gif"
+      ],
+      "url": "https://www.loc.gov/item/00694220/",
+      "access_restricted": false,
+      "resources": [
+        {
+          "caption": "digital viewing copy",
+          "duration": 701,
+          "height": 1080,
+          "width": 1920,
+          "image": "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/00000765/00000765.gif",
+          "url": "https://www.loc.gov/resource/ntscrm.00000765/",
+          "video": "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/00000765/00000765.mp4",
+          "files": 1
+        }
+      ]
+    },
+    {
+      "id": "http://www.loc.gov/item/00694211/",
+      "title": "Freight train",
+      "date": "1898",
+      "contributor": [
+        "paper print collection (library of congress)",
+        "blechynden, frederick",
+        "white, james h. (james henry)",
+        "thomas a. edison, inc"
+      ],
+      "description": [
+        "\"The long train is just coming out of the tunnel. An engine and a header, nineteen freight cars, a caboose and a pusher engine creep slowly round the curve and up the steep grade. Fine smoke effects. "
+      ],
+      "online_format": [
+        "image",
+        "video"
+      ],
+      "original_format": [
+        "film, video"
+      ],
+      "image_url": [
+        "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/00047124/00047124.gif"
+      ],
+      "url": "https://www.loc.gov/item/00694211/",
+      "access_restricted": false,
+      "resources": [
+        {
+          "caption": "Digital viewing copy",
+          "duration": 67,
+          "height": 1080,
+          "width": 1440,
+          "image": "//tile.loc.gov/storage-services/service/mbrs/ntscrm/00047124/00047124.gif",
+          "url": "https://www.loc.gov/resource/ntscrm.00047124/",
+          "video": "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/00047124/00047124.mp4",
+          "files": 1
+        }
+      ]
+    }
+  ]
+}

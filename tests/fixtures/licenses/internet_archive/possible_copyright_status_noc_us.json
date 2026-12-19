@@ -1,0 +1,19 @@
+{
+  "origin": "synthetic record (no live example found; shape copied from live records)",
+  "doc": {
+    "identifier": "nasa_example_noc_us",
+    "title": "Wind Tunnel Test",
+    "creator": "National Institute of Aerospace",
+    "collection": [
+      "nasa"
+    ],
+    "possible-copyright-status": "http://rightsstatements.org/vocab/NoC-US/1.0/"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-rs-noc-us",
+    "basis": "rightsstatements",
+    "confidence": "uploader-asserted",
+    "commercial_use": true,
+    "caveats": []
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "origin": "synthetic, v0.1 code review scenario",
+  "doc": {
+    "collection": [
+      "FedFlix"
+    ],
+    "creator": "NASA, Lockheed Martin",
+    "identifier": "NasaLockheed",
+    "title": "NASA and Lockheed"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "caveats": [
+      "third_party_content"
+    ]
+  }
+}

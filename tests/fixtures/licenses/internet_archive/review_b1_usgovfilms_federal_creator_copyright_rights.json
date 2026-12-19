@@ -1,0 +1,19 @@
+{
+  "origin": "synthetic, v0.1 code review scenario",
+  "doc": {
+    "collection": [
+      "usgovfilms"
+    ],
+    "creator": "U.S. Navy",
+    "identifier": "NavyBritannica",
+    "rights": "Copyright 1962 Encyclopaedia Britannica Films",
+    "title": "Navy film with copyright notice"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "caveats": []
+  }
+}

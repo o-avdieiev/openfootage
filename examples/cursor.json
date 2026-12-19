@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "openfootage": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/o-avdieiev/openfootage", "openfootage", "serve"]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "origin": "synthetic, v0.1 code review scenario",
+  "doc": {
+    "collection": [
+      "FedFlix"
+    ],
+    "creator": [
+      "U.S. Army",
+      "Walt Disney Productions"
+    ],
+    "identifier": "ArmyDisneyFilm",
+    "title": "Army and Disney"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "caveats": [
+      "third_party_content"
+    ]
+  }
+}

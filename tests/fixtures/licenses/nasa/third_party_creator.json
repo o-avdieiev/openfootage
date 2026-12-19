@@ -1,0 +1,53 @@
+{
+  "note": "recorded: search_credits.json, secondary_creator 'Michael McClare, Northrop Grumman'",
+  "input": {
+    "href": "https://images-assets.nasa.gov/video/GSFC_20101028_JWST_m10660_Webb Deploy_Short/collection.json",
+    "data": [
+      {
+        "center": "GSFC",
+        "date_created": "2010-10-28T00:00:00Z",
+        "description": "The Webb Telescope will be the premier observatory of the next decade, serving thousands of astronomers worldwide. It will study every phase in the history of our Universe, from the first luminous glo … supporting life on planets like Earth, to the evolution of our own solar system.",
+        "location": "Goddard Space Flight Center",
+        "media_type": "video",
+        "nasa_id": "GSFC_20101028_JWST_m10660_Webb Deploy_Short",
+        "secondary_creator": "Michael McClare, Northrop Grumman",
+        "title": "JWST Spacecraft Deploy Animation"
+      }
+    ],
+    "links": [
+      {
+        "href": "https://images-assets.nasa.gov/video/GSFC_20101028_JWST_m10660_Webb Deploy_Short/GSFC_20101028_JWST_m10660_Webb Deploy_Short~thumb.jpg",
+        "rel": "preview",
+        "render": "image",
+        "width": 300,
+        "size": 4400,
+        "height": 168
+      },
+      {
+        "href": "https://images-assets.nasa.gov/video/GSFC_20101028_JWST_m10660_Webb Deploy_Short/GSFC_20101028_JWST_m10660_Webb Deploy_Short.vtt",
+        "rel": "captions"
+      }
+    ]
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-nasa-media-guidelines",
+    "url": null,
+    "version": null,
+    "basis": "agency-policy",
+    "confidence": "inferred",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": true,
+    "share_alike": null,
+    "jurisdiction_note": "Credited to an organisation other than NASA, or carries a copyright notice; that party may hold rights, and the work may not be a US government work.",
+    "caveats": [
+      "publicity_likeness",
+      "trademark_insignia",
+      "third_party_content",
+      "no_endorsement"
+    ],
+    "attribution_text": "\"JWST Spacecraft Deploy Animation\" — courtesy Michael McClare, Northrop Grumman, via NASA (NASA media guidelines; not confirmed as a US government work). Source: https://images.nasa.gov/details/GSFC_20101028_JWST_m10660_Webb%20Deploy_Short",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

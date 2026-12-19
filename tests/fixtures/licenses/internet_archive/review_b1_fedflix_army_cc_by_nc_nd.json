@@ -1,0 +1,19 @@
+{
+  "origin": "synthetic, v0.1 code review scenario",
+  "doc": {
+    "collection": [
+      "FedFlix"
+    ],
+    "creator": "U.S. Army",
+    "identifier": "ArmyTrainingFilmNcNd",
+    "licenseurl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "title": "Army training film"
+  },
+  "expected": {
+    "id": "CC-BY-NC-ND-4.0",
+    "basis": "cc-license",
+    "confidence": "uploader-asserted",
+    "commercial_use": false,
+    "caveats": []
+  }
+}

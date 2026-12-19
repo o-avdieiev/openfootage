@@ -1,0 +1,19 @@
+{
+  "origin": "synthetic record (no live example found; shape copied from live records)",
+  "doc": {
+    "identifier": "nasa_example_cc0",
+    "title": "Rocket Sled",
+    "creator": "National Institute of Aerospace",
+    "collection": [
+      "nasa"
+    ],
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/zero/1.0/"
+  },
+  "expected": {
+    "id": "CC0-1.0",
+    "basis": "cc0",
+    "confidence": "uploader-asserted",
+    "commercial_use": true,
+    "caveats": []
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "origin": "live advancedsearch record, 2026-12-19",
+  "doc": {
+    "collection": [
+      "FedFlix",
+      "usgovfilms",
+      "newsandpublicaffairs"
+    ],
+    "creator": "Senator Robert Byrd",
+    "date": "1993-05-05T00:00:00Z",
+    "description": "Senator Robert Byrd - 1 Byrd on Rome - The Honorable Robert C. Byrd, United States Senator from West Virginia, speaks on",
+    "identifier": "org.c-span.40497-1",
+    "licenseurl": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "title": "1 Byrd on Rome",
+    "year": 1993
+  },
+  "expected": {
+    "id": "CC0-1.0",
+    "basis": "cc0",
+    "confidence": "inferred",
+    "commercial_use": null,
+    "caveats": [
+      "third_party_content"
+    ]
+  }
+}

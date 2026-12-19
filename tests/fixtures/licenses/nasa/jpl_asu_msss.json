@@ -1,0 +1,52 @@
+{
+  "note": "recorded: search_perseverance.json, Credit: NASA/JPL-Caltech/ASU/MSSS; ESA/DLR/FU-Berlin",
+  "input": {
+    "href": "https://images-assets.nasa.gov/video/JPL-20231227-M2020f-0001-Perseverance Rover Zooms in on Ancient Mars River/collection.json",
+    "data": [
+      {
+        "center": "JPL",
+        "date_created": "2023-12-27T00:00:00Z",
+        "description": "After 1,000 Martian days of exploration, NASA’s Perseverance rover is studying rocks that show several eras in the history of a river delta billions of years old. Scientists are investigating this reg … Credit: NASA/JPL-Caltech/ASU/MSSS; ESA/DLR/FU-Berlin",
+        "media_type": "video",
+        "nasa_id": "JPL-20231227-M2020f-0001-Perseverance Rover Zooms in on Ancient Mars River",
+        "title": "Perseverance Rover Zooms in on Ancient Mars River"
+      }
+    ],
+    "links": [
+      {
+        "href": "https://images-assets.nasa.gov/video/JPL-20231227-M2020f-0001-Perseverance Rover Zooms in on Ancient Mars River/JPL-20231227-M2020f-0001-Perseverance Rover Zooms in on Ancient Mars River~thumb.jpg",
+        "rel": "preview",
+        "render": "image",
+        "width": 300,
+        "size": 10000,
+        "height": 168
+      },
+      {
+        "href": "https://images-assets.nasa.gov/video/JPL-20231227-M2020f-0001-Perseverance Rover Zooms in on Ancient Mars River/JPL-20231227-M2020f-0001-Perseverance Rover Zooms in on Ancient Mars River.srt",
+        "rel": "captions"
+      }
+    ]
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-nasa-media-guidelines",
+    "url": null,
+    "version": null,
+    "basis": "agency-policy",
+    "confidence": "inferred",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": true,
+    "share_alike": null,
+    "jurisdiction_note": "Made at JPL, which Caltech operates for NASA; NASA's media guidelines generally allow reuse, but the work may not be a US government work.",
+    "caveats": [
+      "no_endorsement",
+      "contractor_made",
+      "third_party_content",
+      "publicity_likeness",
+      "trademark_insignia"
+    ],
+    "attribution_text": "\"Perseverance Rover Zooms in on Ancient Mars River\" — courtesy NASA/JPL-Caltech/ASU/MSSS; ESA/DLR/FU-Berlin, via NASA (NASA media guidelines; not confirmed as a US government work). Source: https://images.nasa.gov/details/JPL-20231227-M2020f-0001-Perseverance%20Rover%20Zooms%20in%20on%20Ancient%20Mars%20River",
+    "alternatives": [],
+    "source_statement": null
+  }
+}
