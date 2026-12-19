@@ -1,0 +1,16 @@
+{
+ "responseHeader": {
+  "status": 0,
+  "params": {
+   "qin": "(zzqxqzzunlikelyterm) AND mediatype:movies AND collection:(prelinger OR FedFlix OR usgovfilms OR nasa)",
+   "fields": "identifier",
+   "rows": 10,
+   "start": 0
+  }
+ },
+ "response": {
+  "numFound": 0,
+  "start": 0,
+  "docs": []
+ }
+}

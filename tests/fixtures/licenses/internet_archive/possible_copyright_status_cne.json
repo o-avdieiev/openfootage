@@ -1,0 +1,22 @@
+{
+  "origin": "synthetic record (no live example found; shape copied from live records)",
+  "doc": {
+    "identifier": "ExampleFilm1950",
+    "title": "Example Film 2",
+    "creator": "Example Productions",
+    "collection": [
+      "prelinger"
+    ],
+    "possible-copyright-status": "http://rightsstatements.org/vocab/CNE/1.0/",
+    "rights": "Public Domain"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "caveats": [
+      "music_rights"
+    ]
+  }
+}

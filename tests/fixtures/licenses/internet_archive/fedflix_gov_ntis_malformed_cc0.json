@@ -1,0 +1,22 @@
+{
+  "origin": "live advancedsearch record, 2026-12-19",
+  "doc": {
+    "collection": [
+      "FedFlix",
+      "usgovfilms",
+      "newsandpublicaffairs"
+    ],
+    "creator": "Food and Drug Administration",
+    "description": "Food and Drug Administration gov.ntis.ava18185vnb1 Fred and the Voice of Food Safety: How to Avoid Food-Borne Illness Ab",
+    "identifier": "gov.ntis.ava18185vnb1",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/zero/1.0/",
+    "title": "Fred and the Voice of Food Safety: How to Avoid Food-Borne Illness"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-us-gov-pd",
+    "basis": "us-gov-work",
+    "confidence": "collection-default",
+    "commercial_use": true,
+    "caveats": []
+  }
+}

@@ -1,0 +1,121 @@
+{
+ "metadata": {
+  "identifier": "gov.ntis.ava18185vnb1",
+  "creator": "Food and Drug Administration",
+  "description": "Food and Drug Administration<br /><br />gov.ntis.ava18185vnb1<br /><br />Fred and the Voice of Food Safety: How to Avoid Food-Borne Illness<br /><br />About 2 million cases of food poisoning which now",
+  "licenseurl": "http://creativecommons.org/licenses/publicdomain/zero/1.0/",
+  "mediatype": "movies",
+  "title": "Fred and the Voice of Food Safety: How to Avoid Food-Borne Illness",
+  "collection": [
+   "FedFlix",
+   "usgovfilms",
+   "newsandpublicaffairs"
+  ]
+ },
+ "files": [
+  {
+   "name": "gov.ntis.ava18185vnb1.mpeg",
+   "source": "original",
+   "format": "MPEG2",
+   "md5": "6eda61ed054a66db6607c5606b7d440a",
+   "mtime": "1269106159",
+   "size": "274458126",
+   "crc32": "14e4a0dc",
+   "sha1": "1f53e7fe787c40c4144a70d5996ff5a865f911e5",
+   "length": "459.51",
+   "height": "480",
+   "width": "640"
+  },
+  {
+   "name": "gov.ntis.ava18185vnb1.ogv",
+   "source": "derivative",
+   "format": "Ogg Video",
+   "original": "gov.ntis.ava18185vnb1.mpeg",
+   "md5": "928c6e29f24929ec6f2060a006db4f4a",
+   "mtime": "1269107125",
+   "size": "38560144",
+   "crc32": "b4a87d37",
+   "sha1": "7d8cfa274221bc8a1824cc3b19625864834e1bcc",
+   "length": "459.43",
+   "height": "304",
+   "width": "400"
+  },
+  {
+   "name": "gov.ntis.ava18185vnb1_512kb.mp4",
+   "source": "derivative",
+   "format": "512Kb MPEG4",
+   "original": "gov.ntis.ava18185vnb1.mpeg",
+   "md5": "75436409640df21b412ad947c753bd23",
+   "mtime": "1269106897",
+   "size": "33416845",
+   "crc32": "d031d113",
+   "sha1": "a3e88512182eee6772fdc4600c92be05727b542a",
+   "length": "459.43",
+   "height": "240",
+   "width": "320"
+  },
+  {
+   "name": "gov.ntis.ava18185vnb1.mpeg.thumbs/gov.ntis.ava18185vnb1_000001.jpg",
+   "source": "derivative",
+   "format": "Thumbnail",
+   "original": "gov.ntis.ava18185vnb1.mpeg",
+   "md5": "174d847b4596c0bdba082fcff002383c",
+   "mtime": "1269106358",
+   "size": "895",
+   "crc32": "db577325",
+   "sha1": "65f669eec881ebbd6e840339c7b2ab9573ea6c6d"
+  },
+  {
+   "name": "__ia_thumb.jpg",
+   "source": "original",
+   "mtime": "1568377806",
+   "size": "6780",
+   "md5": "c7625d7394e58b28d97a5bcdb72e9518",
+   "crc32": "d5966259",
+   "sha1": "6605b1f36dc237faa25bec766ed61bda3a178a92",
+   "format": "Item Tile",
+   "rotation": "0"
+  },
+  {
+   "name": "gov.ntis.ava18185vnb1.gif",
+   "source": "derivative",
+   "format": "Animated GIF",
+   "original": "gov.ntis.ava18185vnb1.mpeg",
+   "md5": "d0cb01966d5cf74e8b899d365e0467ab",
+   "mtime": "1269106436",
+   "size": "224034",
+   "crc32": "277e27a8",
+   "sha1": "6607a5e7cb5f934c7bf858628f1983d8ed2b73f0"
+  },
+  {
+   "name": "gov.ntis.ava18185vnb1.mpeg_meta.txt",
+   "source": "original",
+   "format": "Metadata",
+   "md5": "847567e73e832743cda1078f26d97c0e",
+   "mtime": "1269106159",
+   "size": "1217",
+   "crc32": "715ccc92",
+   "sha1": "1cb0ae1477f0b2bde139c01aec799fb0f9cdafe7"
+  },
+  {
+   "name": "gov.ntis.ava18185vnb1_files.xml",
+   "source": "original",
+   "format": "Metadata",
+   "md5": "ff158b0067169e2404d5aeb2c3315eda",
+   "summation": "md5"
+  },
+  {
+   "name": "gov.ntis.ava18185vnb1_meta.xml",
+   "source": "original",
+   "format": "Metadata",
+   "mtime": "1577169430",
+   "size": "1294",
+   "md5": "727d9ffc534c7b6016a73ad3640ddf16",
+   "crc32": "4b8b183d",
+   "sha1": "46bb59f529c6e437d563bdb015e00d8160d8f7f3"
+  }
+ ],
+ "server": "dn801201.us.archive.org",
+ "dir": "/0/items/gov.ntis.ava18185vnb1",
+ "files_count": 26
+}

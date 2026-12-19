@@ -1,0 +1,28 @@
+{
+  "origin": "live advancedsearch record, 2026-12-19",
+  "doc": {
+    "collection": [
+      "nasa",
+      "corevideo"
+    ],
+    "creator": "NASA LaRC Office of Education",
+    "date": "2001-11-14T00:00:00Z",
+    "description": "NASA Why? Files segment describing the scientific method.",
+    "identifier": "NasaSciFiles-TheScientificMethod",
+    "rights": "Public Domain",
+    "runtime": "0:03:23",
+    "title": "NASA SCI Files - The Scientific Method",
+    "year": 2001
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-us-gov-pd",
+    "basis": "us-gov-work",
+    "confidence": "collection-default",
+    "commercial_use": true,
+    "caveats": [
+      "no_endorsement",
+      "publicity_likeness",
+      "trademark_insignia"
+    ]
+  }
+}

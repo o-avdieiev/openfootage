@@ -1,0 +1,26 @@
+{
+  "origin": "live advancedsearch record, 2026-12-19",
+  "doc": {
+    "collection": [
+      "prelinger",
+      "mitratest"
+    ],
+    "creator": "Castle Films",
+    "date": "1935-01-01T00:00:00Z",
+    "description": "Complete presentation of the banana industry from the clearing of the jungle and the planting to the shipment of the fru",
+    "identifier": "AboutBan1935",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": "11:03",
+    "title": "About Bananas",
+    "year": 1935
+  },
+  "expected": {
+    "id": "CC-PDDC",
+    "basis": "pd-unspecified",
+    "confidence": "uploader-asserted",
+    "commercial_use": true,
+    "caveats": [
+      "music_rights"
+    ]
+  }
+}

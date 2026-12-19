@@ -1,0 +1,25 @@
+{
+  "origin": "live advancedsearch record, 2026-12-19",
+  "doc": {
+    "collection": [
+      "metavid_congress",
+      "usgovfilms",
+      "newsandpublicaffairs"
+    ],
+    "creator": "U.S. Congress",
+    "date": "2009-01-01T00:00:00Z",
+    "description": "U.S. House Floor Footage for 2009-03-24.",
+    "identifier": "mv_house_proceeding_03-24-09_01",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": "08:07:31",
+    "title": "House Proceeding 03-24-09 01",
+    "year": 2009
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-us-gov-pd",
+    "basis": "us-gov-work",
+    "confidence": "inferred",
+    "commercial_use": true,
+    "caveats": []
+  }
+}
