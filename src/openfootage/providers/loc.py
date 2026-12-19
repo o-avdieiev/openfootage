@@ -31,8 +31,6 @@ from openfootage.providers.base import (
     validate_clip_id,
 )
 
-IMPLEMENTED: Final = True
-
 SEARCH_URL: Final = "https://www.loc.gov/film-and-videos/"
 ITEM_URL: Final = "https://www.loc.gov/item/{clip_id}/"
 MEDIA_HOSTS: Final = ("tile.loc.gov",)

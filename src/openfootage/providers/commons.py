@@ -29,8 +29,6 @@ from openfootage.providers.base import (
     validate_clip_id,
 )
 
-IMPLEMENTED: Final = True
-
 API_URL: Final = "https://commons.wikimedia.org/w/api.php"
 PAGE_URL: Final = "https://commons.wikimedia.org/wiki/"
 SOURCE_NAME: Final = "Wikimedia Commons"

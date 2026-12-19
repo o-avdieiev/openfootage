@@ -27,8 +27,6 @@ from openfootage.providers.base import (
     validate_clip_id,
 )
 
-IMPLEMENTED: Final = True
-
 SEARCH_URL: Final = "https://archive.org/advancedsearch.php"
 METADATA_URL: Final = "https://archive.org/metadata"
 DOWNLOAD_URL: Final = "https://archive.org/download"

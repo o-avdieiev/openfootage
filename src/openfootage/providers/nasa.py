@@ -32,8 +32,6 @@ from openfootage.providers.base import (
     validate_clip_id,
 )
 
-IMPLEMENTED: Final = True
-
 API: Final = "https://images-api.nasa.gov"
 PAGE_URL: Final = "https://images.nasa.gov/details/"
 SOURCE_NAME: Final = "NASA"

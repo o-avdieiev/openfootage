@@ -312,8 +312,8 @@ def download(
 def serve() -> None:
     """Run the MCP server over stdio (for MCP clients such as Claude Code, Claude Desktop or Cursor)."""
     _settings()  # validates the environment and sends logs to stderr; stdout belongs to the protocol
-    # Imported lazily so the other commands never load the MCP SDK. The ignore covers the window before server.py lands.
-    from openfootage.server import run  # type: ignore[import-not-found,unused-ignore]
+    # Imported lazily so the other commands never load the MCP SDK.
+    from openfootage.server import run
 
     run(transport="stdio")
 

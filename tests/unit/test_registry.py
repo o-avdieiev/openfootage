@@ -1,4 +1,3 @@
-import sys
 from collections.abc import Iterable
 from importlib.metadata import EntryPoint
 from typing import ClassVar
@@ -13,7 +12,6 @@ from openfootage.providers import BUILTIN_PROVIDERS
 from openfootage.providers.base import ProviderFactory, ProviderInfo
 from openfootage.registry import ENTRY_POINT_GROUP, Registry, default_entry_points
 from tests.providers.fake_provider import Script, make_scripted_provider
-from tests.providers.stub_provider import make_stub_provider
 
 BUILTIN_IDS = {"nasa", "commons", "internet_archive", "loc"}
 
@@ -59,33 +57,15 @@ def test_builtin_tuple_loads() -> None:
     assert registry.warnings == ()
 
 
-@pytest.fixture
-def all_stubs(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Treat every built-in provider as an unimplemented stub, whichever of them have landed."""
-    for factory in BUILTIN_PROVIDERS:
-        monkeypatch.setattr(sys.modules[factory.__module__], "IMPLEMENTED", False)
-
-
-@pytest.mark.usefixtures("all_stubs")
-def test_stubs_report_not_implemented() -> None:
-    stubs = (make_stub_provider("stub_a"), make_stub_provider("stub_b", default_enabled=False))
-    rows = load(builtins=stubs).sources().sources
-    assert [row.id for row in rows] == ["stub_a", "stub_b"]
-    for row in rows:
-        assert row.enabled is False
-        assert row.disabled_reason == "not implemented yet"
-
-
-@pytest.mark.usefixtures("all_stubs")
-def test_stubs_are_excluded_requested_stub_is_disabled_and_never_searched() -> None:
-    script = Script()
-    registry = load(builtins=(make_stub_provider("stub"), make_scripted_provider("live", script)))
+def test_disabled_source_is_excluded_and_requesting_it_fails() -> None:
+    off, live = Script(), Script()
+    registry = load(builtins=(make_scripted_provider("off", off, default_enabled=False), make_scripted_provider("live", live)))
     assert registry.resolve_sources(None) == ("live",)
     with pytest.raises(OpenFootageError) as exc:
-        registry.resolve_sources(["stub"])
+        registry.resolve_sources(["off"])
     assert exc.value.code is ErrorCode.SOURCE_DISABLED
-    assert "not implemented yet" in exc.value.model_message()
-    assert script.calls == []
+    assert "off by default" in exc.value.model_message()
+    assert off.calls == []
 
 
 def test_get_and_resolve_sources() -> None:
@@ -188,14 +168,6 @@ def test_enabled_sources_overrides_defaults() -> None:
     assert chosen.sources().sources[0].disabled_reason == "not listed in OPENFOOTAGE_ENABLED_SOURCES"
     [warning] = chosen.warnings
     assert warning.code is ErrorCode.UNKNOWN_SOURCE
-
-
-@pytest.mark.usefixtures("all_stubs")
-def test_enabled_sources_cannot_enable_a_stub() -> None:
-    registry = load(Settings(enabled_sources=("stub",)), builtins=(make_stub_provider("stub"),))
-    assert registry.resolve_sources(None) == ()
-    row = next(r for r in registry.sources().sources if r.id == "stub")
-    assert row.disabled_reason == "not implemented yet"
 
 
 def test_default_entry_points_uses_group() -> None:

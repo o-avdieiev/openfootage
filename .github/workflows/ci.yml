@@ -53,12 +53,7 @@ jobs:
       - name: Per-module 100% branch coverage (licenses, cursor)
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
         shell: bash
-        run: |
-          if [ -f src/openfootage/licenses.py ] && [ -f src/openfootage/cursor.py ]; then
-            uv run coverage report --include='*/openfootage/licenses.py,*/openfootage/cursor.py' --fail-under=100 --show-missing
-          else
-            echo "licenses.py or cursor.py not present yet; skipping"
-          fi
+        run: uv run coverage report --include='*/openfootage/licenses.py,*/openfootage/cursor.py' --fail-under=100 --show-missing
 
   package:
     runs-on: ubuntu-latest
@@ -74,9 +69,4 @@ jobs:
       - run: uvx twine check dist/*
       - name: Smoke-test the installed wheel
         shell: bash
-        run: |
-          if [ -f scripts/smoke_installed_wheel.py ]; then
-            uv run python scripts/smoke_installed_wheel.py dist/*.whl
-          else
-            echo "scripts/smoke_installed_wheel.py not present yet; skipping"
-          fi
+        run: uv run python scripts/smoke_installed_wheel.py dist/*.whl

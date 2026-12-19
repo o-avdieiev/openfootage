@@ -1,6 +1,5 @@
 """Provider registry: built-in tuple plus ``openfootage.providers`` entry points, and enablement rules."""
 
-import inspect
 import logging
 import os
 from collections.abc import Callable, Iterable, Sequence
@@ -18,7 +17,6 @@ from openfootage.providers.base import PROTOCOL_VERSION, Provider, ProviderFacto
 logger = logging.getLogger(__name__)
 
 ENTRY_POINT_GROUP: Final = "openfootage.providers"
-NOT_IMPLEMENTED_REASON: Final = "not implemented yet"
 
 
 def default_entry_points() -> Iterable[EntryPoint]:
@@ -37,16 +35,8 @@ def _load_warning(source: str, detail: str) -> SourceWarning:
     return OpenFootageError(ErrorCode.PROVIDER_LOAD_FAILED, source=source, detail=detail).to_warning()
 
 
-def _is_implemented(provider: Provider) -> bool:
-    # Built-in stubs set a module-level IMPLEMENTED = False until their real implementation lands.
-    module = inspect.getmodule(type(provider))
-    return bool(getattr(module, "IMPLEMENTED", True))
-
-
 def _disabled_reason(provider: Provider, settings: Settings) -> str | None:
     info = provider.info
-    if not _is_implemented(provider):
-        return NOT_IMPLEMENTED_REASON
     if info.requires_key and not os.environ.get(info.requires_key):
         return f"missing API key: set {info.requires_key}"
     if settings.enabled_sources is not None:
