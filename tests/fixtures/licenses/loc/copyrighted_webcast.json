@@ -1,0 +1,22 @@
+{
+  "input": {
+    "fixture": "tests/fixtures/loc/item_2021689967.json",
+    "clip_id": "2021689967"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Apollo's Fire\" — Library of Congress, https://www.loc.gov/item/2021689967/ (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": "While the Library of Congress created most of the videos in this collection, they include copyrighted materials that the Library has permission from rightsholders to present. Rights assessment is your responsibility. The written permission of the copyright owners in materials not in the public doma…"
+  }
+}
