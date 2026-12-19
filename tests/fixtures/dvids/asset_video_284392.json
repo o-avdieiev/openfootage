@@ -1,0 +1,90 @@
+{
+  "results": {
+    "id": "video:284392",
+    "type": "video",
+    "title": "Walt Peters - Ramblin' Country Man",
+    "description": "U.S. Army Staff Sergeant (Retired) Walt Peters supports Soldiers and Veterans with his music and generosity. Walt was part of the All Soldier Band of which George Strait was also a member. Walt is an inspiration to people he meets in many walks of life. Walt is nearly blind now because of diabetes, but that doesn't stop him from helping to take care of homeless Veterans as well as blind Veterans. His band, The Ramblin' Country Band, uses many of its proceeds to support Walt in his endeavors for the troops in the greater Savannah, Georgia area. Includes interview with Mickey Huggins, Lead Singer & Rhythm Guitarist - Ramblin' Country Band. Also available in high definition.",
+    "keywords": "Fort Stewart, 3rd Infantry Division, Homeless veterans, savannah, Vietnam veteran, soldiers, 3rd ID, Hunter Army Airfield, 2 BCT, support soldiers, Blind Veterans, Walt Peters, All Soldier Band, Ramblin' Country Band, George Strait, music, guitar, 2nd Brigade Combat Team, veteran",
+    "date_published": "2013-03-19T00:57:42-04:00",
+    "date": "2013-01-11T00:00:00-05:00",
+    "category": "Package",
+    "unit_id": "23",
+    "unit_name": "2nd Armored Brigade Combat Team, 3rd Infantry Division Public Affairs",
+    "branch": "Army",
+    "timestamp": "2021-10-06T20:29:46-04:00",
+    "image": "https://d1ldvf68ux039x.cloudfront.net/thumbs/frames/video/1303/284392/2000w_q95.jpg",
+    "url": "https://www.dvidshub.net/video/284392/walt-peters-ramblin-country-man",
+    "credit": [
+      {
+        "id": 1157593,
+        "name": "Stephen Dornbos",
+        "rank": "Sgt.",
+        "url": "https://www.dvidshub.net/portfolio/1157593"
+      }
+    ],
+    "location": {
+      "city": "Savannah",
+      "state": "Georgia",
+      "country": "United States",
+      "state_abbreviation": "GA",
+      "country_abbreviation": "US"
+    },
+    "rating": 5,
+    "time_start": 4.13747,
+    "virin": "130319-A-FW223-001",
+    "duration": 396,
+    "aspect_ratio": "16:9",
+    "files": [
+      {
+        "src": "https://d34w7g4gy10iej.cloudfront.net/video/1303/DOD_100765434/DOD_100765434-486x274-300k.mp4",
+        "type": "video/mp4",
+        "height": 274,
+        "width": 486,
+        "size": 18307252,
+        "bitrate": 300
+      },
+      {
+        "src": "https://d34w7g4gy10iej.cloudfront.net/video/1303/DOD_100765434/DOD_100765434-720x406-800k.mp4",
+        "type": "video/mp4",
+        "height": 406,
+        "width": 720,
+        "size": 43075778,
+        "bitrate": 800
+      },
+      {
+        "src": "https://d34w7g4gy10iej.cloudfront.net/video/1303/DOD_100765434/DOD_100765434-720x406-1500k.mp4",
+        "type": "video/mp4",
+        "height": 406,
+        "width": 720,
+        "size": 77484637,
+        "bitrate": 1500
+      },
+      {
+        "src": "https://d34w7g4gy10iej.cloudfront.net/video/1303/DOD_100765434/DOD_100765434-1280x720-3000k.mp4",
+        "type": "video/mp4",
+        "height": 720,
+        "width": 1280,
+        "size": 152515502,
+        "bitrate": 3000
+      },
+      {
+        "src": "https://d34w7g4gy10iej.cloudfront.net/video/1303/DOD_100765434/DOD_100765434.mp4",
+        "type": "video/mp4",
+        "height": 720,
+        "width": 1280,
+        "size": 469871403,
+        "bitrate": 9173
+      }
+    ],
+    "hls_url": "https://api.dvidshub.net/hls/video/284392.m3u8?api_key=REDACTED",
+    "closed_caption_urls": {
+      "srt": "https://api.dvidshub.net/closed-captions/get?asset_id=video:284392&format=srt&api_key=REDACTED",
+      "webvtt": "https://api.dvidshub.net/closed-captions/get?asset_id=video:284392&format=webvtt&api_key=REDACTED"
+    },
+    "thumbnail": {
+      "url": "https://d1ldvf68ux039x.cloudfront.net/thumbs/frames/video/1303/284392/122x92_q95.jpg",
+      "width": 122,
+      "height": 92
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "note": "synthetic variant of video:638996: unit credit but 'Video courtesy of Acme Films, Inc.' in the description",
+  "input": {
+    "id": "video:638996",
+    "type": "video",
+    "title": "Disney and Veterans",
+    "short_description": "Veterans at work. Video courtesy of Acme Films, Inc.",
+    "url": "https://www.dvidshub.net/video/638996/disney-and-veterans",
+    "thumbnail": "https://d1ldvf68ux039x.cloudfront.net/thumbs/frames/video/1811/638996/640w_q95.jpg",
+    "thumb_width": 640,
+    "thumb_height": 360,
+    "category": "B-Roll",
+    "aspect_ratio": "16:9",
+    "duration": 157,
+    "hd": true,
+    "branch": "Joint",
+    "unit_name": "War.gov",
+    "country": "United States",
+    "date": "2018-11-08T05:00:00Z",
+    "date_published": "2018-11-08T05:00:00Z",
+    "publishdate": "2018-11-08T05:00:00Z",
+    "timestamp": "2018-11-08T05:00:00Z",
+    "keywords": "b-roll",
+    "credit": "Robert Buchwald"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-gov-hosted",
+    "url": null,
+    "version": null,
+    "basis": "agency-policy",
+    "confidence": "inferred",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": true,
+    "share_alike": null,
+    "jurisdiction_note": "Hosted by a US government agency but credited to or made by another party; it may not be a US government work, and that party may hold rights.",
+    "caveats": [
+      "third_party_content",
+      "trademark_insignia",
+      "publicity_likeness",
+      "no_endorsement"
+    ],
+    "attribution_text": "\"Disney and Veterans\" — courtesy Acme Films, Inc, via DVIDS (hosted by a US government agency, not confirmed as a US government work). Source: https://www.dvidshub.net/video/638996/disney-and-veterans",
+    "alternatives": [],
+    "source_statement": "The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement."
+  }
+}
