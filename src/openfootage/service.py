@@ -9,14 +9,17 @@ import time
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Self
 
 from openfootage import cursor
 from openfootage.cache import TTLCache
 from openfootage.config import Settings
+from openfootage.download import default_download_dir
+from openfootage.download import download as download_file
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError, SourceWarning
 from openfootage.http import HttpClient, create_client
-from openfootage.models import ClipDetails, HiddenCounts, SearchQuery, SearchResult, SourcesResult
+from openfootage.models import ClipDetails, DownloadResult, HiddenCounts, SearchQuery, SearchResult, SourcesResult
 from openfootage.providers.base import MetadataFilters, ProviderPage, ProviderSearch, validate_clip_id
 from openfootage.ranking import Candidate, Verdict, classify, dedupe, rank, to_hit
 from openfootage.registry import RegisteredProvider, Registry
@@ -195,3 +198,27 @@ class FootageService:
         except TimeoutError:
             raise ProviderError(ErrorCode.UPSTREAM_TIMEOUT, source=source, seconds=f"{self.settings.search_deadline_s:g}") from None
         return details.model_copy(update={"clip": details.clip.model_copy(update={"origin": registered.origin})})
+
+    async def download(
+        self, source: str, clip_id: str, rendition: str = "best", *, download_dir: Path | None = None, max_bytes: int | None = None
+    ) -> DownloadResult:
+        """Download one rendition with its ``.license.json`` sidecar; an identical earlier download is returned untouched.
+
+        ``best``/``smallest`` are resolved to a concrete rendition id before the idempotency check.
+        """
+        limit = self.settings.max_download_bytes if max_bytes is None else max_bytes
+        if limit <= 0:
+            raise OpenFootageError(ErrorCode.INVALID_ARGUMENT, detail="max_bytes must be a positive number of bytes")
+        registered = self.registry.get(source)
+        provider = registered.provider
+        clip_id = validate_clip_id(provider.info, clip_id)
+        details = await self.details(source, clip_id)
+        try:
+            async with asyncio.timeout(self.settings.search_deadline_s):
+                target = await provider.resolve_download(clip_id, rendition)
+        except TimeoutError:
+            raise ProviderError(ErrorCode.UPSTREAM_TIMEOUT, source=source, seconds=f"{self.settings.search_deadline_s:g}") from None
+        root = download_dir or self.settings.download_dir or default_download_dir()
+        return await download_file(
+            self.http, provider, details.clip, target, root=root, max_bytes=limit, politeness=provider.info.politeness(self.settings)
+        )
