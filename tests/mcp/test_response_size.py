@@ -5,7 +5,7 @@ import pytest
 from mcp import Client
 from openfootage import licenses
 from openfootage.licenses import AttributionParts
-from openfootage.models import Confidence, LicenseSummary, Origin, RightsBasis, SearchHit, SearchQuery, SearchResult
+from openfootage.models import Caveat, Confidence, LicenseSummary, Origin, RightsBasis, SearchHit, SearchQuery, SearchResult
 from openfootage.service import FootageService
 from tests.mcp.support import make_server
 
@@ -23,8 +23,14 @@ def realistic_hit(index: int, title_len: int) -> SearchHit:
     title = (f"Hit {index:02d} " + "Perseverance rover and Ingenuity helicopter first flight on Mars, Jezero crater " * 2)[:title_len]
     page_url = f"https://images.nasa.gov/details/{clip_id}"
     parts = AttributionParts(title=title, author="NASA/JPL-Caltech/ASU/MSSS", source_name="NASA Image and Video Library", page_url=page_url)
+    # Worst case for the compact view: a NASA JPL item carries four caveats.
+    caveats = (Caveat.CONTRACTOR_MADE, Caveat.NO_ENDORSEMENT, Caveat.PUBLICITY_LIKENESS, Caveat.TRADEMARK_INSIGNIA)
     lic = licenses.build_license(
-        license_id="CC-BY-SA-4.0", basis=RightsBasis.CC_LICENSE, confidence=Confidence.EXPLICIT_PER_ITEM, parts=parts
+        license_id=licenses.NASA_MEDIA_GUIDELINES,
+        basis=RightsBasis.AGENCY_POLICY,
+        confidence=Confidence.SOURCE_DEFAULT,
+        parts=parts,
+        caveats=caveats,
     )
     assert len(title) == title_len
     return SearchHit(
@@ -33,7 +39,7 @@ def realistic_hit(index: int, title_len: int) -> SearchHit:
         title=title,
         duration_s=2902.0,
         height=1080,
-        license=LicenseSummary(id=lic.id, commercial_use=lic.commercial_use, confidence=lic.confidence),
+        license=LicenseSummary(id=lic.id, commercial_use=lic.commercial_use, confidence=lic.confidence, caveats=tuple(sorted(lic.caveats))),
         page_url=page_url,
         thumbnail_url=f"https://images-assets.nasa.gov/video/{clip_id}/{clip_id}~thumb.jpg",
         origin=Origin.BUILTIN,

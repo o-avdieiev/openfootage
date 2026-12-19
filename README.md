@@ -126,7 +126,7 @@ Every tool returns structured content with an output schema, so clients can rely
 | `limit` | `10` | Hits per page, 1–50. |
 | `cursor` | none | `next_cursor` from the previous page, with the same query and filters. |
 
-The result has `schema_version` and `hits`. Each hit has `source`, `clip_id`, `title` (at most 120 characters), `duration_s`, `height`, a compact `license` (`id`, `commercial_use`, `confidence`), `page_url`, `thumbnail_url`, `origin` and `unverified_filters`. Hits carry no attribution text, to keep pages small: the credit line is in `get_clip_details` (`clip.license.attribution_text`) and in the `.license.json` sidecar of every download. The result also has:
+The result has `schema_version` and `hits`. Each hit has `source`, `clip_id`, `title` (at most 120 characters), `duration_s`, `height`, a compact `license` (`id`, `commercial_use`, `confidence`, sorted `caveats`), `page_url`, `thumbnail_url`, `origin` and `unverified_filters`. Hits carry no attribution text, to keep pages small: the credit line is in `get_clip_details` (`clip.license.attribution_text`) and in the `.license.json` sidecar of every download. The result also has:
 
 - `next_cursor`: pass it back to get the next page. It is `null` when every source is exhausted. A page can hold fewer than `limit` hits, so keep going while `next_cursor` is not `null`.
 - `warnings`: sources that failed, timed out or hit a paging limit. A failed source is a warning; it never looks like an empty result.

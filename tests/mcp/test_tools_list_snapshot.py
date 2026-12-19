@@ -188,6 +188,18 @@ Licenses are reported as the sources state them: verify them yourself before use
                 },
                 "outputSchema": {
                     "$defs": {
+                        "Caveat": {
+                            "enum": [
+                                "trademark_insignia",
+                                "no_endorsement",
+                                "publicity_likeness",
+                                "third_party_content",
+                                "contractor_made",
+                                "music_rights",
+                            ],
+                            "title": "Caveat",
+                            "type": "string",
+                        },
                         "Confidence": {
                             "description": "How much the license claim can be trusted. Declaration order is the trust order, highest first.",
                             "enum": [
@@ -247,6 +259,7 @@ Licenses are reported as the sources state them: verify them yourself before use
                                 "id": {"type": "string"},
                                 "commercial_use": {"anyOf": [{"type": "boolean"}, {"type": "null"}]},
                                 "confidence": {"$ref": "#/$defs/Confidence"},
+                                "caveats": {"default": [], "items": {"$ref": "#/$defs/Caveat"}, "type": "array"},
                             },
                             "required": ["id", "commercial_use", "confidence"],
                             "title": "LicenseSummary",

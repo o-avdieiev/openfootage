@@ -3,7 +3,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from openfootage import ranking as R
-from openfootage.models import Clip, Confidence, FilterName, Origin, SearchQuery
+from openfootage.models import Caveat, Clip, Confidence, FilterName, Origin, SearchQuery
 from openfootage.ranking import Candidate, Verdict
 from tests.providers.fake_provider import scripted_license
 
@@ -242,3 +242,10 @@ def test_to_hit_truncates_title_and_copies_fields() -> None:
     assert "attribution_text" not in hit.license.model_dump()
     assert hit.unverified_filters == (FilterName.MIN_DURATION,)
     assert R.to_hit(cand(clip("b", title="short"))).title == "short"
+
+
+def test_hit_license_summary_lists_caveats_sorted() -> None:
+    base = clip("x")
+    lic = base.license.model_copy(update={"caveats": frozenset({Caveat.MUSIC_RIGHTS, Caveat.CONTRACTOR_MADE})})
+    hit = R.to_hit(Candidate(base.model_copy(update={"license": lic}), 0, Verdict.VISIBLE, ()))
+    assert hit.license.caveats == (Caveat.CONTRACTOR_MADE, Caveat.MUSIC_RIGHTS)

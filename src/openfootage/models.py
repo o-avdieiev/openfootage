@@ -96,6 +96,7 @@ class LicenseSummary(StrictModel):
     id: str
     commercial_use: bool | None
     confidence: Confidence
+    caveats: tuple[Caveat, ...] = ()
 
 
 class Rendition(StrictModel):

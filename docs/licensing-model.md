@@ -20,7 +20,7 @@ openfootage turns each archive's rights information into one `License` model. Th
 | `alternatives` | Other licenses the item is offered under. |
 | `source_statement` | The archive's own rights text, HTML stripped, at most 300 characters, kept for audit. |
 
-Search hits carry a compact `LicenseSummary` (`id`, `commercial_use`, `confidence`) without `attribution_text`. `get_clip_details`, `download_clip` and the `.license.json` download sidecar carry the full model, `attribution_text` included.
+Search hits carry a compact `LicenseSummary` (`id`, `commercial_use`, `confidence` and the sorted `caveats`, so a model sees `music_rights` or `trademark_insignia` without a details call) without `attribution_text`. `get_clip_details`, `download_clip` and the `.license.json` download sidecar carry the full model, `attribution_text` included.
 
 ## Rules
 
