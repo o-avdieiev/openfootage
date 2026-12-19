@@ -1,0 +1,71 @@
+{
+ "collection": {
+  "version": "1.1",
+  "href": "http://images-api.nasa.gov/search?nasa_id=KSC_69-71212-sRGB&media_type=video",
+  "items": [
+   {
+    "href": "https://images-assets.nasa.gov/video/KSC_69-71212-sRGB/collection.json",
+    "data": [
+     {
+      "center": "MSFC",
+      "date_created": "2020-02-06T00:00:00Z",
+      "description": "Apollo 11 launch transfer from 70mm",
+      "keywords": [
+       "Apollo",
+       "11",
+       "launch",
+       "transfer",
+       "70mm"
+      ],
+      "location": "Marshall Space Flight Center",
+      "media_type": "video",
+      "nasa_id": "KSC_69-71212-sRGB",
+      "photographer": "James Bilbrey",
+      "title": "KSC_69-71212-sRGB"
+     }
+    ],
+    "links": [
+     {
+      "href": "https://images-assets.nasa.gov/video/KSC_69-71212-sRGB/KSC_69-71212-sRGB~large.jpg",
+      "rel": "alternate",
+      "render": "image",
+      "width": 800,
+      "size": 36000,
+      "height": 800
+     },
+     {
+      "href": "https://images-assets.nasa.gov/video/KSC_69-71212-sRGB/KSC_69-71212-sRGB~medium.jpg",
+      "rel": "alternate",
+      "render": "image",
+      "width": 400,
+      "size": 15000,
+      "height": 400
+     },
+     {
+      "href": "https://images-assets.nasa.gov/video/KSC_69-71212-sRGB/KSC_69-71212-sRGB~small.jpg",
+      "rel": "alternate",
+      "render": "image",
+      "width": 200,
+      "size": 5900,
+      "height": 200
+     },
+     {
+      "href": "https://images-assets.nasa.gov/video/KSC_69-71212-sRGB/KSC_69-71212-sRGB~thumb.jpg",
+      "rel": "preview",
+      "render": "image",
+      "width": 300,
+      "size": 11000,
+      "height": 300
+     },
+     {
+      "href": "https://images-assets.nasa.gov/video/KSC_69-71212-sRGB/KSC_69-71212-sRGB.srt",
+      "rel": "captions"
+     }
+    ]
+   }
+  ],
+  "metadata": {
+   "total_hits": 1
+  }
+ }
+}

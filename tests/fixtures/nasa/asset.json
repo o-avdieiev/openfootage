@@ -1,0 +1,41 @@
+{
+ "collection": {
+  "version": "1.1",
+  "href": "http://images-api.nasa.gov/asset/KSC_69-71212-sRGB",
+  "items": [
+   {
+    "href": "http://images-assets.nasa.gov/video/KSC_69-71212-sRGB/KSC_69-71212-sRGB~orig.mp4"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/video/KSC_69-71212-sRGB/KSC_69-71212-sRGB.srt"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/video/KSC_69-71212-sRGB/KSC_69-71212-sRGB~medium.mp4"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/video/KSC_69-71212-sRGB/KSC_69-71212-sRGB~mobile.mp4"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/video/KSC_69-71212-sRGB/KSC_69-71212-sRGB~preview.mp4"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/video/KSC_69-71212-sRGB/KSC_69-71212-sRGB~small.mp4"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/video/KSC_69-71212-sRGB/metadata.json"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/video/KSC_69-71212-sRGB/KSC_69-71212-sRGB~thumb.jpg"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/video/KSC_69-71212-sRGB/KSC_69-71212-sRGB~medium.jpg"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/video/KSC_69-71212-sRGB/KSC_69-71212-sRGB~small.jpg"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/video/KSC_69-71212-sRGB/KSC_69-71212-sRGB~large.jpg"
+   }
+  ]
+ }
+}
