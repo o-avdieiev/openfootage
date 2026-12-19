@@ -1,0 +1,72 @@
+{
+  "note": "synthetic (constructed from the documented Video shape; not recorded): search_page.json first video",
+  "input": {
+    "id": 1093662,
+    "width": 1920,
+    "height": 1080,
+    "url": "https://www.pexels.com/video/water-crashing-over-the-rocks-1093662/",
+    "image": "https://images.pexels.com/videos/1093662/free-video-1093662.jpg?fit=crop&w=1200&h=630&auto=compress&cs=tinysrgb",
+    "duration": 8,
+    "user": {
+      "id": 417939,
+      "name": "Peter Fowler",
+      "url": "https://www.pexels.com/@peter-fowler-417939"
+    },
+    "video_files": [
+      {
+        "id": 37101,
+        "quality": "hd",
+        "file_type": "video/mp4",
+        "width": 1280,
+        "height": 720,
+        "fps": 25,
+        "link": "https://videos.pexels.com/video-files/1093662/1093662-hd_1280_720_25fps.mp4"
+      },
+      {
+        "id": 37102,
+        "quality": "sd",
+        "file_type": "video/mp4",
+        "width": 640,
+        "height": 360,
+        "fps": 25,
+        "link": "https://videos.pexels.com/video-files/1093662/1093662-sd_640_360_25fps.mp4"
+      },
+      {
+        "id": 37103,
+        "quality": "hd",
+        "file_type": "video/mp4",
+        "width": 1920,
+        "height": 1080,
+        "fps": 25,
+        "link": "https://videos.pexels.com/video-files/1093662/1093662-hd_1920_1080_25fps.mp4"
+      }
+    ],
+    "video_pictures": [
+      {
+        "id": 133236,
+        "picture": "https://images.pexels.com/videos/1093662/pictures/preview-0.jpg",
+        "nr": 0
+      }
+    ]
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-pexels-license",
+    "url": "https://www.pexels.com/license/",
+    "version": null,
+    "basis": "platform-license",
+    "confidence": "source-default",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [
+      "no_endorsement",
+      "publicity_likeness",
+      "trademark_insignia"
+    ],
+    "attribution_text": "\"Water crashing over the rocks\" — courtesy Peter Fowler, via Pexels (Pexels License). Source: https://www.pexels.com/video/water-crashing-over-the-rocks-1093662/",
+    "alternatives": [],
+    "source_statement": "Pexels License: free to use; no sale of unaltered copies, no use of identifiable people in a bad light, no implied endorsement."
+  }
+}
