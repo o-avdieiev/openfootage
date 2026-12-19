@@ -8,6 +8,7 @@ from openfootage.providers.internet_archive import InternetArchiveProvider
 from openfootage.providers.loc import LocProvider
 from openfootage.providers.nasa import NasaProvider
 from openfootage.providers.pexels import PexelsProvider
+from openfootage.providers.pixabay import PixabayProvider
 
 BUILTIN_PROVIDERS: Final[tuple[ProviderFactory, ...]] = (
     NasaProvider,
@@ -15,6 +16,7 @@ BUILTIN_PROVIDERS: Final[tuple[ProviderFactory, ...]] = (
     InternetArchiveProvider,
     LocProvider,
     PexelsProvider,
+    PixabayProvider,
 )
 
 __all__ = ["BUILTIN_PROVIDERS"]

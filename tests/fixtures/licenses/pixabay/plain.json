@@ -1,0 +1,70 @@
+{
+  "note": "recorded: search_ocean_waves.json, first hit",
+  "input": {
+    "id": 4006,
+    "pageURL": "https://pixabay.com/videos/id-4006/",
+    "type": "film",
+    "tags": "sea, wave, golden, sand, sunrise, ocean, water, surf, beach, nature, summer, tropical, splash, ocean-wave, clean, clear, spray, shore, motion, reflection",
+    "duration": 40,
+    "videos": {
+      "large": {
+        "url": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_large.mp4",
+        "width": 1920,
+        "height": 1080,
+        "size": 32514692,
+        "thumbnail": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_large.jpg"
+      },
+      "medium": {
+        "url": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_medium.mp4",
+        "width": 1280,
+        "height": 720,
+        "size": 12518329,
+        "thumbnail": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_medium.jpg"
+      },
+      "small": {
+        "url": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_small.mp4",
+        "width": 960,
+        "height": 540,
+        "size": 7392540,
+        "thumbnail": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_small.jpg"
+      },
+      "tiny": {
+        "url": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_tiny.mp4",
+        "width": 640,
+        "height": 360,
+        "size": 2470905,
+        "thumbnail": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_tiny.jpg"
+      }
+    },
+    "user_id": 1024927,
+    "user": "outlinez",
+    "noAiTraining": false,
+    "isAiGenerated": false,
+    "isGRated": true,
+    "isLowQuality": false,
+    "userURL": "https://pixabay.com/users/1024927/",
+    "name": "sea, wave, golden",
+    "heading": "Golden waves washing ashore Video",
+    "description": "Golden sunlight reflects on gentle waves washing over a sandy beach."
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-pixabay-content-license",
+    "url": "https://pixabay.com/service/license-summary/",
+    "version": null,
+    "basis": "platform-license",
+    "confidence": "source-default",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [
+      "publicity_likeness",
+      "no_endorsement",
+      "trademark_insignia"
+    ],
+    "attribution_text": "\"Golden waves washing ashore\" — courtesy outlinez, via Pixabay (Pixabay Content License). Source: https://pixabay.com/videos/id-4006/",
+    "alternatives": [],
+    "source_statement": "Pixabay Content License: free commercial use; no standalone redistribution or sale, no trademark use on goods, no deceptive or offensive use of depicted people."
+  }
+}

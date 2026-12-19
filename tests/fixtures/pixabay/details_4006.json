@@ -1,0 +1,53 @@
+{
+  "total": 1,
+  "totalHits": 1,
+  "hits": [
+    {
+      "id": 4006,
+      "pageURL": "https://pixabay.com/videos/id-4006/",
+      "type": "film",
+      "tags": "sea, ocean, beach, shoreline, sand, wave, seawater, foam, surf, reflection, sunlight, golden-hour, sunset, water, ripple, tide, coast, wet-sand, tranquil, close-up",
+      "duration": 40,
+      "videos": {
+        "large": {
+          "url": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_large.mp4",
+          "width": 1920,
+          "height": 1080,
+          "size": 32514692,
+          "thumbnail": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_large.jpg"
+        },
+        "medium": {
+          "url": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_medium.mp4",
+          "width": 1280,
+          "height": 720,
+          "size": 12518329,
+          "thumbnail": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_medium.jpg"
+        },
+        "small": {
+          "url": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_small.mp4",
+          "width": 960,
+          "height": 540,
+          "size": 7392540,
+          "thumbnail": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_small.jpg"
+        },
+        "tiny": {
+          "url": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_tiny.mp4",
+          "width": 640,
+          "height": 360,
+          "size": 2470905,
+          "thumbnail": "https://cdn.pixabay.com/video/2016/07/26/4006-176282263_tiny.jpg"
+        }
+      },
+      "user_id": 1024927,
+      "user": "outlinez",
+      "noAiTraining": false,
+      "isAiGenerated": false,
+      "isGRated": true,
+      "isLowQuality": false,
+      "userURL": "https://pixabay.com/users/1024927/",
+      "name": "sea, ocean, beach",
+      "heading": "Golden waves washing ashore Video",
+      "description": "Golden sunlight reflects on gentle waves washing over a sandy beach."
+    }
+  ]
+}
