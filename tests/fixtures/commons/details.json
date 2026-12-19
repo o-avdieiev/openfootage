@@ -1,0 +1,114 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "pages": [
+      {
+        "pageid": 136732786,
+        "ns": 6,
+        "title": "File:Apollo 4 separation of interstage ring.webm",
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "size": 13631259,
+            "width": 1450,
+            "height": 1080,
+            "duration": 37.866,
+            "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Apollo_4_separation_of_interstage_ring.webm/330px-Apollo_4_separation_of_interstage_ring.webm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/Apollo_4_separation_of_interstage_ring.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Apollo_4_separation_of_interstage_ring.webm",
+            "extmetadata": {
+              "ObjectName": {
+                "value": "Apollo 4 separation of interstage ring",
+                "source": "mediawiki-metadata"
+              },
+              "ImageDescription": {
+                "value": "This video shows the separation of the interstage ring of the Saturn V launch vehicle during Apollo 4, an uncrewed test flight of the Apollo program. A camera mounted to the interior of the S-II, the Saturn V's second stage, records the …",
+                "source": "commons-desc-page"
+              },
+              "DateTimeOriginal": {
+                "value": "1967-11-09",
+                "source": "commons-desc-page"
+              },
+              "Credit": {
+                "value": "Apollo Flight Journal, Apollo 8, Day 1: Launch and Ascent to Earth Orbit (video of Apollo 4 is integrated into article to illustrate stage separation)",
+                "source": "commons-desc-page"
+              },
+              "Artist": {
+                "value": "NASA",
+                "source": "commons-desc-page"
+              },
+              "LicenseShortName": {
+                "value": "Public domain",
+                "source": "commons-desc-page"
+              },
+              "AttributionRequired": {
+                "value": "false",
+                "source": "commons-desc-page"
+              },
+              "Copyrighted": {
+                "value": "False",
+                "source": "commons-desc-page"
+              },
+              "Restrictions": {
+                "value": "",
+                "source": "commons-desc-page"
+              },
+              "License": {
+                "value": "pd",
+                "source": "commons-templates"
+              }
+            },
+            "mime": "video/webm",
+            "mediatype": "VIDEO"
+          }
+        ],
+        "videoinfo": [
+          {
+            "derivatives": [
+              {
+                "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8f/Apollo_4_separation_of_interstage_ring.webm/Apollo_4_separation_of_interstage_ring.webm.3x1080p.vp9.mpd",
+                "type": "application/dash+xml",
+                "transcodekey": "3x1080p.vp9.mpd",
+                "width": 1450,
+                "height": 1080,
+                "bandwidth": -1
+              },
+              {
+                "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8f/Apollo_4_separation_of_interstage_ring.webm/Apollo_4_separation_of_interstage_ring.webm.240p.vp9.webm",
+                "type": "video/webm; codecs=\"vp9, opus\"",
+                "transcodekey": "240p.vp9.webm",
+                "width": 322,
+                "height": 240,
+                "bandwidth": 156904
+              },
+              {
+                "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8f/Apollo_4_separation_of_interstage_ring.webm/Apollo_4_separation_of_interstage_ring.webm.360p.mpeg4.mov",
+                "type": "video/quicktime; codecs=\"mp4v\"",
+                "transcodekey": "360p.mpeg4.mov",
+                "width": 484,
+                "height": 360,
+                "bandwidth": 1018776
+              },
+              {
+                "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8f/Apollo_4_separation_of_interstage_ring.webm/Apollo_4_separation_of_interstage_ring.webm.480p.vp9.webm",
+                "type": "video/webm; codecs=\"vp9, opus\"",
+                "transcodekey": "480p.vp9.webm",
+                "width": 644,
+                "height": 480,
+                "bandwidth": 518384
+              },
+              {
+                "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8f/Apollo_4_separation_of_interstage_ring.webm/Apollo_4_separation_of_interstage_ring.webm.1080p.vp9.webm",
+                "type": "video/webm; codecs=\"vp9, opus\"",
+                "transcodekey": "1080p.vp9.webm",
+                "width": 1450,
+                "height": 1080,
+                "bandwidth": 1907152
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

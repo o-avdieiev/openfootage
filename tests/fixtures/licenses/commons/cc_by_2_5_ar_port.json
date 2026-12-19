@@ -1,0 +1,70 @@
+{
+  "page": {
+    "pageid": 61243021,
+    "ns": 6,
+    "title": "File:Mónica Mihánovich experiencia Apollo 11.webm",
+    "index": 2,
+    "imagerepository": "local",
+    "imageinfo": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/M%C3%B3nica_Mih%C3%A1novich_experiencia_Apollo_11.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "descriptionurl": "https://commons.wikimedia.org/wiki/File:M%C3%B3nica_Mih%C3%A1novich_experiencia_Apollo_11.webm",
+        "mime": "video/webm",
+        "mediatype": "VIDEO",
+        "width": 288,
+        "height": 400,
+        "duration": 102.744,
+        "extmetadata": {
+          "ObjectName": {
+            "value": "Mónica Mihánovich experiencia Apollo 11",
+            "source": "mediawiki-metadata"
+          },
+          "Artist": {
+            "value": "Casa Rosada",
+            "source": "commons-desc-page"
+          },
+          "LicenseShortName": {
+            "value": "CC BY 2.5 ar",
+            "source": "commons-desc-page"
+          },
+          "AttributionRequired": {
+            "value": "true",
+            "source": "commons-desc-page"
+          },
+          "LicenseUrl": {
+            "value": "https://creativecommons.org/licenses/by/2.5/ar/deed.en",
+            "source": "commons-desc-page"
+          },
+          "Copyrighted": {
+            "value": "True",
+            "source": "commons-desc-page"
+          },
+          "Restrictions": {
+            "value": "",
+            "source": "commons-desc-page"
+          },
+          "License": {
+            "value": "cc-by-2.5-ar",
+            "source": "commons-templates"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "id": "CC-BY-2.5",
+    "url": "https://creativecommons.org/licenses/by/2.5/ar/",
+    "version": "2.5",
+    "basis": "cc-license",
+    "confidence": "explicit-per-item",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": true,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Mónica Mihánovich experiencia Apollo 11\" by Casa Rosada is licensed under CC BY 2.5 (https://creativecommons.org/licenses/by/2.5/ar/). Source: https://commons.wikimedia.org/wiki/File:M%C3%B3nica_Mih%C3%A1novich_experiencia_Apollo_11.webm",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

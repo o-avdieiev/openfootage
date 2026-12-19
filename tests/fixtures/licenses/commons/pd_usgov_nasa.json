@@ -1,0 +1,66 @@
+{
+  "page": {
+    "pageid": 148077485,
+    "ns": 6,
+    "title": "File:The Apollo 11 Mission (KSC-19990712-MH-NAS01-0001-The Apollo 11 Mission-B 3351).webm",
+    "index": 5,
+    "imagerepository": "local",
+    "imageinfo": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/The_Apollo_11_Mission_%28KSC-19990712-MH-NAS01-0001-The_Apollo_11_Mission-B_3351%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "descriptionurl": "https://commons.wikimedia.org/wiki/File:The_Apollo_11_Mission_(KSC-19990712-MH-NAS01-0001-The_Apollo_11_Mission-B_3351).webm",
+        "mime": "video/webm",
+        "mediatype": "VIDEO",
+        "width": 655,
+        "height": 480,
+        "duration": 3140.53,
+        "extmetadata": {
+          "ObjectName": {
+            "value": "The Apollo 11 Mission (KSC-19990712-MH-NAS01-0001-The Apollo 11 Mission-B 3351)",
+            "source": "mediawiki-metadata"
+          },
+          "Artist": {
+            "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.nasa.gov/kennedy/\">NASA Kennedy Space Center</a>",
+            "source": "commons-desc-page"
+          },
+          "LicenseShortName": {
+            "value": "Public domain",
+            "source": "commons-desc-page"
+          },
+          "AttributionRequired": {
+            "value": "false",
+            "source": "commons-desc-page"
+          },
+          "Copyrighted": {
+            "value": "False",
+            "source": "commons-desc-page"
+          },
+          "Restrictions": {
+            "value": "",
+            "source": "commons-desc-page"
+          },
+          "License": {
+            "value": "pd-usgov-nasa",
+            "source": "commons-desc-page"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-us-gov-pd",
+    "url": null,
+    "version": null,
+    "basis": "us-gov-work",
+    "confidence": "explicit-per-item",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": "Public domain in the United States as a US government work (17 U.S.C. §105); status elsewhere may differ.",
+    "caveats": [],
+    "attribution_text": "\"The Apollo 11 Mission (KSC-19990712-MH-NAS01-0001-The Apollo 11 Mission-B 3351)\" — courtesy NASA Kennedy Space Center, via Wikimedia Commons (public domain, US government work). Source: https://commons.wikimedia.org/wiki/File:The_Apollo_11_Mission_(KSC-19990712-MH-NAS01-0001-The_Apollo_11_Mission-B_3351).webm",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

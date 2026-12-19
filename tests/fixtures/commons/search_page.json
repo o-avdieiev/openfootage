@@ -1,0 +1,317 @@
+{
+  "batchcomplete": true,
+  "continue": {
+    "gsroffset": 5,
+    "continue": "gsroffset||"
+  },
+  "query": {
+    "pages": [
+      {
+        "pageid": 61243021,
+        "ns": 6,
+        "title": "File:Mónica Mihánovich experiencia Apollo 11.webm",
+        "index": 2,
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "size": 8630241,
+            "width": 288,
+            "height": 400,
+            "duration": 102.744,
+            "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/M%C3%B3nica_Mih%C3%A1novich_experiencia_Apollo_11.webm/250px-M%C3%B3nica_Mih%C3%A1novich_experiencia_Apollo_11.webm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/9/9d/M%C3%B3nica_Mih%C3%A1novich_experiencia_Apollo_11.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:M%C3%B3nica_Mih%C3%A1novich_experiencia_Apollo_11.webm",
+            "extmetadata": {
+              "ObjectName": {
+                "value": "Mónica Mihánovich experiencia Apollo 11",
+                "source": "mediawiki-metadata"
+              },
+              "ImageDescription": {
+                "value": "Mónica Mihánovich relata su experiencia de ser la única periodista argentina en cubrir el alunizaje del Apolo 11 presencialmente desde Cabo Cañaveral y Houston",
+                "source": "commons-desc-page"
+              },
+              "DateTimeOriginal": {
+                "value": "Unknown date",
+                "source": "commons-desc-page"
+              },
+              "Credit": {
+                "value": "Casa Rosada (<a rel=\"nofollow\" class=\"external free\" href=\"https://www.facebook.com/casarosadaargentina/videos/870370693138986/\">https://www.facebook.com/casarosadaargentina/videos/870370693138986/</a>)",
+                "source": "commons-desc-page"
+              },
+              "Artist": {
+                "value": "Casa Rosada",
+                "source": "commons-desc-page"
+              },
+              "LicenseShortName": {
+                "value": "CC BY 2.5 ar",
+                "source": "commons-desc-page"
+              },
+              "AttributionRequired": {
+                "value": "true",
+                "source": "commons-desc-page"
+              },
+              "LicenseUrl": {
+                "value": "https://creativecommons.org/licenses/by/2.5/ar/deed.en",
+                "source": "commons-desc-page"
+              },
+              "Copyrighted": {
+                "value": "True",
+                "source": "commons-desc-page"
+              },
+              "Restrictions": {
+                "value": "",
+                "source": "commons-desc-page"
+              },
+              "License": {
+                "value": "cc-by-2.5-ar",
+                "source": "commons-templates"
+              }
+            },
+            "mime": "video/webm",
+            "mediatype": "VIDEO"
+          }
+        ]
+      },
+      {
+        "pageid": 91010657,
+        "ns": 6,
+        "title": "File:Restored Apollo 11 Moonwalk - Original NASA EVA Mission Video - Walking on the Moon.webm",
+        "index": 1,
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "size": 1004160886,
+            "width": 1920,
+            "height": 1080,
+            "duration": 10950.101,
+            "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Restored_Apollo_11_Moonwalk_-_Original_NASA_EVA_Mission_Video_-_Walking_on_the_Moon.webm/330px-Restored_Apollo_11_Moonwalk_-_Original_NASA_EVA_Mission_Video_-_Walking_on_the_Moon.webm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Restored_Apollo_11_Moonwalk_-_Original_NASA_EVA_Mission_Video_-_Walking_on_the_Moon.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Restored_Apollo_11_Moonwalk_-_Original_NASA_EVA_Mission_Video_-_Walking_on_the_Moon.webm",
+            "extmetadata": {
+              "ObjectName": {
+                "value": "Restored Apollo 11 Moonwalk - Original NASA EVA Mission Video - Walking on the Moon",
+                "source": "mediawiki-metadata"
+              },
+              "ImageDescription": {
+                "value": "Original Mission Video as aired in July 1969 depicting the Apollo 11 astronauts conducting several tasks during extravehicular activity (EVA) operations on the surface of the moon.  The EVA lasted approximately 2.5 hours with all …",
+                "source": "commons-desc-page"
+              },
+              "DateTimeOriginal": {
+                "value": "Taken in July 1969",
+                "source": "commons-desc-page"
+              },
+              "Artist": {
+                "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/channel/UCLA_DiR1FfKNvjuUpBHmylQ\">NASA</a>",
+                "source": "commons-desc-page"
+              },
+              "LicenseShortName": {
+                "value": "Public domain",
+                "source": "commons-desc-page"
+              },
+              "AttributionRequired": {
+                "value": "false",
+                "source": "commons-desc-page"
+              },
+              "Copyrighted": {
+                "value": "False",
+                "source": "commons-desc-page"
+              },
+              "Restrictions": {
+                "value": "",
+                "source": "commons-desc-page"
+              },
+              "License": {
+                "value": "pd",
+                "source": "commons-templates"
+              }
+            },
+            "mime": "video/webm",
+            "mediatype": "VIDEO"
+          }
+        ]
+      },
+      {
+        "pageid": 96464383,
+        "ns": 6,
+        "title": "File:Jack King's Apollo 11 Launch Commentary o4OBKOlgmfo.webm",
+        "index": 3,
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "size": 3126645,
+            "width": 1280,
+            "height": 720,
+            "duration": 20.741,
+            "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Jack_King%27s_Apollo_11_Launch_Commentary_o4OBKOlgmfo.webm/330px-Jack_King%27s_Apollo_11_Launch_Commentary_o4OBKOlgmfo.webm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/8/88/Jack_King%27s_Apollo_11_Launch_Commentary_o4OBKOlgmfo.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Jack_King%27s_Apollo_11_Launch_Commentary_o4OBKOlgmfo.webm",
+            "extmetadata": {
+              "ObjectName": {
+                "value": "Jack King's Apollo 11 Launch Commentary o4OBKOlgmfo",
+                "source": "mediawiki-metadata"
+              },
+              "ImageDescription": {
+                "value": "Long-time NASA Public Affairs Officer Jack King announces the historic launch of Apollo 11 from NASA's Kennedy Space Center in Florida on July 16, 1969.",
+                "source": "commons-desc-page"
+              },
+              "DateTimeOriginal": {
+                "value": "2015-06-12",
+                "source": "commons-desc-page"
+              },
+              "Artist": {
+                "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/channel/UCjJtr2fFcUp6yljzJOzpHUg\">NASAKennedy</a>",
+                "source": "commons-desc-page"
+              },
+              "LicenseShortName": {
+                "value": "Public domain",
+                "source": "commons-desc-page"
+              },
+              "AttributionRequired": {
+                "value": "false",
+                "source": "commons-desc-page"
+              },
+              "Copyrighted": {
+                "value": "False",
+                "source": "commons-desc-page"
+              },
+              "Restrictions": {
+                "value": "",
+                "source": "commons-desc-page"
+              },
+              "License": {
+                "value": "pd",
+                "source": "commons-templates"
+              }
+            },
+            "mime": "video/webm",
+            "mediatype": "VIDEO"
+          }
+        ]
+      },
+      {
+        "pageid": 99745199,
+        "ns": 6,
+        "title": "File:Apollo 11 Rare NASA Films from the National Archives.webm",
+        "index": 4,
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "size": 60687218,
+            "width": 1920,
+            "height": 1080,
+            "duration": 165.728,
+            "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Apollo_11_Rare_NASA_Films_from_the_National_Archives.webm/330px-Apollo_11_Rare_NASA_Films_from_the_National_Archives.webm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Apollo_11_Rare_NASA_Films_from_the_National_Archives.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Apollo_11_Rare_NASA_Films_from_the_National_Archives.webm",
+            "extmetadata": {
+              "ObjectName": {
+                "value": "Apollo 11 Rare NASA Films from the National Archives",
+                "source": "mediawiki-metadata"
+              },
+              "ImageDescription": {
+                "value": "Apollo 11 Rare NASA Films from the National Archives",
+                "source": "commons-desc-page"
+              },
+              "DateTimeOriginal": {
+                "value": "2019-03-20",
+                "source": "commons-desc-page"
+              },
+              "Artist": {
+                "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/channel/UCnAsiniI4DF7vAAe7omWWFQ\">US National Archives</a>",
+                "source": "commons-desc-page"
+              },
+              "LicenseShortName": {
+                "value": "CC BY 3.0",
+                "source": "commons-desc-page"
+              },
+              "AttributionRequired": {
+                "value": "true",
+                "source": "commons-desc-page"
+              },
+              "LicenseUrl": {
+                "value": "https://creativecommons.org/licenses/by/3.0",
+                "source": "commons-desc-page"
+              },
+              "Copyrighted": {
+                "value": "True",
+                "source": "commons-desc-page"
+              },
+              "Restrictions": {
+                "value": "",
+                "source": "commons-desc-page"
+              },
+              "License": {
+                "value": "cc-by-3.0",
+                "source": "commons-templates"
+              }
+            },
+            "mime": "video/webm",
+            "mediatype": "VIDEO"
+          }
+        ]
+      },
+      {
+        "pageid": 148077485,
+        "ns": 6,
+        "title": "File:The Apollo 11 Mission (KSC-19990712-MH-NAS01-0001-The Apollo 11 Mission-B 3351).webm",
+        "index": 5,
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "size": 768614588,
+            "width": 655,
+            "height": 480,
+            "duration": 3140.53,
+            "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/The_Apollo_11_Mission_%28KSC-19990712-MH-NAS01-0001-The_Apollo_11_Mission-B_3351%29.webm/330px-The_Apollo_11_Mission_%28KSC-19990712-MH-NAS01-0001-The_Apollo_11_Mission-B_3351%29.webm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo",
+            "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/The_Apollo_11_Mission_%28KSC-19990712-MH-NAS01-0001-The_Apollo_11_Mission-B_3351%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:The_Apollo_11_Mission_(KSC-19990712-MH-NAS01-0001-The_Apollo_11_Mission-B_3351).webm",
+            "extmetadata": {
+              "ObjectName": {
+                "value": "The Apollo 11 Mission (KSC-19990712-MH-NAS01-0001-The Apollo 11 Mission-B 3351)",
+                "source": "mediawiki-metadata"
+              },
+              "ImageDescription": {
+                "value": "The Apollo 11 Mission",
+                "source": "commons-desc-page"
+              },
+              "DateTimeOriginal": {
+                "value": "Taken on 12 July 1999",
+                "source": "commons-desc-page"
+              },
+              "Credit": {
+                "value": "This image or video was catalogued by John F. Kennedy Space Center of the United States <a href=\"https://en.wikipedia.org/wiki/NASA\" class=\"extiw\" title=\"w:NASA\">National Aeronautics and Space Administration</a> (NASA) under <b>Photo ID:</b> <a rel=\"nofollow\" class=\"external text\" href=\"https://images.nasa.gov/search?q=KSC-19990712-MH-NAS01-0001-The_Apollo_11_Mission-B_3351&amp;page=1&amp;media=image,video,audio&amp;yearStart=1920&amp;yearEnd=2026\">KSC-19990712-MH-NAS01-0001-The_Apollo_11_Mission-B_3351</a>.",
+                "source": "commons-desc-page"
+              },
+              "Artist": {
+                "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.nasa.gov/kennedy/\">NASA Kennedy Space Center</a>",
+                "source": "commons-desc-page"
+              },
+              "LicenseShortName": {
+                "value": "Public domain",
+                "source": "commons-desc-page"
+              },
+              "AttributionRequired": {
+                "value": "false",
+                "source": "commons-desc-page"
+              },
+              "Copyrighted": {
+                "value": "False",
+                "source": "commons-desc-page"
+              },
+              "Restrictions": {
+                "value": "",
+                "source": "commons-desc-page"
+              },
+              "License": {
+                "value": "pd",
+                "source": "commons-templates"
+              }
+            },
+            "mime": "video/webm",
+            "mediatype": "VIDEO"
+          }
+        ]
+      }
+    ]
+  }
+}
