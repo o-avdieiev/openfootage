@@ -435,3 +435,30 @@ def test_logging_goes_to_stderr_and_hides_httpx_urls(monkeypatch: pytest.MonkeyP
     assert logging.getLogger("openfootage").level == logging.INFO
     assert logging.getLogger("httpx").level == logging.WARNING
     logging.getLogger("openfootage").setLevel(logging.NOTSET)
+
+
+def test_search_table_is_readable_at_80_columns(monkeypatch: pytest.MonkeyPatch) -> None:
+    clip_id = "JPL-20231227-M2020f-0001-Perseverance_Rover_Zooms_in_on_Ancient_Mars_River"
+    title = "Perseverance rover and Ingenuity helicopter first flight on Mars, Jezero crater, " * 2
+    item = ScriptedItem(
+        clip_id=clip_id, title=title[:120], duration_s=224.25736666666668, height=1080, confidence=Confidence.SOURCE_DEFAULT
+    )
+    provider = make_scripted_provider("internet_archive", Script(items=[item]))
+    monkeypatch.setattr(cli, "open_service", opener(provider))
+    result = CliRunner(env={"COLUMNS": "80"}).invoke(cli.app, ["search", "perseverance"])
+    assert result.exit_code == 0, result.stderr
+    lines = [line for line in result.stdout.splitlines() if line.strip()]
+    assert max(len(line) for line in lines) <= 80
+    first_column = "".join(line[: lines[0].index("title")].strip() for line in lines[2:])
+    assert first_column == "internet_archive" + clip_id  # ids wrap but are never cut, so they stay copyable
+    assert "3:44" in result.stdout
+    assert "1080p" in result.stdout
+    assert "224.257" not in result.stdout
+    assert "…" in result.stdout  # the long title is shortened
+    assert "source-default" in result.stdout
+    assert "yes" in result.stdout
+
+
+@pytest.mark.parametrize(("seconds", "text"), [(None, "-"), (0.4, "0:00"), (12.5, "0:13"), (224.257, "3:44"), (3725.0, "1:02:05")])
+def test_duration_format(seconds: float | None, text: str) -> None:
+    assert cli._duration(seconds) == text

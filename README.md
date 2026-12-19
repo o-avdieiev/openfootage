@@ -144,7 +144,7 @@ Errors come back as tool errors with a message written for the model, for exampl
 
 ## CLI
 
-The same features are available in the terminal. Every command except `serve` accepts `--json`, which prints the same structured output the MCP tools return; without it, results are shown as tables (widen the terminal for the search table).
+The same features are available in the terminal. Every command except `serve` accepts `--json`, which prints the same structured output the MCP tools return; without it, results are shown as tables. The search table fits 80 columns: source and clip id share a cell (ids wrap but are never cut), long titles end in `…`, length is `m:ss` with the height below, and commercial use sits above its confidence; `details` shows the full license.
 
 ```bash
 # from source for now; once on PyPI: uvx openfootage --help

@@ -14,8 +14,10 @@ from typing import Annotated, Final, NoReturn, TypeVar
 
 import typer
 from pydantic import BaseModel, ValidationError
+from rich import box
 from rich.console import Console
 from rich.table import Table
+from rich.text import Text
 
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, SourceWarning
@@ -151,6 +153,41 @@ def _key_value_table(rows: list[tuple[str, object]]) -> Table:
     return table
 
 
+SEARCH_TITLE_MAX: Final = 60
+
+
+def _shorten(text: str, limit: int) -> str:
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def _duration(seconds: float | None) -> str:
+    """``m:ss`` or ``h:mm:ss``, rounded to the second; ``-`` when unknown."""
+    if seconds is None:
+        return "-"
+    minutes, secs = divmod(int(seconds + 0.5), 60)
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"
+
+
+def _search_table(result: SearchResult) -> Table:
+    """Fits an 80-column terminal: source and clip id share a cell (both copyable, the id wraps but is never cut),
+    long titles are shortened with an ellipsis, and commercial use sits above its confidence in one cell.
+    ``details`` shows the full license."""
+    table = Table(box=box.SIMPLE_HEAD, pad_edge=False, expand=True)
+    table.add_column("source / clip_id", overflow="fold", ratio=1, min_width=16)
+    table.add_column("title", overflow="fold", ratio=1, min_width=12)
+    table.add_column("length", no_wrap=True, justify="right")
+    table.add_column("commercial use", no_wrap=True, min_width=len("collection-default"))
+    for hit in result.hits:
+        table.add_row(
+            Text(f"{hit.source}\n{hit.clip_id}"),
+            Text(_shorten(hit.title, SEARCH_TITLE_MAX)),
+            Text(_duration(hit.duration_s) + (f"\n{hit.height}p" if hit.height else "")),
+            Text(f"{_tristate(hit.license.commercial_use)}\n{hit.license.confidence}"),
+        )
+    return table
+
+
 @app.command()
 def sources(as_json: JsonFlag = False) -> None:
     """List the footage sources and whether each one is enabled."""
@@ -212,19 +249,7 @@ def search(
         return
     console = _console()
     if result.hits:
-        table = _table("source", "clip_id", "title", "duration_s", "height", "license", "commercial", "confidence")
-        for hit in result.hits:
-            table.add_row(
-                hit.source,
-                hit.clip_id,
-                hit.title,
-                _opt(hit.duration_s),
-                _opt(hit.height),
-                hit.license.id,
-                _tristate(hit.license.commercial_use),
-                hit.license.confidence,
-            )
-        console.print(table)
+        console.print(_search_table(result))
     else:
         _say(console, "No results.")
     hidden = _hidden_line(result.hidden)
