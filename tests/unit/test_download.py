@@ -168,7 +168,7 @@ async def test_download_writes_file_and_sidecar(tmp_path: Path, respx_mock: resp
     assert result.bytes == len(MP4_BODY)
     assert result.already_present is False
     assert result.rendition == "orig.mp4"
-    sidecar = json.loads(Path(result.sidecar_path).read_text())
+    sidecar = json.loads(Path(result.sidecar_path).read_text(encoding="utf-8"))
     assert sidecar["sha256"] == result.sha256
     assert sidecar["rendition"]["id"] == "orig.mp4"
     assert sorted(p.name for p in root.iterdir()) == sorted([path.name, path.name + ".license.json"])
@@ -186,7 +186,7 @@ async def test_download_is_idempotent(tmp_path: Path, respx_mock: respx.MockRout
 async def test_already_present_returns_fresh_license_and_refreshes_sidecar(tmp_path: Path, respx_mock: respx.MockRouter) -> None:
     respx_mock.get(MEDIA_URL).respond(200, content=MP4_BODY, headers={"Content-Type": "video/mp4"})
     first = await dl.download(make_http(), provider(), make_clip(), make_target(), root=tmp_path, max_bytes=10_000)
-    old_sidecar = json.loads(Path(first.sidecar_path).read_text())
+    old_sidecar = json.loads(Path(first.sidecar_path).read_text(encoding="utf-8"))
     # The licence changed upstream (or a mapping bug was fixed) since the first download.
     clip = make_clip()
     stricter = clip.license.model_copy(update={"commercial_use": None, "attribution_text": "new credit"})
@@ -194,7 +194,7 @@ async def test_already_present_returns_fresh_license_and_refreshes_sidecar(tmp_p
     second = await dl.download(make_http(), provider(), clip, make_target(), root=tmp_path, max_bytes=10_000)
     assert second.already_present is True
     assert second.license == stricter
-    sidecar = json.loads(Path(second.sidecar_path).read_text())
+    sidecar = json.loads(Path(second.sidecar_path).read_text(encoding="utf-8"))
     assert License.model_validate_json(json.dumps(sidecar["license"])) == stricter
     assert sidecar["attribution_text"] == "new credit"
     assert sidecar["retrieved_at"] == old_sidecar["retrieved_at"]
@@ -205,10 +205,10 @@ async def test_already_present_returns_fresh_license_and_refreshes_sidecar(tmp_p
 async def test_already_present_with_same_license_leaves_sidecar_untouched(tmp_path: Path, respx_mock: respx.MockRouter) -> None:
     respx_mock.get(MEDIA_URL).respond(200, content=MP4_BODY, headers={"Content-Type": "video/mp4"})
     first = await dl.download(make_http(), provider(), make_clip(), make_target(), root=tmp_path, max_bytes=10_000)
-    before = Path(first.sidecar_path).read_text()
+    before = Path(first.sidecar_path).read_text(encoding="utf-8")
     second = await dl.download(make_http(), provider(), make_clip(), make_target(), root=tmp_path, max_bytes=10_000)
     assert second.license == make_clip().license
-    assert Path(second.sidecar_path).read_text() == before
+    assert Path(second.sidecar_path).read_text(encoding="utf-8") == before
 
 
 async def test_already_present_sidecar_refresh_failure_is_reported(
@@ -306,7 +306,7 @@ async def test_cancellation_cleans_temp(tmp_path: Path, respx_mock: respx.MockRo
 def test_atomic_write_json_leaves_no_temp(tmp_path: Path) -> None:
     path = tmp_path / "x.json"
     dl.atomic_write_json(path, {"a": 1})
-    assert json.loads(path.read_text()) == {"a": 1}
+    assert json.loads(path.read_text(encoding="utf-8")) == {"a": 1}
     assert os.listdir(tmp_path) == ["x.json"]
 
 

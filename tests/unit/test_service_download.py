@@ -52,7 +52,7 @@ async def test_download_best_resolves_concrete_rendition(tmp_path: Path, respx_m
     assert Path(result.path).parent == tmp_path.resolve()
     assert Path(result.path).name.startswith("fake-")
     assert Path(result.path).read_bytes() == MP4_BODY
-    sidecar = json.loads(Path(result.sidecar_path).read_text())
+    sidecar = json.loads(Path(result.sidecar_path).read_text(encoding="utf-8"))
     assert sidecar["clip_id"] == "apollo-11"
     assert sidecar["license"]["id"] == "CC-BY-4.0"
 

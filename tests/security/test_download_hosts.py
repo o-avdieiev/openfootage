@@ -60,7 +60,7 @@ async def test_secrets_redacted_in_sidecar_and_logs(tmp_path: Path, respx_mock: 
     caplog.set_level(logging.DEBUG, logger="openfootage")
     result = await _download(tmp_path, url=url)
     ours = "\n".join(r.getMessage() for r in caplog.records if r.name.startswith("openfootage"))
-    sidecar = Path(result.sidecar_path).read_text()
+    sidecar = Path(result.sidecar_path).read_text(encoding="utf-8")
     assert "s3cret" not in sidecar and "t0ken" not in sidecar
     assert "api_key=REDACTED" in json.loads(sidecar)["media_url"]
     assert "REDACTED" in ours
