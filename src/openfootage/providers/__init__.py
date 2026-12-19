@@ -6,8 +6,9 @@ from openfootage.providers.base import ProviderFactory
 from openfootage.providers.commons import CommonsProvider
 from openfootage.providers.internet_archive import InternetArchiveProvider
 from openfootage.providers.loc import LocProvider
+from openfootage.providers.nara import NaraProvider
 from openfootage.providers.nasa import NasaProvider
 
-BUILTIN_PROVIDERS: Final[tuple[ProviderFactory, ...]] = (NasaProvider, CommonsProvider, InternetArchiveProvider, LocProvider)
+BUILTIN_PROVIDERS: Final[tuple[ProviderFactory, ...]] = (NasaProvider, CommonsProvider, InternetArchiveProvider, LocProvider, NaraProvider)
 
 __all__ = ["BUILTIN_PROVIDERS"]

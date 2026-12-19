@@ -1,0 +1,57 @@
+{
+  "note": "synthetic (documented schema): no useRestriction at all",
+  "input": {
+    "naId": 100000006,
+    "title": "Reel of an untitled training film",
+    "levelOfDescription": "item",
+    "generalRecordsTypes": [
+      "Moving Images"
+    ],
+    "creators": [
+      {
+        "heading": "Department of the Army. Office of the Chief Signal Officer. 1917-1964",
+        "creatorType": "Most Recent",
+        "authorityType": "organization",
+        "naId": 305255
+      }
+    ],
+    "productionDates": [
+      {
+        "logicalDate": "1945-06-12",
+        "year": 1945,
+        "month": 6,
+        "day": 12
+      }
+    ],
+    "scopeAndContentNote": "Synthetic description of reel of an untitled training film.",
+    "accessRestriction": {
+      "status": "Unrestricted"
+    },
+    "digitalObjects": [
+      {
+        "objectId": "100000006-1",
+        "objectType": "Video (.mp4)",
+        "objectFilename": "100000006.m4v",
+        "objectFileSize": 55000000,
+        "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000006/100000006.m4v",
+        "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000006.jpg"
+      }
+    ]
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Reel of an untitled training film\" — National Archives (NAID 100000006), https://catalog.archives.gov/id/100000006 (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

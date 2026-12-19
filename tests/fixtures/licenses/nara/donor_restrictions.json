@@ -1,0 +1,63 @@
+{
+  "note": "synthetic (documented schema): Unrestricted status with a Donor Restrictions entry",
+  "input": {
+    "naId": 100000005,
+    "title": "Home movies of a naval officer's family",
+    "levelOfDescription": "item",
+    "generalRecordsTypes": [
+      "Moving Images"
+    ],
+    "creators": [
+      {
+        "heading": "Smith, John, 1910-1990",
+        "creatorType": "Most Recent",
+        "authorityType": "organization",
+        "naId": 305255
+      }
+    ],
+    "productionDates": [
+      {
+        "logicalDate": "1945-06-12",
+        "year": 1945,
+        "month": 6,
+        "day": 12
+      }
+    ],
+    "scopeAndContentNote": "Synthetic description of home movies of a naval officer's family.",
+    "accessRestriction": {
+      "status": "Unrestricted"
+    },
+    "digitalObjects": [
+      {
+        "objectId": "100000005-1",
+        "objectType": "Video (.mp4)",
+        "objectFilename": "100000005.mp4",
+        "objectFileSize": 120000000,
+        "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000005/100000005.mp4",
+        "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000005.jpg"
+      }
+    ],
+    "useRestriction": {
+      "status": "Unrestricted",
+      "specificUseRestrictions": [
+        "Donor Restrictions"
+      ]
+    }
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Home movies of a naval officer's family\" — National Archives (NAID 100000005), https://catalog.archives.gov/id/100000005 (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": "Unrestricted | Donor Restrictions"
+  }
+}

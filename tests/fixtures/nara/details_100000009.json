@@ -1,0 +1,79 @@
+{
+  "body": {
+    "hits": {
+      "total": {
+        "value": 1,
+        "relation": "eq"
+      },
+      "max_score": 12.5,
+      "hits": [
+        {
+          "_index": "records",
+          "_id": "100000009",
+          "_score": 12.5,
+          "_source": {
+            "record": {
+              "naId": 100000009,
+              "title": "Navy film report in two reels",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Moving Images"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Navy. 1798-",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 305255
+                }
+              ],
+              "productionDates": [
+                {
+                  "logicalDate": "1952-03-01",
+                  "year": 1952,
+                  "month": 3
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description of navy film report in two reels.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000009-1",
+                  "objectType": "Video (.mp4)",
+                  "objectFilename": "100000009-reel1.mp4",
+                  "objectFileSize": 300000000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000009/100000009-reel1.mp4",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000009.jpg"
+                },
+                {
+                  "objectId": "100000009-2",
+                  "objectType": "Video (.mp4)",
+                  "objectFilename": "100000009-reel2.mp4",
+                  "objectFileSize": 280000000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000009/100000009-reel2.mp4",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000009.jpg"
+                },
+                {
+                  "objectId": "100000009-3",
+                  "objectType": "Video (.mp4)",
+                  "objectFilename": "100000009-reel1.mp4",
+                  "objectFileSize": 300000000,
+                  "objectUrl": "http://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000009/100000009-reel1.mp4",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000009.jpg"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

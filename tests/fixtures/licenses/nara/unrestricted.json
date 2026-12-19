@@ -1,0 +1,70 @@
+{
+  "note": "synthetic (documented schema): Unrestricted federal film, no notice",
+  "input": {
+    "naId": 100000001,
+    "title": "Army Signal Corps footage of a field hospital",
+    "levelOfDescription": "item",
+    "generalRecordsTypes": [
+      "Moving Images"
+    ],
+    "creators": [
+      {
+        "heading": "Department of the Army. Office of the Chief Signal Officer. 1917-1964",
+        "creatorType": "Most Recent",
+        "authorityType": "organization",
+        "naId": 305255
+      }
+    ],
+    "productionDates": [
+      {
+        "logicalDate": "1945-06-12",
+        "year": 1945,
+        "month": 6,
+        "day": 12
+      }
+    ],
+    "scopeAndContentNote": "Synthetic description of army signal corps footage of a field hospital.",
+    "accessRestriction": {
+      "status": "Unrestricted"
+    },
+    "digitalObjects": [
+      {
+        "objectId": "100000001-1",
+        "objectType": "Video (.mp4)",
+        "objectFilename": "100000001.mp4",
+        "objectFileSize": 734003200,
+        "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000001/100000001.mp4",
+        "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000001.jpg"
+      },
+      {
+        "objectId": "100000001-2",
+        "objectType": "Image (JPG)",
+        "objectFilename": "100000001.jpg",
+        "objectFileSize": 20000,
+        "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/images/100000001.jpg"
+      }
+    ],
+    "useRestriction": {
+      "status": "Unrestricted"
+    }
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-no-known-restrictions",
+    "url": null,
+    "version": null,
+    "basis": "agency-policy",
+    "confidence": "inferred",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": "NARA marks this record's use status 'Unrestricted'; NARA does not confirm copyright or public-domain status, and newsreels and donated films may still contain licensed music or third-party material.",
+    "caveats": [
+      "music_rights",
+      "no_endorsement"
+    ],
+    "attribution_text": "\"Army Signal Corps footage of a field hospital\" — courtesy National Archives (NAID 100000001) (no known restrictions on publication). Source: https://catalog.archives.gov/id/100000001",
+    "alternatives": [],
+    "source_statement": "Unrestricted"
+  }
+}

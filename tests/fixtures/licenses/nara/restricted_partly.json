@@ -1,0 +1,62 @@
+{
+  "note": "synthetic (documented schema): Restricted - Partly with a copyright specific restriction",
+  "input": {
+    "naId": 100000002,
+    "title": "Universal Newsreel, Volume 18, Release 466",
+    "levelOfDescription": "item",
+    "generalRecordsTypes": [
+      "Moving Images"
+    ],
+    "creators": [
+      {
+        "heading": "Universal Pictures Company, Inc. 1936-",
+        "creatorType": "Most Recent",
+        "authorityType": "organization",
+        "naId": 305255
+      }
+    ],
+    "productionDates": [
+      {
+        "logicalDate": "1945-01-01",
+        "year": 1945
+      }
+    ],
+    "scopeAndContentNote": "Synthetic description of universal newsreel, volume 18, release 466.",
+    "accessRestriction": {
+      "status": "Unrestricted"
+    },
+    "digitalObjects": [
+      {
+        "objectId": "100000002-1",
+        "objectType": "Video (.mp4)",
+        "objectFilename": "100000002.mp4",
+        "objectFileSize": 401000000,
+        "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000002/100000002.mp4",
+        "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000002.jpg"
+      }
+    ],
+    "useRestriction": {
+      "status": "Restricted - Partly",
+      "note": "Some or all of the images in this series may be subject to copyright or other intellectual property restrictions.",
+      "specificUseRestrictions": [
+        "Copyright"
+      ]
+    }
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Universal Newsreel, Volume 18, Release 466\" — National Archives (NAID 100000002), https://catalog.archives.gov/id/100000002 (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": "Restricted - Partly | Some or all of the images in this series may be subject to copyright or other intellectual property restrictions. | Copyright"
+  }
+}

@@ -8,6 +8,7 @@ One page per source: terms of use, rate limits (with links), search and license 
 | `commons` | [Wikimedia Commons](commons.md) | on | offset | 50 / 10,000 | `upload.wikimedia.org` | Per-file licenses; duration and size known in search. |
 | `internet_archive` | [Internet Archive](internet_archive.md) | on | page | 100 / 10,000 | `archive.org` and its subdomains (downloads redirect to `dnNNN.us.archive.org`) | Prelinger, FedFlix, usgovfilms and nasa collections only; no resolution in search. |
 | `loc` | [Library of Congress](loc.md) | off | page | 100 / 100,000 | `tile.loc.gov` | Licenses are unknown in search; 20 requests per minute. Enable with `OPENFOOTAGE_ENABLED_SOURCES`. |
+| `nara` | [US National Archives Catalog](nara.md) | on with `OPENFOOTAGE_NARA_API_KEY` | page | 100 / 10,000 | `nara-media-001.s3.amazonaws.com` | API key by email; 10,000 queries per month; nothing cached (NARA terms). Not verified live yet. |
 
 The license rules for every source are summarised in [licensing-model.md](../licensing-model.md#per-source-mapping).
 
