@@ -36,7 +36,7 @@ observed on 2026-12-19).
   `gsroffset=10000` returns HTTP 200 with `cirrussearch-offset-too-large`). The provider clamps `gsrlimit` to the cap,
   answers offsets at or beyond it without a request, and maps the `offset-too-large` body to `DEEP_PAGING_LIMIT`.
 - Clip fields: `clip_id` = page title without `File:`, NFC; `title` = `ObjectName`, else the file name without its
-  extension; `description` = `ImageDescription` without HTML; `duration_s`, `width`, `height` from `imageinfo`;
+  extension; `description` = `ImageDescription` without HTML, at most 500 characters; `duration_s`, `width`, `height` from `imageinfo`;
   `page_url` = `descriptionurl`; `thumbnail_url` = `thumburl` without `utm_*` parameters; `creator` = `Artist`
   without HTML (else `Credit`, shortened); `date` = `DateTimeOriginal` without HTML, at most 32 characters.
 
@@ -54,8 +54,8 @@ Confidence is `explicit-per-item` for every recognised tag (per-file and communi
 5. Else unknown, with `LicenseShortName` as the source statement.
 
 `AttributionRequired == "true"` makes `attribution_required` true when the license id says otherwise; `"false"` never
-relaxes it. `Restrictions` is split on `|`: `trademarked` → `trademark_insignia`, `personality` →
-`publicity_likeness`; other tokens (for example `insignia`) are listed in `source_statement`. `alternatives` stay
+relaxes it. `Restrictions` is split on `|`: `trademarked` and `insignia` → `trademark_insignia`, `personality` →
+`publicity_likeness`; other tokens (for example `ngo`) are listed in `source_statement`. A `pd-textlogo`/`pd-logo` licence also adds `trademark_insignia`. `alternatives` stay
 empty: `extmetadata` reports one license per file.
 
 ## Details and renditions

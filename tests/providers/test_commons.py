@@ -277,9 +277,24 @@ class TestCommonsContract(ProviderContract):
         assert lic.source_statement is None
 
     async def test_other_restrictions_kept_in_statement(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
-        lic = await self.license_of(provider, respx_mock, with_metadata(fixture_page(4), Restrictions="insignia|trademarked"))
+        lic = await self.license_of(provider, respx_mock, with_metadata(fixture_page(4), Restrictions="ngo|trademarked"))
         assert lic.caveats == {Caveat.TRADEMARK_INSIGNIA}
-        assert lic.source_statement == "Restrictions: insignia"
+        assert lic.source_statement == "Restrictions: ngo"
+
+    async def test_insignia_restriction_is_trademark_caveat(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        lic = await self.license_of(provider, respx_mock, with_metadata(fixture_page(4), Restrictions="insignia"))
+        assert lic.caveats == {Caveat.TRADEMARK_INSIGNIA}
+        assert lic.source_statement is None
+
+    async def test_pd_textlogo_is_trademark_caveat(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        lic = await self.license_of(provider, respx_mock, with_metadata(fixture_page(4), License="pd-textlogo", Restrictions=None))
+        assert lic.id == PD_UNSPECIFIED
+        assert Caveat.TRADEMARK_INSIGNIA in lic.caveats
+
+    async def test_description_is_capped(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        page = await self.search_with(provider, respx_mock, search_body(with_metadata(fixture_page(4), ImageDescription="<b>x</b>" * 2000)))
+        description = page.clips[0].description
+        assert description is not None and len(description) <= 500
 
     @pytest.mark.parametrize(("index", "value", "expected"), [(1, "true", True), (4, "false", True), (1, "false", False)])
     async def test_attribution_required_only_stricter(

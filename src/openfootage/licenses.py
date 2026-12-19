@@ -252,10 +252,7 @@ def has_copyright_notice(text: str | None) -> bool:
     """A ``©`` / ``(c) <year>`` / "copyright" notice that is not negated ("not protected by copyright")."""
     if not text:
         return False
-    for match in _COPYRIGHT_RE.finditer(text):
-        if _NEGATION_RE.search(text[max(0, match.start() - 60) : match.start()]) is None:
-            return True
-    return False
+    return any(_NEGATION_RE.search(text[max(0, m.start() - 60) : m.start()]) is None for m in _COPYRIGHT_RE.finditer(text))
 
 
 def is_restrictive(license_id: str, basis: RightsBasis) -> bool:

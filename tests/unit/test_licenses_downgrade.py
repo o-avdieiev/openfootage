@@ -56,7 +56,9 @@ def test_downgraded_public_domain_claim_does_not_say_public_domain(license_id: s
 
 
 def test_alternative_cannot_drop_caveats_or_undo_downgrade() -> None:
-    alternative = L.build_license(license_id="CC-BY-4.0", basis=RightsBasis.CC_LICENSE, confidence=Confidence.EXPLICIT_PER_ITEM, parts=PARTS)
+    alternative = L.build_license(
+        license_id="CC-BY-4.0", basis=RightsBasis.CC_LICENSE, confidence=Confidence.EXPLICIT_PER_ITEM, parts=PARTS
+    )
     lic = L.build_license(
         license_id="CC-BY-NC-4.0",
         basis=RightsBasis.CC_LICENSE,
@@ -113,3 +115,16 @@ def test_copyright_notice(text: str | None, expected: bool) -> None:
 )
 def test_shared_credit_caveats(credits: list[str], expected: set[Caveat]) -> None:
     assert L.credit_caveats(credits) == expected
+
+
+def test_gov_hosted_keeps_a_provider_specific_note() -> None:
+    lic = L.build_license(
+        license_id=L.US_GOV_PD,
+        basis=RightsBasis.US_GOV_WORK,
+        confidence=Confidence.COLLECTION_DEFAULT,
+        parts=PARTS,
+        caveats=[Caveat.THIRD_PARTY_CONTENT],
+        jurisdiction_note="Custom note.",
+    )
+    assert lic.id == L.GOV_HOSTED
+    assert lic.jurisdiction_note == "Custom note."

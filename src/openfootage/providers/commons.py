@@ -63,7 +63,14 @@ _BASE_PARAMS: Final[dict[str, str | int]] = {
 # Any "name:value" token is a CirrusSearch keyword (filetype:, insource:, intitle:, deepcat:, ...) or a namespace
 # prefix (File:, Category:). They are removed so a caller cannot change the namespace or the media type.
 _KEYWORD_RE: Final = re.compile(r'(?<!\S)-?[A-Za-z][A-Za-z_-]*:(?:"[^"]*"?|\S*)')
-_RESTRICTION_CAVEATS: Final = {"trademarked": Caveat.TRADEMARK_INSIGNIA, "personality": Caveat.PUBLICITY_LIKENESS}
+_RESTRICTION_CAVEATS: Final = {
+    "trademarked": Caveat.TRADEMARK_INSIGNIA,
+    "insignia": Caveat.TRADEMARK_INSIGNIA,
+    "personality": Caveat.PUBLICITY_LIKENESS,
+}
+# Public-domain logos and lettering are still trademarks.
+_LOGO_LICENSES: Final = ("pd-textlogo", "pd-logo")
+DESCRIPTION_MAX: Final = 500
 _CONTAINERS: Final = {
     "video/webm": "webm",
     "application/ogg": "ogv",
@@ -298,7 +305,7 @@ class CommonsProvider:
             clip_id=clip_id,
             unusable_reason=None if mediatype == "VIDEO" else f"not a video ({mediatype or 'unknown'})",
             title=title,
-            description=strip_html(info.meta("ImageDescription")) or None,
+            description=strip_html(info.meta("ImageDescription"), max_len=DESCRIPTION_MAX) or None,
             duration_s=info.duration,
             width=info.width,
             height=info.height,
@@ -361,6 +368,8 @@ def _license(info: _ImageInfo, parts: AttributionParts) -> License:
     short_name = info.meta("LicenseShortName")
     license_url = info.meta("LicenseUrl")
     caveats, statement = _restrictions(info.meta("Restrictions"))
+    if info.meta("License").lower().startswith(_LOGO_LICENSES):
+        caveats.add(Caveat.TRADEMARK_INSIGNIA)
 
     if info.meta("NonFree").lower() == "true":
         note = f"Marked non-free on Wikimedia Commons ({short_name})" if short_name else "Marked non-free on Wikimedia Commons"

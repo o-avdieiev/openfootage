@@ -29,7 +29,7 @@ Status: implemented (v0.1). Enabled by default. No API key.
 - A page is exhausted when it has fewer items than `page_size` or no `rel=next` link. `total` = `metadata.total_hits`.
 - A body without a `collection` object is treated as an error, retried and never cached.
 - Clip: `clip_id` = `nasa_id` (may contain spaces and punctuation such as `’` and `@`; `/ \ ? # %` and control
-  characters are rejected), `title` (falls back to the id), `description`, `creator` = `secondary_creator` or
+  characters are rejected), `title` (falls back to the id), `description` (HTML stripped, at most 500 characters), `creator` = `secondary_creator` or
   `photographer` or `NASA` (`n/a` counts as empty), `date` = `date_created[:10]`, `thumbnail_url` = the
   `rel=preview` link (HTTPS, path percent-encoded), `page_url` = `https://images.nasa.gov/details/<url-encoded id>`.
 - NASA search has no duration or resolution, so `duration_s` and `height` are unknown in search results and

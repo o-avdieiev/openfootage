@@ -331,7 +331,10 @@ class InternetArchiveProvider:
                 if caveats & DOWNGRADE_CAVEATS:
                     # Partner or contractor credit: NASA's media guidelines, as in the NASA provider.
                     gov = _Claim(
-                        licenses.NASA_MEDIA_GUIDELINES, RightsBasis.AGENCY_POLICY, Confidence.COLLECTION_DEFAULT, jurisdiction_note=NASA_PARTNER_NOTE
+                        licenses.NASA_MEDIA_GUIDELINES,
+                        RightsBasis.AGENCY_POLICY,
+                        Confidence.COLLECTION_DEFAULT,
+                        jurisdiction_note=NASA_PARTNER_NOTE,
                     )
             else:
                 caveats.add(Caveat.THIRD_PARTY_CONTENT)  # NASA next to a party that is not a government body
