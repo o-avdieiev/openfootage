@@ -1,0 +1,66 @@
+{
+  "page": {
+    "pageid": 91010657,
+    "ns": 6,
+    "title": "File:Restored Apollo 11 Moonwalk - Original NASA EVA Mission Video - Walking on the Moon.webm",
+    "index": 1,
+    "imagerepository": "local",
+    "imageinfo": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Restored_Apollo_11_Moonwalk_-_Original_NASA_EVA_Mission_Video_-_Walking_on_the_Moon.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "descriptionurl": "https://commons.wikimedia.org/wiki/File:Restored_Apollo_11_Moonwalk_-_Original_NASA_EVA_Mission_Video_-_Walking_on_the_Moon.webm",
+        "mime": "video/webm",
+        "mediatype": "VIDEO",
+        "width": 1920,
+        "height": 1080,
+        "duration": 10950.101,
+        "extmetadata": {
+          "ObjectName": {
+            "value": "Restored Apollo 11 Moonwalk - Original NASA EVA Mission Video - Walking on the Moon",
+            "source": "mediawiki-metadata"
+          },
+          "Artist": {
+            "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.youtube.com/channel/UCLA_DiR1FfKNvjuUpBHmylQ\">NASA</a>",
+            "source": "commons-desc-page"
+          },
+          "LicenseShortName": {
+            "value": "Public domain",
+            "source": "commons-desc-page"
+          },
+          "AttributionRequired": {
+            "value": "false",
+            "source": "commons-desc-page"
+          },
+          "Copyrighted": {
+            "value": "False",
+            "source": "commons-desc-page"
+          },
+          "Restrictions": {
+            "value": "",
+            "source": "commons-desc-page"
+          },
+          "License": {
+            "value": "pd",
+            "source": "commons-templates"
+          }
+        }
+      }
+    ]
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-pd-unspecified",
+    "url": null,
+    "version": null,
+    "basis": "pd-unspecified",
+    "confidence": "explicit-per-item",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Restored Apollo 11 Moonwalk - Original NASA EVA Mission Video - Walking on the Moon\" — courtesy NASA, via Wikimedia Commons (public domain). Source: https://commons.wikimedia.org/wiki/File:Restored_Apollo_11_Moonwalk_-_Original_NASA_EVA_Mission_Video_-_Walking_on_the_Moon.webm",
+    "alternatives": [],
+    "source_statement": null
+  }
+}
