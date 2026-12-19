@@ -227,6 +227,11 @@ def test_exhausted_is_done() -> None:
     assert result.state.p["commons"] == ProviderCursor(off=5, done=True)
 
 
+def test_final_window_with_unconsumed_items_is_not_done() -> None:
+    result = one(ProviderCursor(off=0), ok(3, 5, [True, False, False], exhausted=True))
+    assert result.state.p["commons"] == ProviderCursor(off=1, done=False)
+
+
 def test_failure_keeps_off_and_increments_fails() -> None:
     result = one(ProviderCursor(off=9, native="t"), Failure())
     assert result.state.p["commons"] == ProviderCursor(off=9, fails=1, native="t")

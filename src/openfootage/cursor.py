@@ -123,7 +123,9 @@ def consumed_prefix(consumed_flags: Sequence[bool]) -> int:
 def _after_success(current: ProviderCursor, outcome: Success) -> ProviderCursor:
     # When the provider dropped items, the window cannot be mapped back onto native positions, so all of it is consumed.
     step = consumed_prefix(outcome.consumed_flags) if outcome.clip_count == outcome.native_count else outcome.native_count
-    done = outcome.exhausted or outcome.native_count < outcome.size
+    # The end of the native results only ends this provider once the whole window has been consumed; outranked
+    # visible items at the tail of a final window are fetched again on the next page.
+    done = (outcome.exhausted or outcome.native_count < outcome.size) and step >= outcome.native_count
     return ProviderCursor(off=current.off + step, done=done, fails=0, native=outcome.native_next)
 
 

@@ -210,7 +210,9 @@ class Script:
     calls: list[ProviderSearch] = field(default_factory=list)
 
 
-def make_scripted_provider(source_id: str, script: Script, *, default_enabled: bool = True, max_page_size: int = 50) -> ProviderFactory:
+def make_scripted_provider(
+    source_id: str, script: Script, *, default_enabled: bool = True, max_page_size: int = 50, max_offset: int | None = 10_000
+) -> ProviderFactory:
     """Build a provider class with its own ProviderInfo, usable as a ``ProviderFactory``."""
 
     class ScriptedProvider:
@@ -224,7 +226,7 @@ def make_scripted_provider(source_id: str, script: Script, *, default_enabled: b
             default_enabled=default_enabled,
             paging=Paging.OFFSET,
             max_page_size=max_page_size,
-            max_offset=10_000,
+            max_offset=max_offset,
             download_host_suffixes=("media.scripted.example",),
             clip_id_pattern=r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}",
         )
