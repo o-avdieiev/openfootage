@@ -1,0 +1,24 @@
+{
+  "origin": "live advancedsearch record, 2026-12-19",
+  "doc": {
+    "collection": [
+      "prelinger"
+    ],
+    "creator": "Sutherland (John) Productions",
+    "date": "1948-01-01T00:00:00Z",
+    "description": "This Cold War-era cartoon uses humor to tout the dangers of Communism and the benefits of capitalism.",
+    "identifier": "MakeMine1948",
+    "runtime": "9:30",
+    "title": "Make Mine Freedom",
+    "year": 1948
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "caveats": [
+      "music_rights"
+    ]
+  }
+}

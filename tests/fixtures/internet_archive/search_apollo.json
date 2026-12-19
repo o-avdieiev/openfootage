@@ -1,0 +1,163 @@
+{
+ "responseHeader": {
+  "status": 0,
+  "params": {
+   "qin": "(apollo) AND mediatype:movies AND collection:(prelinger OR FedFlix OR usgovfilms OR nasa)",
+   "fields": "identifier,title,description,creator,date,year,licenseurl,possible-copyright-status,rights,collection,runtime",
+   "sort": "downloads desc,identifier asc",
+   "rows": 10,
+   "start": 0
+  }
+ },
+ "response": {
+  "numFound": 999,
+  "start": 0,
+  "docs": [
+   {
+    "collection": [
+     "prelinger",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "Encyclopaedia Britannica Films",
+    "date": "1954-01-01T00:00:00Z",
+    "description": "Ralph learns the five food groups, helping him to eat a balanced diet, and has more fun because of his better health.",
+    "identifier": "EatforHe1954",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": "10:23",
+    "title": "Eat for Health",
+    "year": 1954
+   },
+   {
+    "collection": [
+     "prelinger",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "Techfilm Studio, Moscow",
+    "date": "1940-01-01T00:00:00Z",
+    "description": "This disturbing film records the successful experiments in the resuscitation of life to dead animals (dogs), as conducted by Dr. S.S. Bryukhonenko at the Institute of Experimental Physiology and Thera",
+    "identifier": "Experime1940",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": "19:31",
+    "title": "Experiments in the Revival of Organisms",
+    "year": 1940
+   },
+   {
+    "collection": [
+     "nasa-apollo-multimedia-gallery",
+     "nasa",
+     "movies",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "NASA/Johnson Space Center",
+    "date": "1969-01-01T00:00:00Z",
+    "description": "Film taken includes scenes taken out Lunar Module (LM) window documenting lunar surface Extravehicular Activity (EVA) and LM ascent, rendezvous and maneuver for docking during lunar orbit. Also includ",
+    "identifier": "Apollo1116mmOnboardFilm",
+    "title": "APOLLO 11 16MM ONBOARD FILM",
+    "year": 1969
+   },
+   {
+    "collection": [
+     "FedFlix",
+     "usgovfilms",
+     "newsandpublicaffairs",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "National Archives and Records Administration",
+    "description": "National Archives and Records Administration Moonwalk One, ca. 1970 National Aeronautics and Space Administration. (10/01/1958 - ) ARC Identifier 1257628 / Local Identifier 255-HQ-199. This film detai",
+    "identifier": "gov.archives.arc.1257628",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "title": "Moonwalk One, ca. 1970"
+   },
+   {
+    "collection": [
+     "nasa-apollo-multimedia-gallery",
+     "nasa",
+     "movies",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "NASA/Johnson Space Center",
+    "date": "1971-01-01T00:00:00Z",
+    "description": "Film taken includes: - Unidentifiable views and a wide shot of the Mass Spectrometer experiment boom. - Views from camera mounted on the Lunar Roving Vehicle (LRV) during a lunar surface excursion, sc",
+    "identifier": "Apollo15And1616mmOnboardFilm",
+    "title": "APOLLO 15 16MM ONBOARD FILM",
+    "year": 1971
+   },
+   {
+    "collection": [
+     "nasa",
+     "nasaeclips",
+     "fav-example-user-1"
+    ],
+    "creator": "National Institute of Aerospace",
+    "date": "2009-01-01T00:00:00Z",
+    "description": "Relive the event that 20% of the world's population watched in awe on July 20, 1969. Learn more about the historic Apollo 11 mission and hear what President Obama had to say about the incalculable ben",
+    "identifier": "nasa_eclips_082109",
+    "title": "NASA eClips Video Series",
+    "year": 2009
+   },
+   {
+    "collection": [
+     "jsc-pao-video-collection",
+     "nasa",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "uploader@example.org",
+    "date": "2017-01-01T00:00:00Z",
+    "description": "GMT137_08_26_Jack-Fischer_88789J_Nanoracks-137_DP014401.MXF",
+    "identifier": "GMT137_08_26_Jack-Fischer_88789J_Nanoracks-137_DP014401.MXF",
+    "title": "GMT137_08_26_Jack-Fischer_88789J_Nanoracks-137_DP014401.MXF",
+    "year": 2017
+   },
+   {
+    "collection": [
+     "nasa-apollo-multimedia-gallery",
+     "nasa",
+     "movies",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "NASA/Johnson Space Center",
+    "date": "1968-01-01T00:00:00Z",
+    "description": "Multiple close-up and Long Range Tracker views of the Apollo 8 launch. Arm swing and Fuel Disconnect launch pad views of Apollo 11 launch. Several close-up shots and umbilical disconnect views of the ",
+    "identifier": "APOLLO16MMLAUNCHVIEWS",
+    "rights": "Public Domain",
+    "title": "APOLLO 16 MM LAUNCH VIEWS",
+    "year": 1968
+   },
+   {
+    "collection": [
+     "prelinger",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "Murphy (Owen) Productions",
+    "date": "1970-01-01T00:00:00Z",
+    "description": "09:12:30:04 CU parabolic lines morphing in and out of each other on an oscilloscope screen, lines begin to accelerate and morph into a sine-wave-like pattern; dissolves to CU laser passing through a p",
+    "identifier": "0559_Threads_of_Technology",
+    "title": "Threads of Technology",
+    "year": 1970
+   },
+   {
+    "collection": [
+     "prelinger",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "Fox News / Kinograms",
+    "date": "1927-01-01T00:00:00Z",
+    "description": "Aviator Charles A. Lindbergh takes off from New York on his solo transatlantic flight between America and Europe and arrives in Paris; newsreels conclude with his return to the U.S.",
+    "identifier": "Lindberg1927",
+    "licenseurl": "http://creativecommons.org/licenses/publicdomain/",
+    "runtime": "7:04",
+    "title": "[Lindbergh's Flight and Return]",
+    "year": 1927
+   }
+  ]
+ }
+}

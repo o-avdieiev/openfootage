@@ -1,0 +1,22 @@
+{
+  "origin": "synthetic record (no live example found; shape copied from live records)",
+  "doc": {
+    "identifier": "ExampleFilm1951",
+    "title": "Example Film 3",
+    "creator": "Example Productions",
+    "collection": [
+      "prelinger",
+      "fav-example-user-1"
+    ],
+    "rights": "Public Domain."
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-pd-unspecified",
+    "basis": "pd-unspecified",
+    "confidence": "uploader-asserted",
+    "commercial_use": true,
+    "caveats": [
+      "music_rights"
+    ]
+  }
+}

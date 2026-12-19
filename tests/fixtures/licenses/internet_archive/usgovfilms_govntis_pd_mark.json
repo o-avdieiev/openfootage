@@ -1,0 +1,25 @@
+{
+  "origin": "live advancedsearch record, 2026-12-19",
+  "doc": {
+    "collection": [
+      "FedFlix",
+      "usgovfilms",
+      "newsandpublicaffairs"
+    ],
+    "creator": "The U.S. Pavilion",
+    "date": "1974-01-01T00:00:00Z",
+    "description": "Produced by Roman Kroitor and Graeme Ferguson of Imax Corporation for the U.S. Pavilion, Expo '74, Spokane Man Belongs t",
+    "identifier": "govntis.ava03671vnb1",
+    "licenseurl": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "runtime": "21' 49\"",
+    "title": "Man Belongs to Earth",
+    "year": 1974
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-us-gov-pd",
+    "basis": "us-gov-work",
+    "confidence": "collection-default",
+    "commercial_use": true,
+    "caveats": []
+  }
+}

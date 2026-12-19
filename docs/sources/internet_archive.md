@@ -1,15 +1,136 @@
 # Internet Archive (`internet_archive`)
 
-Status: not implemented yet.
+Status: implemented, enabled by default. Only four collections are ever queried: `prelinger`, `FedFlix`,
+`usgovfilms` and `nasa` (`TRUSTED_COLLECTIONS`). Open upload collections such as `opensource_movies` are never queried,
+and `get_clip_details` on an item outside these collections returns it with `unusable_reason` and an unknown license.
 
 ## Terms of use
 
+- Terms: <https://archive.org/about/terms.php>. The Internet Archive does not grant rights in the items it hosts;
+  every license below is a claim made by the uploader or inferred by openfootage, never a guarantee.
+- openfootage is not affiliated with or endorsed by the Internet Archive.
+
 ## Rate limits and politeness
+
+The Internet Archive publishes no fixed request quota for its search and metadata APIs; it asks automated clients to
+identify themselves and to keep request rates modest (<https://archive.org/help/aboutsearch.htm> points bulk users to
+the Scraping API). openfootage therefore uses conservative settings:
+
+| Setting | Value |
+|---|---|
+| `max_concurrency` | 2 |
+| `min_interval_s` | 0.5 s between requests |
+| `max_page_size` | 100 rows |
+| `max_offset` | 10,000 (the documented deep-paging limit) |
+| Calls per search window | at most 2 advancedsearch calls (an unaligned window spans two native pages); no per-item calls |
 
 ## Search mapping
 
+- `GET https://archive.org/advancedsearch.php` with
+  `q=(<escaped query>) AND mediatype:movies AND collection:(prelinger OR FedFlix OR usgovfilms OR nasa)`,
+  `fl[]=identifier,title,description,creator,date,year,licenseurl,possible-copyright-status,rights,collection,runtime`
+  and `sort[]=downloads desc,identifier asc`, `rows`, `page`, `output=json`. Comma-joined `fl[]` and `sort[]` values
+  were verified live to behave like repeated parameters. The identifier tiebreak keeps the order stable across pages
+  while download counts change.
+- The user query is escaped for Lucene special characters (`+ - & | ! ( ) { } [ ] ^ " ~ * ? : \ /`) and bare `AND`,
+  `OR`, `NOT` are lowercased, so `title:foo` is searched literally and users cannot add field queries. A blank query
+  searches the collections only.
+- `native_count` is the number of returned docs. A doc without an identifier, or whose identifier does not match the
+  clip id pattern, is skipped but still counted. The page is exhausted when it is short or reaches `numFound`.
+- HTTP **507** or an `error` body containing `DEEP_PAGING` → exhausted page with a `DEEP_PAGING_LIMIT` warning. Any
+  other `error` body (served with HTTP 200, e.g. `[BACKEND_ERROR] …` or a query syntax message) is never cached, is
+  retried like a 503 and then raised as `UPSTREAM_ERROR`.
+- Clip: `clip_id=identifier`; `title` (first value, else the identifier); `description` HTML-stripped and cut to 500
+  characters; `creator` (lists joined with `; `, e-mail addresses dropped); `date[:10]`, else `year`;
+  `duration_s` from `runtime` (`M:SS`, `H:MM:SS`, `1h 21' 03"`, `21' 49"`, plain seconds; anything else is unknown);
+  `height` unknown in search; `page_url=https://archive.org/details/<id>`;
+  `thumbnail_url=https://archive.org/services/img/<id>` (verified: HTTP 200 `image/jpeg`).
+
 ## License mapping
+
+The item's own fields come first; all of them are uploader assertions (`uploader-asserted`):
+
+1. `collection` minus user favourite lists (`fav-*`).
+2. `licenseurl` → `from_cc_url`: `CC0-1.0` (basis `cc0`, including the malformed
+   `licenses/publicdomain/zero/1.0/` variant), Public Domain Mark (`pd-mark`), the deprecated
+   `licenses/publicdomain/` dedication (`CC-PDDC`, basis `pd-unspecified`), CC licenses (`cc-license`, ported URLs
+   kept). An unrecognised URL falls through to the next step.
+3. `possible-copyright-status`: `NOT_IN_COPYRIGHT` → `pd-unspecified`; rightsstatements `NoC-US` →
+   `LicenseRef-openfootage-rs-noc-us` with a US-only jurisdiction note; any other rightsstatements value (`InC*`,
+   `CNE`, `UND`, `NKC`) → unknown, whatever the free-text `rights` says.
+4. `rights` that is just "Public Domain" (HTML stripped, case-insensitive, optional full stop) → `pd-unspecified`.
+5. Otherwise unknown.
+
+Collection rules then apply:
+
+- **`FedFlix` / `usgovfilms`** hold state, university, commercial and broadcaster films as well as federal ones, so
+  only positive government signals count (no blanket rule):
+  - `org.c-span.*` identifiers → always `third_party_content` (C-SPAN programming is C-SPAN's copyright; the CC0
+    `licenseurl` these items carry is not credible). Checked first.
+  - Identifier prefix `gov.` or `govntis.` → US government work (`us-gov-work`, `collection-default`, which outranks
+    every uploader-asserted claim).
+  - Creator matching an anchored pattern with a federal marker (`^United States\.`,
+    `^(United States|U\.S\.) (Department|Dept\.?) of `, `^U\.S\. (Congress|House|Senate)\b`, `^National Archives\b`)
+    or starting with a curated federal agency name (`FEDERAL_AGENCIES` in the module) → `us-gov-work`, `inferred`.
+    A bare `Department of …` (state, city or university) never matches.
+  - Anything else → `third_party_content`, which makes commercial use unknown and caps confidence at `inferred`.
+- **`nasa`**: a creator containing the word `NASA` → `us-gov-work`, `collection-default`, plus the caveats
+  `trademark_insignia`, `no_endorsement`, `publicity_likeness`. Other creators keep the item's own claim.
+- **`prelinger`**: every item gets `music_rights` (soundtracks are the known risk), whatever its license. Prelinger
+  items with no rights field stay unknown, so archival Prelinger films only appear with `include_unknown=true` or
+  `commercial_only=false`. A collection-level statement, if adopted later, would map to `pd-unspecified` at `inferred`,
+  never `collection-default`.
+- `source_statement` is the `rights` and `possible-copyright-status` text.
+
+### Counts behind the government rules (live, 2026-12-19)
+
+| Query | Items |
+|---|---|
+| `collection:usgovfilms AND mediatype:movies` | 24,830 |
+| … with `gov.*` identifiers | 7,367 (30%) |
+| `collection:FedFlix` | 13,556 (5,591 `gov.*`, 92 `org.c-span*`) |
+| usgovfilms outside FedFlix and not `gov.*` | 9,498 |
+| `collection:prelinger AND mediatype:movies` | 10,584, of which only 1,914 have `licenseurl` |
+
+The non-`gov.` usgovfilms items mix federal works (National Archives `111-…` reels, `mv_house_proceeding_*` by
+"U.S. Congress", `govntis.*`) with non-federal ones (`edu.alaska.*`, industry and training films, `org.c-span.*`),
+which is why a blanket downgrade was rejected.
+
+### Classification of the recorded search fixture (`search_apollo.json`, 10 items)
+
+| Rule | Items |
+|---|---|
+| `licenseurl` (CC-PDDC), Prelinger, `music_rights` | 3 |
+| Prelinger without a rights field → unknown, `music_rights` | 1 |
+| `nasa` + NASA creator → `us-gov-work`, `collection-default` | 3 |
+| `gov.*` identifier → `us-gov-work`, `collection-default` | 1 |
+| `nasa` with a non-NASA creator and no rights field → unknown | 2 |
+
+The license goldens in `tests/fixtures/licenses/internet_archive/` cover every rule above, including the negative
+creator cases.
 
 ## Details and renditions
 
+- `GET https://archive.org/metadata/<id>`. An unknown identifier returns `{}` with HTTP 200 → `CLIP_NOT_FOUND`.
+- Renditions are the files whose `format` is one of `h.264`, `h.264 HD`, `MPEG4`, `512Kb MPEG4`, `HiRes MPEG4`,
+  `MPEG2`, `Ogg Video`, `Matroska`, `QuickTime`, `Cinepack`, `WebM`, excluding anything under a `*.thumbs/` directory.
+  Formats seen live: `Cinepack` (`.avi`), `h.264`, `MPEG2`, `Ogg Video`, `512Kb MPEG4`, `HiRes MPEG4`; Real Media,
+  MP3, GIF, thumbnails and metadata files are excluded.
+- Rendition `id` = file name; `url=https://archive.org/download/<id>/<quoted name>`; `width`/`height`/`bytes` parsed
+  from the metadata strings; `checksum="md5:<md5>"`. The clip's duration and frame size come from the largest file
+  (`length`), falling back to `runtime`.
+- `best` = the `source=original` file with the largest height (then size), falling back to the largest derivative;
+  `smallest` = fewest bytes. A named rendition must be a video file listed in that item's metadata, so downloads always
+  address an explicit item and file.
+- Download URLs redirect (HTTP 302) to `https://dnNNNNNN.us.archive.org/0/items/<id>/<file>`; the download host
+  allowlist is `archive.org`, whose dot-suffix match covers those hosts.
+
 ## Open verification items
+
+- Verified on 2026-12-19: thumbnail URL, download redirect host, HTTP 507 deep-paging body, HTTP-200 error bodies,
+  `{}` for unknown items, comma-joined `fl[]`/`sort[]`.
+- `possible-copyright-status` could not be queried through advancedsearch (`possible-copyright-status:[* TO *]`
+  returned 0 items), so its goldens are synthetic; the mapping follows the values observed in item metadata during
+  design research.
+- The video format set is confirmed for the formats listed above; `h.264 HD`, `MPEG4`, `Matroska`, `QuickTime` and
+  `WebM` are kept from the IA format list but were not seen in the recorded items.

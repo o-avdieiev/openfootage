@@ -1,13 +1,247 @@
-"""Internet Archive provider. Registered as a stub until its implementation lands."""
+"""Internet Archive provider: allowlisted film collections through the advanced search and metadata APIs."""
 
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import ClassVar, Final
+from urllib.parse import quote
 
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, ValidationError
+
+from openfootage import licenses
 from openfootage.config import Settings
-from openfootage.http import HttpClient
-from openfootage.models import ClipDetails
-from openfootage.providers.base import PROTOCOL_VERSION, DownloadTarget, Paging, ProviderInfo, ProviderPage, ProviderSearch
+from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
+from openfootage.http import HttpClient, HttpStatusError
+from openfootage.licenses import AttributionParts
+from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, Rendition, RightsBasis
+from openfootage.providers.base import (
+    PROTOCOL_VERSION,
+    DownloadTarget,
+    Paging,
+    ProviderInfo,
+    ProviderPage,
+    ProviderSearch,
+    fetch_page_window,
+    pick_rendition,
+    validate_clip_id,
+)
 
-IMPLEMENTED: Final = False
+IMPLEMENTED: Final = True
+
+SEARCH_URL: Final = "https://archive.org/advancedsearch.php"
+METADATA_URL: Final = "https://archive.org/metadata"
+DOWNLOAD_URL: Final = "https://archive.org/download"
+
+# Only these collections are queried. Their uploads are curated well enough for uploader-asserted rights to be
+# useful; open upload collections such as opensource_movies are not.
+TRUSTED_COLLECTIONS: Final = ("prelinger", "FedFlix", "usgovfilms", "nasa")
+GOV_COLLECTIONS: Final = frozenset({"FedFlix", "usgovfilms"})
+GOV_ID_PREFIXES: Final = ("gov.", "govntis.")
+# C-SPAN programming is C-SPAN's copyright, whatever licence URL the uploader attached.
+THIRD_PARTY_ID_PREFIXES: Final = ("org.c-span.",)
+
+# Every pattern is anchored and needs a federal marker: a bare "Department of ..." is just as often a state, city or
+# university department, so it never counts as a US government creator.
+US_GOV_CREATOR_PATTERNS: Final = (
+    re.compile(r"^United States\."),
+    re.compile(r"^(?:United States|U\.S\.) (?:Department|Dept\.?) of "),
+    re.compile(r"^U\.S\. (?:Congress|House|Senate)\b"),
+    re.compile(r"^National Archives\b"),
+)
+# Curated rather than open-ended: each name is unambiguously a US federal body, matched as a whole prefix.
+FEDERAL_AGENCIES: Final = (
+    "National Aeronautics and Space Administration",
+    "NASA",
+    "National Park Service",
+    "Federal Emergency Management Agency",
+    "Bureau of Radiological Health",
+    "Food and Drug Administration",
+    "Federal Aviation Administration",
+    "Federal Highway Administration",
+    "Federal Civil Defense Administration",
+    "Office of Civil Defense",
+    "Atomic Energy Commission",
+    "Tennessee Valley Authority",
+    "Environmental Protection Agency",
+    "Centers for Disease Control",
+    "National Institutes of Health",
+    "National Oceanic and Atmospheric Administration",
+    "U.S. Army",
+    "U.S. Navy",
+    "U.S. Air Force",
+    "U.S. Marine Corps",
+    "U.S. Coast Guard",
+    "U.S. Geological Survey",
+    "U.S. Forest Service",
+    "U.S. Fish and Wildlife Service",
+    "U.S. Information Agency",
+)
+NASA_CAVEATS: Final = frozenset({Caveat.TRADEMARK_INSIGNIA, Caveat.NO_ENDORSEMENT, Caveat.PUBLICITY_LIKENESS})
+RS_NOC_US_NOTE: Final = "No copyright in the United States; status elsewhere may differ."
+
+FIELDS: Final = "identifier,title,description,creator,date,year,licenseurl,possible-copyright-status,rights,collection,runtime"
+# The identifier tiebreak keeps the order stable across pages while download counts change.
+SORT: Final = "downloads desc,identifier asc"
+VIDEO_FORMATS: Final = frozenset(
+    {"h.264", "h.264 HD", "MPEG4", "512Kb MPEG4", "HiRes MPEG4", "MPEG2", "Ogg Video", "Matroska", "QuickTime", "Cinepack", "WebM"}
+)
+DESCRIPTION_MAX: Final = 500
+UNTRUSTED_REASON: Final = "not in an allowlisted Internet Archive collection"
+
+_LUCENE_SPECIAL: Final = re.compile(r'([+\-&|!(){}\[\]^"~*?:\\/])')
+_BOOLEAN_WORD: Final = re.compile(r"\b(AND|OR|NOT)\b")
+_COLLECTION_FILTER: Final = "mediatype:movies AND collection:(" + " OR ".join(TRUSTED_COLLECTIONS) + ")"
+_CLOCK: Final = re.compile(r"^(?:(\d+):)?(\d{1,2}):(\d{2})$")
+_FEET_INCHES: Final = re.compile(r"""^(?:(\d+)\s*h\s*)?(\d+)\s*'\s*(\d+)\s*"?$""")
+_SECONDS: Final = re.compile(r"^\d+(?:\.\d+)?$")
+_RS_URL: Final = re.compile(r"rightsstatements\.org/vocab/([A-Za-z-]+)/", re.IGNORECASE)
+_PUBLIC_DOMAIN_TEXT: Final = re.compile(r"^\s*public domain\.?\s*$", re.IGNORECASE)
+_NASA_WORD: Final = re.compile(r"\bNASA\b")
+_BASIS_BY_ID: Final = {"CC0-1.0": RightsBasis.CC0, licenses.PD_MARK: RightsBasis.PD_MARK, "CC-PDDC": RightsBasis.PD_UNSPECIFIED}
+
+
+def escape_query(text: str) -> str:
+    """Make user text a plain term query: Lucene operators are escaped and bare boolean words lowercased."""
+    escaped = _LUCENE_SPECIAL.sub(r"\\\1", " ".join(text.split()))
+    return _BOOLEAN_WORD.sub(lambda m: m.group(1).lower(), escaped)
+
+
+def parse_runtime(value: str | None) -> float | None:
+    """Parse ``M:SS``, ``H:MM:SS``, ``1h 21' 03"``, ``21' 49"`` or plain seconds; anything else is unknown."""
+    if not value:
+        return None
+    text = value.strip()
+    if _SECONDS.match(text):
+        return float(text)
+    match = _CLOCK.match(text) or _FEET_INCHES.match(text)
+    if match is None:
+        return None
+    hours, minutes, seconds = (int(part) if part else 0 for part in match.groups())
+    if seconds > 59:
+        return None
+    return float(hours * 3600 + minutes * 60 + seconds)
+
+
+def is_federal_creator(creator: str) -> bool:
+    text = creator.strip()
+    if any(pattern.match(text) for pattern in US_GOV_CREATOR_PATTERNS):
+        return True
+    return any(text == agency or (text.startswith(agency) and not text[len(agency)].isalnum()) for agency in FEDERAL_AGENCIES)
+
+
+class _IaDoc(BaseModel):
+    model_config = ConfigDict(extra="ignore", populate_by_name=True)
+
+    identifier: str
+    title: str | list[str] | None = None
+    description: str | list[str] | None = None
+    creator: str | list[str] | None = None
+    date: str | None = None
+    year: int | str | None = None
+    licenseurl: str | None = None
+    possible_copyright_status: str | None = Field(default=None, alias="possible-copyright-status")
+    rights: str | list[str] | None = None
+    collection: str | list[str] = []
+    runtime: str | None = None
+
+
+class _IaFile(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    name: str
+    format: str | None = None
+    source: str | None = None
+    size: str | int | None = None
+    width: str | int | None = None
+    height: str | int | None = None
+    length: str | float | None = None
+    md5: str | None = None
+
+
+class _IaMetadata(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    metadata: _IaDoc
+    files: list[_IaFile] = []
+
+
+@dataclass(frozen=True)
+class _Claim:
+    license_id: str
+    basis: RightsBasis
+    confidence: Confidence
+    version: str | None = None
+    url: str | None = None
+    jurisdiction_note: str | None = None
+
+
+@dataclass(frozen=True)
+class _Item:
+    details: ClipDetails
+    originals: frozenset[str]
+
+
+def _as_list(value: str | list[str] | None) -> list[str]:
+    if value is None:
+        return []
+    return [value] if isinstance(value, str) else value
+
+
+def _as_int(value: str | int | None) -> int | None:
+    if isinstance(value, int):
+        return value
+    if value is not None and value.strip().isdigit():
+        return int(value)
+    return None
+
+
+def _has_no_error(body: JsonValue) -> bool:
+    # A deep-paging error is a final answer rather than a transient failure, so it is accepted and handled by the caller.
+    return not (isinstance(body, dict) and "error" in body and not _is_deep_paging(body))
+
+
+def _is_deep_paging(body: JsonValue | None) -> bool:
+    return isinstance(body, dict) and "DEEP_PAGING" in str(body.get("error"))
+
+
+def _claim_from_fields(doc: _IaDoc) -> _Claim | None:
+    """The item's own rights fields, in order: licenseurl, possible-copyright-status, a bare "Public Domain" rights text."""
+    if doc.licenseurl:
+        mapped = licenses.from_cc_url(doc.licenseurl)
+        if mapped is not None:
+            license_id, version = mapped
+            basis = _BASIS_BY_ID.get(license_id, RightsBasis.CC_LICENSE)
+            # Ported CC licenses keep their own URL; public-domain tools get the canonical one (IA has malformed variants).
+            url = doc.licenseurl if basis is RightsBasis.CC_LICENSE else None
+            return _Claim(license_id, basis, Confidence.UPLOADER_ASSERTED, version=version, url=url)
+    status = (doc.possible_copyright_status or "").strip()
+    if status == "NOT_IN_COPYRIGHT":
+        return _Claim(licenses.PD_UNSPECIFIED, RightsBasis.PD_UNSPECIFIED, Confidence.UPLOADER_ASSERTED)
+    statement = _RS_URL.search(status)
+    if statement is not None:
+        if statement.group(1).upper() == "NOC-US":
+            return _Claim(licenses.RS_NOC_US, RightsBasis.RIGHTSSTATEMENTS, Confidence.UPLOADER_ASSERTED, jurisdiction_note=RS_NOC_US_NOTE)
+        return None  # in copyright, undetermined or not evaluated: unknown, whatever the free-text rights say
+    if any(_PUBLIC_DOMAIN_TEXT.match(licenses.strip_html(text)) for text in _as_list(doc.rights)):
+        return _Claim(licenses.PD_UNSPECIFIED, RightsBasis.PD_UNSPECIFIED, Confidence.UPLOADER_ASSERTED)
+    return None
+
+
+def _us_gov(confidence: Confidence) -> _Claim:
+    return _Claim(licenses.US_GOV_PD, RightsBasis.US_GOV_WORK, confidence, jurisdiction_note=licenses.US_GOV_NOTE)
+
+
+def _collections(doc: _IaDoc) -> set[str]:
+    # Favourite lists ("fav-<user>") are user bookmarks, not curated collections.
+    return {c for c in _as_list(doc.collection) if not c.startswith("fav-")}
+
+
+def _creators(doc: _IaDoc) -> list[str]:
+    return [c.strip() for c in _as_list(doc.creator) if c.strip() and "@" not in c]
+
+
+def _page_url(identifier: str) -> str:
+    return f"https://archive.org/details/{identifier}"
 
 
 class InternetArchiveProvider:
@@ -31,13 +265,187 @@ class InternetArchiveProvider:
 
     def __init__(self, http: HttpClient, settings: Settings) -> None:
         self._http = http
-        self._settings = settings
+        self._politeness = self.info.politeness(settings)
+
+    # --- mapping -------------------------------------------------------------------------------------------------
+
+    def _license(self, doc: _IaDoc, title: str, creator: str | None) -> License:
+        parts = AttributionParts(title=title, author=creator, source_name=self.info.name, page_url=_page_url(doc.identifier))
+        statement = " / ".join([*_as_list(doc.rights), *_as_list(doc.possible_copyright_status)]) or None
+        collections = _collections(doc)
+        if not collections & set(TRUSTED_COLLECTIONS):
+            return licenses.unknown_license(parts, source_statement=statement)
+        caveats: set[Caveat] = set()
+        if "prelinger" in collections:
+            caveats.add(Caveat.MUSIC_RIGHTS)  # soundtracks are the known risk in Prelinger films, whatever the licence
+        claim = _claim_from_fields(doc)
+        creators = _creators(doc)
+        if collections & GOV_COLLECTIONS:
+            # Positive government signals only: these collections also hold state, university and commercial films.
+            if doc.identifier.startswith(THIRD_PARTY_ID_PREFIXES):
+                caveats.add(Caveat.THIRD_PARTY_CONTENT)
+            elif doc.identifier.startswith(GOV_ID_PREFIXES):
+                claim = _us_gov(Confidence.COLLECTION_DEFAULT)  # outranks any uploader-asserted claim from the item's fields
+            elif any(is_federal_creator(c) for c in creators):
+                claim = _us_gov(Confidence.INFERRED)
+            else:
+                caveats.add(Caveat.THIRD_PARTY_CONTENT)
+        elif "nasa" in collections and any(_NASA_WORD.search(c) for c in creators):
+            claim = _us_gov(Confidence.COLLECTION_DEFAULT)
+            caveats |= NASA_CAVEATS
+        if claim is None:
+            return licenses.unknown_license(parts, source_statement=statement, caveats=caveats)
+        return licenses.build_license(
+            license_id=claim.license_id,
+            basis=claim.basis,
+            confidence=claim.confidence,
+            parts=parts,
+            url=claim.url,
+            version=claim.version,
+            caveats=caveats,
+            jurisdiction_note=claim.jurisdiction_note,
+            source_statement=statement,
+        )
+
+    def _clip(self, doc: _IaDoc, *, duration_s: float | None = None, width: int | None = None, height: int | None = None) -> Clip:
+        titles = [t.strip() for t in _as_list(doc.title) if t.strip()]
+        title = titles[0] if titles else doc.identifier
+        creator = "; ".join(_creators(doc)) or None
+        description = licenses.strip_html(" ".join(_as_list(doc.description)), max_len=DESCRIPTION_MAX) or None
+        date = doc.date[:10] if doc.date else (str(doc.year) if doc.year is not None else None)
+        trusted = bool(_collections(doc) & set(TRUSTED_COLLECTIONS))
+        return Clip(
+            source=self.info.id,
+            clip_id=doc.identifier,
+            unusable_reason=None if trusted else UNTRUSTED_REASON,
+            title=title,
+            description=description,
+            duration_s=duration_s if duration_s is not None else parse_runtime(doc.runtime),
+            width=width,
+            height=height,
+            thumbnail_url=f"https://archive.org/services/img/{doc.identifier}",
+            page_url=_page_url(doc.identifier),
+            creator=creator,
+            date=date,
+            license=self._license(doc, title, creator),
+        )
+
+    def _valid_id(self, identifier: str) -> bool:
+        try:
+            validate_clip_id(self.info, identifier)
+        except OpenFootageError:
+            return False
+        return True
+
+    # --- search --------------------------------------------------------------------------------------------------
+
+    @staticmethod
+    def _query(text: str) -> str:
+        escaped = escape_query(text)
+        return f"({escaped}) AND {_COLLECTION_FILTER}" if escaped else _COLLECTION_FILTER
+
+    def _deep_paging_page(self) -> ProviderPage:
+        warning = ProviderError(ErrorCode.DEEP_PAGING_LIMIT, source=self.info.id).to_warning()
+        return ProviderPage(clips=(), native_count=0, exhausted=True, warnings=(warning,))
+
+    async def _fetch_page(self, request: ProviderSearch, page: int, rows: int) -> ProviderPage:
+        params: dict[str, str | int] = {
+            "q": self._query(request.query),
+            "fl[]": FIELDS,
+            "sort[]": SORT,
+            "rows": rows,
+            "page": page,
+            "output": "json",
+        }
+        try:
+            body = await self._http.get_json(
+                self.info.id, self._politeness, SEARCH_URL, params=params, deadline=request.deadline, accept=_has_no_error, error_body=True
+            )
+        except HttpStatusError as exc:
+            if exc.status == 507 or _is_deep_paging(exc.body):
+                return self._deep_paging_page()
+            raise
+        if _is_deep_paging(body):
+            return self._deep_paging_page()
+        response = body.get("response") if isinstance(body, dict) else None
+        docs = response.get("docs") if isinstance(response, dict) else None
+        if not isinstance(response, dict) or not isinstance(docs, list):
+            raise ProviderError(ErrorCode.UPSTREAM_ERROR, source=self.info.id, detail="unexpected search response shape")
+        clips: list[Clip] = []
+        for raw in docs:
+            try:
+                doc = _IaDoc.model_validate(raw)
+            except ValidationError:
+                continue  # unusable record: skipped, but still counted in native_count
+            if self._valid_id(doc.identifier):
+                clips.append(self._clip(doc))
+        found = response.get("numFound")
+        total = found if isinstance(found, int) else None
+        exhausted = len(docs) < rows or (total is not None and (page - 1) * rows + len(docs) >= total)
+        return ProviderPage(clips=tuple(clips), native_count=len(docs), exhausted=exhausted, total=total)
 
     async def search(self, request: ProviderSearch) -> ProviderPage:
-        raise NotImplementedError
+        return await fetch_page_window(request.offset, request.size, lambda page, rows: self._fetch_page(request, page, rows))
+
+    # --- details and downloads -----------------------------------------------------------------------------------
+
+    @staticmethod
+    def _renditions(identifier: str, files: Sequence[_IaFile]) -> tuple[list[Rendition], frozenset[str], dict[str, float]]:
+        renditions: list[Rendition] = []
+        originals: set[str] = set()
+        lengths: dict[str, float] = {}
+        for file in files:
+            if file.format not in VIDEO_FORMATS or ".thumbs/" in file.name:
+                continue
+            renditions.append(
+                Rendition(
+                    id=file.name,
+                    url=f"{DOWNLOAD_URL}/{identifier}/{quote(file.name)}",
+                    container=file.name.rsplit(".", 1)[-1].lower(),
+                    width=_as_int(file.width),
+                    height=_as_int(file.height),
+                    bytes=_as_int(file.size),
+                    checksum=f"md5:{file.md5}" if file.md5 else None,
+                )
+            )
+            if file.source == "original":
+                originals.add(file.name)
+            length = parse_runtime(str(file.length)) if file.length is not None else None
+            if length is not None:
+                lengths[file.name] = length
+        return renditions, frozenset(originals), lengths
+
+    async def _item(self, clip_id: str) -> _Item:
+        clip_id = validate_clip_id(self.info, clip_id)
+        body = await self._http.get_json(self.info.id, self._politeness, f"{METADATA_URL}/{clip_id}", accept=_has_no_error)
+        if body == {}:  # the metadata API answers an unknown identifier with an empty object
+            raise ProviderError(ErrorCode.CLIP_NOT_FOUND, source=self.info.id, clip_id=clip_id)
+        try:
+            item = _IaMetadata.model_validate(body)
+        except ValidationError:
+            raise ProviderError(ErrorCode.UPSTREAM_ERROR, source=self.info.id, detail="unexpected metadata shape") from None
+        renditions, originals, lengths = self._renditions(clip_id, item.files)
+        largest = max(renditions, key=lambda r: r.bytes or 0, default=None)
+        clip = self._clip(
+            item.metadata,
+            duration_s=lengths.get(largest.id) if largest else None,
+            width=largest.width if largest else None,
+            height=largest.height if largest else None,
+        )
+        return _Item(ClipDetails(clip=clip, renditions=tuple(renditions)), originals)
 
     async def details(self, clip_id: str) -> ClipDetails:
-        raise NotImplementedError
+        return (await self._item(clip_id)).details
 
     async def resolve_download(self, clip_id: str, rendition: str) -> DownloadTarget:
-        raise NotImplementedError
+        item = await self._item(clip_id)
+        renditions = item.details.renditions
+        if rendition == "best":
+            originals = [r for r in renditions if r.id in item.originals]
+            chosen = max(originals or renditions, key=lambda r: (r.height or 0, r.bytes or 0), default=None)
+            if chosen is None:
+                raise ProviderError(ErrorCode.RENDITION_NOT_FOUND, source=self.info.id, rendition=rendition)
+        else:
+            # Explicit item + file addressing: only a video file listed in this item's metadata can be downloaded.
+            chosen = pick_rendition(renditions, rendition, source=self.info.id)
+        return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
