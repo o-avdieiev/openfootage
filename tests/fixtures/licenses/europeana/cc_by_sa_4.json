@@ -1,0 +1,22 @@
+{
+  "input": {
+    "fixture": "tests/fixtures/europeana/record_openbeelden_cc_by_sa.json",
+    "clip_id": "2051906~data_euscreenXL_https___www_openbeelden_nl_media_80868"
+  },
+  "expected": {
+    "id": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "version": "4.0",
+    "basis": "cc-license",
+    "confidence": "explicit-per-item",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": true,
+    "share_alike": true,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"The windmill sails in Warneveld are turning again\" by Polygoon-Profilti (producer) is licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Source: https://www.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

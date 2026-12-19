@@ -1,0 +1,164 @@
+{
+ "apikey": "REDACTED",
+ "success": true,
+ "object": {
+  "about": "/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868",
+  "type": "VIDEO",
+  "aggregations": [
+   {
+    "about": "/aggregation/provider/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868",
+    "edmRights": {
+     "def": [
+      "http://creativecommons.org/licenses/by-sa/4.0/"
+     ]
+    },
+    "edmIsShownBy": "https://www.openbeelden.nl/files/80/80884.80867.WEEKNUMMER561-HRE0000D706.mp4",
+    "edmIsShownAt": "https://www.openbeelden.nl/media/80868",
+    "edmObject": "https://www.openbeelden.nl/images/604064/Weer_draaiende_wieken_in_Warnsveld_%280_26%29.png",
+    "edmDataProvider": {
+     "def": [
+      "http://data.europeana.eu/organization/4538"
+     ]
+    },
+    "webResources": [
+     {
+      "about": "https://www.openbeelden.nl/files/80/80884.80867.WEEKNUMMER561-HRE0000D706.mp4",
+      "textAttributionSnippet": "(en) The windmill sails in Warneveld are turning again - https://www.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868. (en) Polygoon-Profilti (producer); Netherlands Institute for Sound and Vision (curator). Nederlands Instituut voor Beeld & Geluid - https://www.openbeelden.nl/media/80868. CC BY-SA - http://creativecommons.org/licenses/by-sa/4.0/",
+      "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='en'><a href='http://data.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868' target='_blank' rel='noopener'>The windmill sails in Warneveld are turning again</a></dd><dt>Creator</dt><dd lang='en'>Polygoon-Profilti (producer); Netherlands Institute for Sound and Vision (curator)</dd><dt>Institution</dt><dd lang=''><a href='https://www.openbeelden.nl/media/80868' target='_blank' rel='noopener'>Nederlands Instituut voor Beeld & Geluid</a></dd><dt>Country</dt><dd lang=''>Netherlands</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/licenses/by-sa/4.0/' target='_blank' rel='noopener'><span class='icon-cc'/><span class='icon-by'/><span class='icon-sa'/>CC BY-SA</a></dd></dl>"
+     },
+     {
+      "about": "https://www.openbeelden.nl/media/80868",
+      "textAttributionSnippet": "(en) The windmill sails in Warneveld are turning again - https://www.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868. (en) Polygoon-Profilti (producer); Netherlands Institute for Sound and Vision (curator). Nederlands Instituut voor Beeld & Geluid - https://www.openbeelden.nl/media/80868. CC BY-SA - http://creativecommons.org/licenses/by-sa/4.0/",
+      "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='en'><a href='http://data.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868' target='_blank' rel='noopener'>The windmill sails in Warneveld are turning again</a></dd><dt>Creator</dt><dd lang='en'>Polygoon-Profilti (producer); Netherlands Institute for Sound and Vision (curator)</dd><dt>Institution</dt><dd lang=''><a href='https://www.openbeelden.nl/media/80868' target='_blank' rel='noopener'>Nederlands Instituut voor Beeld & Geluid</a></dd><dt>Country</dt><dd lang=''>Netherlands</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/licenses/by-sa/4.0/' target='_blank' rel='noopener'><span class='icon-cc'/><span class='icon-by'/><span class='icon-sa'/>CC BY-SA</a></dd></dl>"
+     },
+     {
+      "about": "https://www.openbeelden.nl/images/604064/Weer_draaiende_wieken_in_Warnsveld_%280_26%29.png",
+      "textAttributionSnippet": "(en) The windmill sails in Warneveld are turning again - https://www.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868. (en) Polygoon-Profilti (producer); Netherlands Institute for Sound and Vision (curator). Nederlands Instituut voor Beeld & Geluid - https://www.openbeelden.nl/media/80868. CC BY-SA - http://creativecommons.org/licenses/by-sa/4.0/",
+      "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='en'><a href='http://data.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868' target='_blank' rel='noopener'>The windmill sails in Warneveld are turning again</a></dd><dt>Creator</dt><dd lang='en'>Polygoon-Profilti (producer); Netherlands Institute for Sound and Vision (curator)</dd><dt>Institution</dt><dd lang=''><a href='https://www.openbeelden.nl/media/80868' target='_blank' rel='noopener'>Nederlands Instituut voor Beeld & Geluid</a></dd><dt>Country</dt><dd lang=''>Netherlands</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/licenses/by-sa/4.0/' target='_blank' rel='noopener'><span class='icon-cc'/><span class='icon-by'/><span class='icon-sa'/>CC BY-SA</a></dd></dl>"
+     }
+    ]
+   },
+   {
+    "about": "/aggregation/aggregator/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868",
+    "edmRights": {
+     "def": [
+      "http://creativecommons.org/licenses/by-sa/4.0/"
+     ]
+    },
+    "edmIsShownBy": "https://www.openbeelden.nl/files/80/80884.80867.WEEKNUMMER561-HRE0000D706.mp4",
+    "edmIsShownAt": "https://www.openbeelden.nl/media/80868",
+    "edmDataProvider": {
+     "def": [
+      "http://data.europeana.eu/organization/1607"
+     ]
+    },
+    "webResources": [
+     {
+      "about": "https://www.openbeelden.nl/files/80/80884.80867.WEEKNUMMER561-HRE0000D706.mp4",
+      "textAttributionSnippet": "(en) The windmill sails in Warneveld are turning again - https://www.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868. (en) Polygoon-Profilti (producer); Netherlands Institute for Sound and Vision (curator). EUscreen - https://www.openbeelden.nl/media/80868. CC BY-SA - http://creativecommons.org/licenses/by-sa/4.0/",
+      "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='en'><a href='http://data.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868' target='_blank' rel='noopener'>The windmill sails in Warneveld are turning again</a></dd><dt>Creator</dt><dd lang='en'>Polygoon-Profilti (producer); Netherlands Institute for Sound and Vision (curator)</dd><dt>Institution</dt><dd lang=''><a href='https://www.openbeelden.nl/media/80868' target='_blank' rel='noopener'>EUscreen</a></dd><dt>Country</dt><dd lang=''>Netherlands</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/licenses/by-sa/4.0/' target='_blank' rel='noopener'><span class='icon-cc'/><span class='icon-by'/><span class='icon-sa'/>CC BY-SA</a></dd></dl>",
+      "edmCodecName": "h264",
+      "ebucoreHasMimeType": "video/mp4",
+      "ebucoreDuration": "53360",
+      "ebucoreWidth": 352,
+      "ebucoreHeight": 288,
+      "ebucoreBitRate": 1909631,
+      "ebucoreOrientation": "landscape",
+      "ebucoreFrameRate": 24.98125937031484
+     },
+     {
+      "about": "https://www.openbeelden.nl/media/80868",
+      "textAttributionSnippet": "(en) The windmill sails in Warneveld are turning again - https://www.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868. (en) Polygoon-Profilti (producer); Netherlands Institute for Sound and Vision (curator). EUscreen - https://www.openbeelden.nl/media/80868. CC BY-SA - http://creativecommons.org/licenses/by-sa/4.0/",
+      "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='en'><a href='http://data.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868' target='_blank' rel='noopener'>The windmill sails in Warneveld are turning again</a></dd><dt>Creator</dt><dd lang='en'>Polygoon-Profilti (producer); Netherlands Institute for Sound and Vision (curator)</dd><dt>Institution</dt><dd lang=''><a href='https://www.openbeelden.nl/media/80868' target='_blank' rel='noopener'>EUscreen</a></dd><dt>Country</dt><dd lang=''>Netherlands</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/licenses/by-sa/4.0/' target='_blank' rel='noopener'><span class='icon-cc'/><span class='icon-by'/><span class='icon-sa'/>CC BY-SA</a></dd></dl>",
+      "ebucoreHasMimeType": "application/xhtml+xml",
+      "ebucoreFileByteSize": 0
+     }
+    ]
+   }
+  ],
+  "europeanaAggregation": {
+   "edmPreview": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.openbeelden.nl%2Fimages%2F604064%2FWeer_draaiende_wieken_in_Warnsveld_%25280_26%2529.png&type=VIDEO",
+   "edmLandingPage": "https://www.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868"
+  },
+  "organizations": [
+   {
+    "about": "http://data.europeana.eu/organization/4538",
+    "prefLabel": {
+     "en": [
+      "Netherlands Institute for Sound & Vision"
+     ],
+     "nl": [
+      "Nederlands Instituut voor Beeld & Geluid"
+     ]
+    }
+   },
+   {
+    "about": "http://data.europeana.eu/organization/1607",
+    "prefLabel": {
+     "en": [
+      "EUscreen"
+     ]
+    }
+   }
+  ],
+  "proxies": [
+   {
+    "about": "/proxy/europeana/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868",
+    "europeanaProxy": true,
+    "dctermsCreated": {
+     "def": [
+      "#1956-04-14"
+     ]
+    },
+    "lineage": [
+     "/proxy/provider/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868",
+     "/proxy/aggregator/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868"
+    ]
+   },
+   {
+    "about": "/proxy/aggregator/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868",
+    "europeanaProxy": false,
+    "dcTitle": {
+     "en": [
+      "Winding blades in Warnsveld again"
+     ]
+    },
+    "lineage": [
+     "/proxy/provider/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868"
+    ]
+   },
+   {
+    "about": "/proxy/provider/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868",
+    "europeanaProxy": false,
+    "dcTitle": {
+     "en": [
+      "The windmill sails in Warneveld are turning again"
+     ],
+     "nl": [
+      "Weer draaiende wieken in Warnsveld"
+     ]
+    },
+    "dcCreator": {
+     "en": [
+      "Polygoon-Profilti (producer)",
+      "Netherlands Institute for Sound and Vision (curator)"
+     ],
+     "nl": [
+      "Polygoon-Profilti (producent)",
+      "Nederlands Instituut voor Beeld en Geluid (beheerder)"
+     ]
+    },
+    "dctermsCreated": {
+     "def": [
+      "1956-04-14"
+     ]
+    },
+    "dcRights": {
+     "nl": [
+      "Polygoon-Profilti (producent) / Nederlands Instituut voor Beeld en Geluid (beheerder)"
+     ]
+    }
+   }
+  ]
+ }
+}

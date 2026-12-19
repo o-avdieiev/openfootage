@@ -1,0 +1,490 @@
+import json
+import logging
+import time
+from pathlib import Path
+from typing import Final
+
+import httpx
+import pytest
+import respx
+from pydantic import JsonValue, SecretStr
+
+from openfootage.cache import TTLCache
+from openfootage.config import Settings
+from openfootage.errors import ErrorCode, OpenFootageError
+from openfootage.http import HttpClient, create_client
+from openfootage.licenses import PD_MARK, UNKNOWN, AttributionParts
+from openfootage.models import Confidence, License, RightsBasis
+from openfootage.providers import BUILTIN_PROVIDERS
+from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch, validate_clip_id
+from openfootage.providers.europeana import (
+    ENV_VAR,
+    NO_DIRECT_FILE,
+    PAGING_CAP,
+    SEARCH_URL,
+    EuropeanaProvider,
+    clip_id_from_record_id,
+    record_id_from_clip_id,
+    record_url,
+    rights_license,
+)
+from openfootage.redact import redact_url
+from openfootage.registry import Registry
+from tests.providers.contract import ProviderContract
+
+FIXTURES: Final = Path(__file__).parent.parent / "fixtures" / "europeana"
+GOLDENS: Final = Path(__file__).parent.parent / "fixtures" / "licenses" / "europeana"
+TEST_KEY: Final = "test-europeana-key-0123"
+OPENBEELDEN: Final = "2051906~data_euscreenXL_https___www_openbeelden_nl_media_80868"
+FILMPORTAL: Final = "08626~1037479000000172089"
+PARTS: Final = AttributionParts(title="t", author=None, source_name="Europeana", page_url="https://www.europeana.eu/item/1/x")
+
+
+def fixture(name: str) -> JsonValue:
+    data: JsonValue = json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+    return data
+
+
+def keyed_settings() -> Settings:
+    return Settings(europeana_api_key=SecretStr(TEST_KEY))
+
+
+def route_record(respx_mock: respx.MockRouter, clip_id: str, name: str, status: int = 200) -> respx.Route:
+    return respx_mock.get(record_url(clip_id)).respond(status, json=fixture(name))
+
+
+async def _no_sleep(_seconds: float) -> None:
+    return None
+
+
+def make_provider(settings: Settings | None = None) -> EuropeanaProvider:
+    settings = settings or keyed_settings()
+    cache: TTLCache[str, bytes] = TTLCache(ttl_s=600, max_bytes=8 * 1024**2, size_of=len)
+    return EuropeanaProvider(HttpClient(create_client(settings), cache=cache, sleep=_no_sleep), settings)
+
+
+def search_request(query: str = "windmill", offset: int = 0, size: int = 10) -> ProviderSearch:
+    return ProviderSearch(query=query, offset=offset, size=size, filters=MetadataFilters(), deadline=time.monotonic() + 60)
+
+
+def golden(name: str) -> License:
+    data = json.loads((GOLDENS / name).read_text(encoding="utf-8"))
+    return License.model_validate_json(json.dumps(data["expected"]))
+
+
+class TestEuropeanaContract(ProviderContract):
+    def make_provider(self, http: HttpClient, settings: Settings) -> Provider:
+        return EuropeanaProvider(http, settings)
+
+    def settings(self) -> Settings:
+        return keyed_settings()
+
+    def search_fixture(self) -> JsonValue:
+        return fixture("search_windmill.json")
+
+    def empty_fixture(self) -> JsonValue:
+        return fixture("search_empty.json")
+
+    def unusable_item_fixture(self) -> tuple[JsonValue, int]:
+        # A YouTube and a Vimeo record (no direct file), one record without an id, one Openbeelden MP4.
+        return fixture("search_unusable.json"), 4
+
+    def details_fixture(self, respx_mock: respx.MockRouter) -> str:
+        route_record(respx_mock, OPENBEELDEN, "record_openbeelden_cc_by_sa.json")
+        return OPENBEELDEN
+
+    def route_search(self, respx_mock: respx.MockRouter, response: httpx.Response) -> respx.Route:
+        return respx_mock.get(SEARCH_URL).mock(return_value=response)
+
+    def expected_native_params(self, offset: int, size: int) -> list[dict[str, str]]:
+        return [
+            {
+                "query": "apollo",
+                "qf": "TYPE:VIDEO",
+                "media": "true",
+                "reusability": "open",
+                "profile": "minimal",
+                "start": str(offset + 1),
+                "rows": str(size),
+            }
+        ]
+
+    def error_200_fixture(self) -> JsonValue:
+        return fixture("error_200_success_false.json")
+
+    def deep_paging_response(self) -> httpx.Response:
+        return httpx.Response(400, json=fixture("error_400_deep_paging.json"))
+
+    def rejected_key_response(self) -> httpx.Response:
+        return httpx.Response(401, json=fixture("error_401_key_invalid.json"))
+
+
+# --- ids -------------------------------------------------------------------------------------------------------------
+
+
+def test_clip_id_round_trip() -> None:
+    record_id = "/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868"
+    assert clip_id_from_record_id(record_id) == OPENBEELDEN
+    assert record_id_from_clip_id(OPENBEELDEN) == record_id
+    assert validate_clip_id(EuropeanaProvider.info, OPENBEELDEN) == OPENBEELDEN
+
+
+@pytest.mark.parametrize("record_id", ["", "/", "/only", "no-leading-slash/x", "/a/b/c", "/a b/c", "/a/c?wskey=x"])
+def test_clip_id_from_bad_record_id(record_id: str) -> None:
+    assert clip_id_from_record_id(record_id) is None
+
+
+@pytest.mark.parametrize("clip_id", ["a~b~c", "a/b", "~b", "a~", "a~b?x"])
+def test_clip_id_pattern_rejects(clip_id: str) -> None:
+    with pytest.raises(OpenFootageError):
+        validate_clip_id(EuropeanaProvider.info, clip_id)
+
+
+# --- rights --------------------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("uri", "license_id", "basis", "commercial"),
+    [
+        ("http://creativecommons.org/publicdomain/mark/1.0/", PD_MARK, RightsBasis.PD_MARK, True),
+        ("http://creativecommons.org/publicdomain/zero/1.0/", "CC0-1.0", RightsBasis.CC0, True),
+        ("http://creativecommons.org/licenses/by/4.0/", "CC-BY-4.0", RightsBasis.CC_LICENSE, True),
+        ("http://creativecommons.org/licenses/by-sa/4.0/", "CC-BY-SA-4.0", RightsBasis.CC_LICENSE, True),
+        ("http://creativecommons.org/licenses/by-nc/4.0/", "CC-BY-NC-4.0", RightsBasis.CC_LICENSE, False),
+        ("http://creativecommons.org/licenses/by-nd/4.0/", "CC-BY-ND-4.0", RightsBasis.CC_LICENSE, True),
+        ("http://creativecommons.org/licenses/by-nc-sa/3.0/nl/", "CC-BY-NC-SA-3.0", RightsBasis.CC_LICENSE, False),
+        ("http://rightsstatements.org/vocab/InC/1.0/", UNKNOWN, RightsBasis.UNKNOWN, None),
+        ("http://rightsstatements.org/vocab/NoC-US/1.0/", UNKNOWN, RightsBasis.UNKNOWN, None),
+        ("http://rightsstatements.org/vocab/NoC-NC/1.0/", UNKNOWN, RightsBasis.UNKNOWN, None),
+        ("http://rightsstatements.org/vocab/CNE/1.0/", UNKNOWN, RightsBasis.UNKNOWN, None),
+        ("http://www.europeana.eu/rights/rr-f/", UNKNOWN, RightsBasis.UNKNOWN, None),
+    ],
+)
+def test_rights_uri_mapping(uri: str, license_id: str, basis: RightsBasis, commercial: bool | None) -> None:
+    lic = rights_license([uri], PARTS)
+    assert lic.id == license_id
+    assert lic.basis is basis
+    assert lic.commercial_use is commercial
+    if basis is RightsBasis.UNKNOWN:
+        assert lic.source_statement is not None
+        assert uri in lic.source_statement
+    else:
+        assert lic.confidence is Confidence.EXPLICIT_PER_ITEM
+
+
+def test_rights_nd_forbids_derivatives() -> None:
+    lic = rights_license(["http://creativecommons.org/licenses/by-nd/4.0/"], PARTS)
+    assert lic.derivatives_allowed is False
+
+
+def test_no_rights_is_unknown() -> None:
+    assert rights_license([], PARTS).id == UNKNOWN
+
+
+@pytest.mark.parametrize(
+    ("uris", "expected"),
+    [
+        (["http://creativecommons.org/publicdomain/mark/1.0/", "http://creativecommons.org/licenses/by-sa/4.0/"], "CC-BY-SA-4.0"),
+        (["http://creativecommons.org/licenses/by/4.0/", "http://creativecommons.org/licenses/by-sa/4.0/"], "CC-BY-SA-4.0"),
+        (["http://creativecommons.org/licenses/by-sa/4.0/", "http://creativecommons.org/licenses/by-nc/4.0/"], "CC-BY-NC-4.0"),
+        (["http://creativecommons.org/publicdomain/zero/1.0/", "http://creativecommons.org/licenses/by/4.0/"], "CC-BY-4.0"),
+        (["http://creativecommons.org/publicdomain/mark/1.0/", "http://rightsstatements.org/vocab/InC/1.0/"], UNKNOWN),
+    ],
+)
+def test_more_restrictive_rights_win(uris: list[str], expected: str) -> None:
+    for order in (uris, list(reversed(uris))):
+        lic = rights_license(order, PARTS)
+        assert lic.id == expected
+        assert lic.source_statement is not None
+        assert "differ" in lic.source_statement
+
+
+def test_duplicate_rights_are_not_a_mismatch() -> None:
+    uri = "http://creativecommons.org/licenses/by-sa/4.0/"
+    lic = rights_license([uri, uri], PARTS)
+    assert lic.id == "CC-BY-SA-4.0"
+    assert lic.source_statement is None
+
+
+# --- search ----------------------------------------------------------------------------------------------------------
+
+
+@pytest.mark.respx(assert_all_mocked=True)
+async def test_search_maps_openbeelden_and_filmportal(respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(SEARCH_URL).respond(200, json=fixture("search_windmill.json"))
+    page = await make_provider().search(search_request(size=5))  # the fixture keeps 5 of 13 results
+    assert page.total == 13
+    assert not page.exhausted
+    first = page.clips[0]
+    assert first.clip_id == OPENBEELDEN
+    assert first.unusable_reason is None
+    assert first.title == "The windmill sails in Warneveld are turning again"
+    assert first.page_url == "https://www.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868"
+    assert first.creator == "Netherlands Institute for Sound & Vision"
+    assert first.thumbnail_url is not None
+    assert first.thumbnail_url.startswith("https://api.europeana.eu/thumbnail/v2/")
+    assert first.license.id == "CC-BY-SA-4.0"
+    assert "Polygoon-Profilti" in first.license.attribution_text
+    assert all(clip.unusable_reason is None for clip in page.clips)
+    film = next(clip for clip in page.clips if clip.clip_id == FILMPORTAL)
+    assert film.date == "1915"
+    assert film.license.id == PD_MARK
+    for clip in page.clips:
+        assert "utm_" not in clip.page_url
+        assert "REDACTED" not in clip.model_dump_json()
+
+
+@pytest.mark.respx(assert_all_mocked=True)
+async def test_search_marks_records_without_direct_file(respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(SEARCH_URL).respond(200, json=fixture("search_unusable.json"))
+    page = await make_provider().search(search_request())
+    reasons = [clip.unusable_reason for clip in page.clips]
+    assert reasons[0] == reasons[1] == "no direct media file on an allowed host"
+    assert reasons[2] == "unusable record"
+    assert reasons[3] is None
+    assert page.exhausted  # 4 of 4 results
+
+
+@pytest.mark.parametrize(
+    ("url", "usable"),
+    [
+        ("https://www.openbeelden.nl/files/80/80884.mp4", True),
+        ("http://www.openbeelden.nl/files/80/80884.ogv", True),  # upgraded to https for an allowlisted host
+        ("https://www.filmportal.de/sites/default/files/video/x.mp4", True),
+        ("https://www.openbeelden.nl/media/80868", False),  # a landing page, not a file
+        ("http://evil.example/www.openbeelden.nl/x.mp4", False),
+        ("https://openbeelden.nl.evil.example/x.mp4", False),
+        ("https://youtu.be/abc", False),
+        ("ftp://www.openbeelden.nl/x.mp4", False),
+    ],
+)
+async def test_direct_media_hosts(url: str, usable: bool, respx_mock: respx.MockRouter) -> None:
+    body = fixture("search_windmill.json")
+    assert isinstance(body, dict)
+    items = body["items"]
+    assert isinstance(items, list)
+    record = items[0]
+    assert isinstance(record, dict)
+    body = {**body, "items": [{**record, "edmIsShownBy": [url]}], "totalResults": 1}
+    respx_mock.get(SEARCH_URL).respond(200, json=body)
+    page = await make_provider().search(search_request())
+    assert (page.clips[0].unusable_reason is None) is usable
+
+
+async def test_search_sends_key_and_never_logs_it(respx_mock: respx.MockRouter, caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.DEBUG)
+    route = respx_mock.get(SEARCH_URL).respond(200, json=fixture("search_windmill.json"))
+    await make_provider().search(search_request())
+    request = route.calls.last.request
+    assert request.url.params["wskey"] == TEST_KEY
+    assert TEST_KEY not in redact_url(str(request.url))
+    assert TEST_KEY not in caplog.text
+
+
+async def test_echoed_key_never_reaches_clips(respx_mock: respx.MockRouter) -> None:
+    """Europeana echoes the key in ``apikey`` and in ``guid``/``link``; none of it may leak into results."""
+    text = json.dumps(fixture("search_windmill.json")).replace("REDACTED", TEST_KEY)
+    body = json.loads(text)
+    for item in body["items"]:
+        item["guid"] = item["id"] and f"https://www.europeana.eu/item{item['id']}?utm_campaign={TEST_KEY}"
+        item["link"] = f"https://api.europeana.eu/record{item['id']}.json?wskey={TEST_KEY}"
+    respx_mock.get(SEARCH_URL).respond(200, json=body)
+    page = await make_provider().search(search_request())
+    assert TEST_KEY not in page.model_dump_json()
+
+
+async def test_paging_stops_at_cap(respx_mock: respx.MockRouter) -> None:
+    route = respx_mock.get(SEARCH_URL).respond(200, json=fixture("search_windmill.json"))
+    page = await make_provider().search(search_request(offset=PAGING_CAP - 5, size=50))
+    params = route.calls.last.request.url.params
+    assert (params["start"], params["rows"]) == ("996", "5")
+    assert page.native_count == 5
+    page = await make_provider().search(search_request(offset=PAGING_CAP, size=10))
+    assert page.exhausted
+    assert [w.code for w in page.warnings] == [ErrorCode.DEEP_PAGING_LIMIT]
+    assert route.call_count == 1
+
+
+async def test_upstream_deep_paging_error_is_a_warning(respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(SEARCH_URL).respond(400, json=fixture("error_400_deep_paging.json"))
+    page = await make_provider().search(search_request(offset=500))
+    assert page.exhausted
+    assert [w.code for w in page.warnings] == [ErrorCode.DEEP_PAGING_LIMIT]
+
+
+async def test_other_400_is_an_error(respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(SEARCH_URL).respond(400, json={"success": False, "error": "Invalid query", "code": "400-QS"})
+    with pytest.raises(OpenFootageError) as exc:
+        await make_provider().search(search_request())
+    assert exc.value.code is ErrorCode.UPSTREAM_ERROR
+
+
+async def test_empty_query_searches_everything(respx_mock: respx.MockRouter) -> None:
+    route = respx_mock.get(SEARCH_URL).respond(200, json=fixture("search_empty.json"))
+    await make_provider().search(search_request(query="   "))
+    assert route.calls.last.request.url.params["query"] == "*"
+
+
+async def test_search_unexpected_shape(respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(SEARCH_URL).respond(200, json={"success": True, "items": "nope"})
+    with pytest.raises(OpenFootageError):
+        await make_provider().search(search_request())
+
+
+# --- details ---------------------------------------------------------------------------------------------------------
+
+
+async def test_details_openbeelden(respx_mock: respx.MockRouter) -> None:
+    route = route_record(respx_mock, OPENBEELDEN, "record_openbeelden_cc_by_sa.json")
+    details = await make_provider().details(OPENBEELDEN)
+    assert route.calls.last.request.url.params["wskey"] == TEST_KEY
+    clip = details.clip
+    assert clip.clip_id == OPENBEELDEN
+    assert clip.title == "The windmill sails in Warneveld are turning again"
+    assert clip.creator == "Netherlands Institute for Sound & Vision"
+    assert clip.duration_s == pytest.approx(53.36)
+    assert (clip.width, clip.height) == (352, 288)
+    assert clip.date == "1956-04-14"
+    assert clip.thumbnail_url is not None
+    assert clip.thumbnail_url.startswith("https://api.europeana.eu/thumbnail/v2/")
+    assert [(r.id, r.container, r.width, r.height) for r in details.renditions] == [("288p", "mp4", 352, 288)]
+    assert details.renditions[0].url == "https://www.openbeelden.nl/files/80/80884.80867.WEEKNUMMER561-HRE0000D706.mp4"
+    assert clip.license == golden("cc_by_sa_4.json")
+
+
+async def test_details_filmportal_pdm(respx_mock: respx.MockRouter) -> None:
+    route_record(respx_mock, FILMPORTAL, "record_filmportal_pdm.json")
+    details = await make_provider().details(FILMPORTAL)
+    assert details.clip.license == golden("pdm_filmportal.json")
+    assert details.clip.date == "1915"
+    rendition = details.renditions[0]
+    assert (rendition.id, rendition.bytes, rendition.height) == ("480p", 73_411_576, 480)
+    target = await make_provider().resolve_download(FILMPORTAL, "best")
+    assert target.url == rendition.url
+    assert target.suggested_ext == "mp4"
+
+
+async def test_details_rights_mismatch_restrictive_wins(respx_mock: respx.MockRouter) -> None:
+    route_record(respx_mock, FILMPORTAL, "record_rights_mismatch.json")
+    lic = (await make_provider().details(FILMPORTAL)).clip.license
+    assert lic == golden("rights_mismatch.json")
+    assert lic.id == "CC-BY-NC-ND-4.0"
+    assert lic.commercial_use is False
+
+
+async def test_details_not_found(respx_mock: respx.MockRouter) -> None:
+    route_record(respx_mock, OPENBEELDEN, "error_404_record.json", status=404)
+    with pytest.raises(OpenFootageError) as exc:
+        await make_provider().details(OPENBEELDEN)
+    assert exc.value.code is ErrorCode.CLIP_NOT_FOUND
+
+
+async def test_details_rejected_key(respx_mock: respx.MockRouter) -> None:
+    route_record(respx_mock, OPENBEELDEN, "error_401_key_invalid.json", status=401)
+    with pytest.raises(OpenFootageError) as exc:
+        await make_provider().details(OPENBEELDEN)
+    assert exc.value.code is ErrorCode.API_KEY_REJECTED
+
+
+async def test_details_unexpected_shape(respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(record_url(OPENBEELDEN)).respond(200, json={"success": True, "object": {"aggregations": "x"}})
+    with pytest.raises(OpenFootageError) as exc:
+        await make_provider().details(OPENBEELDEN)
+    assert exc.value.code is ErrorCode.UPSTREAM_ERROR
+
+
+async def test_details_without_direct_file(respx_mock: respx.MockRouter) -> None:
+    body = fixture("record_openbeelden_cc_by_sa.json")
+    text = json.dumps(body).replace("https://www.openbeelden.nl/files/", "https://youtu.be/files/")
+    respx_mock.get(record_url(OPENBEELDEN)).respond(200, json=json.loads(text))
+    details = await make_provider().details(OPENBEELDEN)
+    assert details.renditions == ()
+    assert details.clip.unusable_reason == "no direct media file on an allowed host"
+    with pytest.raises(OpenFootageError) as exc:
+        await make_provider().resolve_download(OPENBEELDEN, "best")
+    assert exc.value.code is ErrorCode.RENDITION_NOT_FOUND
+
+
+async def test_details_minimal_record_falls_back(respx_mock: respx.MockRouter) -> None:
+    record = {
+        "success": True,
+        "object": {
+            "about": "/08626/1037479000000172089",
+            "type": "VIDEO",
+            "aggregations": [
+                {
+                    "edmRights": {"def": ["http://creativecommons.org/publicdomain/zero/1.0/"]},
+                    "edmIsShownBy": "http://www.openbeelden.nl/files/x.webm",
+                }
+            ],
+            "proxies": [{"europeanaProxy": False, "dcTitle": {"de": ["Ein Film"]}}],
+        },
+    }
+    respx_mock.get(record_url(FILMPORTAL)).respond(200, json=record)
+    details = await make_provider().details(FILMPORTAL)
+    assert details.clip.title == "Ein Film"
+    assert details.clip.creator == "Europeana"
+    assert details.clip.license.id == "CC0-1.0"
+    assert [(r.id, r.container, r.url) for r in details.renditions] == [("original", "webm", "https://www.openbeelden.nl/files/x.webm")]
+
+
+# --- registry and keys -----------------------------------------------------------------------------------------------
+
+
+def _registry(settings: Settings) -> Registry:
+    return Registry.load(HttpClient(create_client(settings)), settings, builtins=BUILTIN_PROVIDERS, entry_points=lambda: ())
+
+
+def test_registered_and_disabled_without_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert EuropeanaProvider in BUILTIN_PROVIDERS
+    monkeypatch.delenv(ENV_VAR, raising=False)
+    row = next(r for r in _registry(Settings(europeana_api_key=None)).sources().sources if r.id == "europeana")
+    assert row.enabled is False
+    assert row.disabled_reason == f"missing API key: set {ENV_VAR}"
+    row = next(r for r in _registry(keyed_settings()).sources().sources if r.id == "europeana")
+    assert row.enabled is True
+
+
+def test_no_demo_key_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv(ENV_VAR, raising=False)
+    source = (Path(__file__).parent.parent.parent / "src" / "openfootage" / "providers" / "europeana.py").read_text(encoding="utf-8")
+    assert "api2demo" not in source
+    assert Settings(europeana_api_key=None).api_key(ENV_VAR) is None
+
+
+async def test_search_edge_records(respx_mock: respx.MockRouter) -> None:
+    items = [
+        {"id": "/1/a", "type": "IMAGE", "title": ["  ", "Picture"], "rights": ["http://creativecommons.org/publicdomain/zero/1.0/"]},
+        {"id": "/1/b", "title": ["No media"], "edmIsShownBy": ["https:///x.mp4"]},
+        {"id": "/1/c", "title": ["No media"], "edmIsShownBy": []},
+    ]
+    respx_mock.get(SEARCH_URL).respond(200, json={"success": True, "totalResults": 3, "items": items})
+    page = await make_provider().search(search_request())
+    assert page.clips[0].title == "Picture"
+    assert page.clips[0].unusable_reason == "not a video (IMAGE)"
+    assert [c.unusable_reason for c in page.clips[1:]] == [NO_DIRECT_FILE, NO_DIRECT_FILE]
+    assert page.clips[2].license.id == UNKNOWN
+
+
+async def test_details_server_error_raises(respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(record_url(OPENBEELDEN)).respond(410, json={"success": False})
+    with pytest.raises(OpenFootageError) as exc:
+        await make_provider().details(OPENBEELDEN)
+    assert exc.value.code is ErrorCode.UPSTREAM_ERROR
+
+
+async def test_details_renditions_with_equal_heights_get_unique_ids(respx_mock: respx.MockRouter) -> None:
+    resources = [
+        {"about": f"https://www.openbeelden.nl/files/{n}.mp4", "ebucoreHasMimeType": "video/mp4", "ebucoreHeight": 288} for n in range(3)
+    ]
+    record = {
+        "success": True,
+        "object": {
+            "about": "/1/a",
+            "aggregations": [{"edmRights": {"def": ["http://creativecommons.org/licenses/by/4.0/"]}, "webResources": resources}],
+        },
+    }
+    respx_mock.get(record_url(OPENBEELDEN)).respond(200, json=record)
+    details = await make_provider().details(OPENBEELDEN)
+    assert [r.id for r in details.renditions] == ["288p", "288p-2", "288p-3"]
+    assert details.clip.title == OPENBEELDEN

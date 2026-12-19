@@ -1,0 +1,22 @@
+{
+  "input": {
+    "fixture": "tests/fixtures/europeana/record_rights_mismatch.json",
+    "clip_id": "08626~1037479000000172089"
+  },
+  "expected": {
+    "id": "CC-BY-NC-ND-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "version": "4.0",
+    "basis": "cc-license",
+    "confidence": "explicit-per-item",
+    "commercial_use": false,
+    "derivatives_allowed": false,
+    "attribution_required": true,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Messter-Woche Nr. 6\" by Federal Archives of Germany is licensed under CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/). Source: https://www.europeana.eu/item/08626/1037479000000172089",
+    "alternatives": [],
+    "source_statement": "Europeana rights URIs differ: http://creativecommons.org/publicdomain/mark/1.0/, http://creativecommons.org/licenses/by-nc-nd/4.0/"
+  }
+}

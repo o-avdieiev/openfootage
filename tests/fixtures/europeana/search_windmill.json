@@ -1,0 +1,244 @@
+{
+ "apikey": "REDACTED",
+ "success": true,
+ "itemsCount": 5,
+ "totalResults": 13,
+ "items": [
+  {
+   "id": "/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868",
+   "type": "VIDEO",
+   "title": [
+    "Weer draaiende wieken in Warnsveld",
+    "The windmill sails in Warneveld are turning again",
+    "Winding blades in Warnsveld again",
+    "Weeknummer 56-17",
+    "Week number 56-17"
+   ],
+   "dcTitleLangAware": {
+    "en": [
+     "The windmill sails in Warneveld are turning again",
+     "Winding blades in Warnsveld again"
+    ],
+    "nl": [
+     "Weer draaiende wieken in Warnsveld"
+    ]
+   },
+   "dcCreator": [
+    "Polygoon-Profilti (producer)",
+    "Netherlands Institute for Sound and Vision (curator)",
+    "Polygoon-Profilti (producent)",
+    "Nederlands Instituut voor Beeld en Geluid (beheerder)"
+   ],
+   "dcCreatorLangAware": {
+    "en": [
+     "Polygoon-Profilti (producer)",
+     "Netherlands Institute for Sound and Vision (curator)"
+    ],
+    "nl": [
+     "Polygoon-Profilti (producent)",
+     "Nederlands Instituut voor Beeld en Geluid (beheerder)"
+    ]
+   },
+   "dataProvider": [
+    "Netherlands Institute for Sound & Vision"
+   ],
+   "rights": [
+    "http://creativecommons.org/licenses/by-sa/4.0/"
+   ],
+   "edmIsShownBy": [
+    "https://www.openbeelden.nl/files/80/80884.80867.WEEKNUMMER561-HRE0000D706.mp4"
+   ],
+   "edmIsShownAt": [
+    "https://www.openbeelden.nl/media/80868"
+   ],
+   "edmPreview": [
+    "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.openbeelden.nl%2Fimages%2F604064%2FWeer_draaiende_wieken_in_Warnsveld_%25280_26%2529.png&type=VIDEO"
+   ],
+   "guid": "https://www.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_80868?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+  },
+  {
+   "id": "/2051906/data_euscreenXL_https___www_openbeelden_nl_media_81607",
+   "type": "VIDEO",
+   "title": [
+    "In bedrijf stellen van een nieuwe watermolen",
+    "Putting into use of a new water mill",
+    "Commissioning of a new watermill",
+    "Weeknummer 34-50",
+    "Week number 34-50"
+   ],
+   "dcTitleLangAware": {
+    "en": [
+     "Putting into use of a new water mill",
+     "Commissioning of a new watermill"
+    ],
+    "nl": [
+     "In bedrijf stellen van een nieuwe watermolen"
+    ]
+   },
+   "dcCreator": [
+    "Polygoon-Profilti (producer)",
+    "Netherlands Institute for Sound and Vision (curator)",
+    "Polygoon-Profilti (producent)",
+    "Nederlands Instituut voor Beeld en Geluid (beheerder)"
+   ],
+   "dcCreatorLangAware": {
+    "en": [
+     "Polygoon-Profilti (producer)",
+     "Netherlands Institute for Sound and Vision (curator)"
+    ],
+    "nl": [
+     "Polygoon-Profilti (producent)",
+     "Nederlands Instituut voor Beeld en Geluid (beheerder)"
+    ]
+   },
+   "dataProvider": [
+    "Netherlands Institute for Sound & Vision"
+   ],
+   "rights": [
+    "http://creativecommons.org/publicdomain/mark/1.0/"
+   ],
+   "edmIsShownBy": [
+    "https://www.openbeelden.nl/files/81/81621.81606.WEEKNUMMER345-HRE0000D1D5.mp4"
+   ],
+   "edmIsShownAt": [
+    "https://www.openbeelden.nl/media/81607"
+   ],
+   "edmPreview": [
+    "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.openbeelden.nl%2Fimages%2F604051%2FIn_bedrijf_stellen_van_een_nieuwe_watermolen_%25280_21%2529.png&type=VIDEO"
+   ],
+   "guid": "https://www.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_81607?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+  },
+  {
+   "id": "/2051906/data_euscreenXL_https___www_openbeelden_nl_media_29008",
+   "type": "VIDEO",
+   "title": [
+    "Flying over Walcheren",
+    "Flying above Walcheren",
+    "Vliegen boven Walcheren",
+    "Orion-Profilti Productie",
+    "Orion-Profilti Production"
+   ],
+   "dcTitleLangAware": {
+    "en": [
+     "Flying over Walcheren",
+     "Flying above Walcheren"
+    ],
+    "nl": [
+     "Vliegen boven Walcheren"
+    ]
+   },
+   "dcCreator": [
+    "Nederlands Instituut voor Beeld en Geluid (beheerder)"
+   ],
+   "dcCreatorLangAware": {
+    "nl": [
+     "Nederlands Instituut voor Beeld en Geluid (beheerder)"
+    ]
+   },
+   "dataProvider": [
+    "Netherlands Institute for Sound & Vision"
+   ],
+   "rights": [
+    "http://creativecommons.org/publicdomain/mark/1.0/"
+   ],
+   "edmIsShownBy": [
+    "https://www.openbeelden.nl/files/29/29028.29007.RVDVLIEGENBOV-HRE0002F0EB.ogv"
+   ],
+   "edmIsShownAt": [
+    "https://www.openbeelden.nl/media/29008"
+   ],
+   "edmPreview": [
+    "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.openbeelden.nl%2Fimages%2F599863%2FVliegen_boven_Walcheren_%25280_31%2529.png&type=VIDEO"
+   ],
+   "guid": "https://www.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_29008?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+  },
+  {
+   "id": "/08626/1037479000000172089",
+   "type": "VIDEO",
+   "title": [
+    "Knife Week No. 6",
+    "Messter-Woche Nr. 6",
+    "Messter Week No. 6"
+   ],
+   "dcTitleLangAware": {
+    "de": [
+     "Messter-Woche Nr. 6"
+    ],
+    "en": [
+     "Knife Week No. 6"
+    ]
+   },
+   "dataProvider": [
+    "Federal Archives of Germany"
+   ],
+   "rights": [
+    "http://creativecommons.org/publicdomain/mark/1.0/"
+   ],
+   "edmIsShownBy": [
+    "https://www.filmportal.de/sites/default/files/video/BArch_K_265261_1R_Messter_Woche_Nr_6_1.mp4"
+   ],
+   "edmIsShownAt": [
+    "https://www.filmportal.de/node/1220553"
+   ],
+   "edmPreview": [
+    "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.filmportal.de%2Fsites%2Fdefault%2Ffiles%2Fvideo_thumb%2FBArch_K_265261_1R_Messter_Woche_Nr_6.jpg&type=VIDEO"
+   ],
+   "year": [
+    "1915"
+   ],
+   "guid": "https://www.europeana.eu/item/08626/1037479000000172089?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+  },
+  {
+   "id": "/2051906/data_euscreenXL_https___www_openbeelden_nl_media_15599",
+   "type": "VIDEO",
+   "title": [
+    "Heavy thaw after severe winter",
+    "Fast thaw after severe winter",
+    "Zware dooi na strenge winter",
+    "Weeknummer 79-03",
+    "Week number 79-03"
+   ],
+   "dcTitleLangAware": {
+    "en": [
+     "Heavy thaw after severe winter",
+     "Fast thaw after severe winter"
+    ],
+    "nl": [
+     "Zware dooi na strenge winter"
+    ]
+   },
+   "dcCreator": [
+    "Polygoon-Profilti (producer)",
+    "Netherlands Institute for Sound and Vision (curator)",
+    "Polygoon-Profilti (producent)",
+    "Nederlands Instituut voor Beeld en Geluid (beheerder)"
+   ],
+   "dcCreatorLangAware": {
+    "en": [
+     "Polygoon-Profilti (producer)",
+     "Netherlands Institute for Sound and Vision (curator)"
+    ],
+    "nl": [
+     "Polygoon-Profilti (producent)",
+     "Nederlands Instituut voor Beeld en Geluid (beheerder)"
+    ]
+   },
+   "dataProvider": [
+    "Netherlands Institute for Sound & Vision"
+   ],
+   "rights": [
+    "http://creativecommons.org/licenses/by-sa/4.0/"
+   ],
+   "edmIsShownBy": [
+    "https://www.openbeelden.nl/files/15/15609.15598.WEEKNUMMER790-HRE0001B84E.ogv"
+   ],
+   "edmIsShownAt": [
+    "https://www.openbeelden.nl/media/15599"
+   ],
+   "edmPreview": [
+    "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.openbeelden.nl%2Fimages%2F602897%2FZware_dooi_na_strenge_winter_%25283_09%2529.png&type=VIDEO"
+   ],
+   "guid": "https://www.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_15599?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+  }
+ ]
+}
