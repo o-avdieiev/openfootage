@@ -195,7 +195,7 @@ Clip ids may contain spaces (NASA ids are titles, Commons ids are file names), s
 | `download SOURCE CLIP_ID` | `--rendition ID` (`best` by default, or `smallest`, or a rendition id from `details`), `--download-dir PATH`, `--max-bytes N`, `--json` |
 | `serve` | Runs the MCP server over stdio. No options. |
 
-Errors go to stderr as `Error: <message>`; source warnings are printed with the results as `Warning (<code>): <message>`, and `Hidden: …` lists what the filters removed. The exit code is 2 for a user error (`invalid_argument`, `invalid_cursor`, `unknown_source`, `source_disabled`, `missing_api_key`, `clip_not_found`, `rendition_not_found`, `download_too_large`) and 1 for anything else (upstream, timeout or download failures, internal errors). A search in which a source fails still exits 0 and reports the failure as a warning. `openfootage` with no command prints help and exits 0.
+Errors go to stderr as `Error: <message>`; source warnings are printed with the results as `Warning (<code>): <message>`, and `Hidden: …` lists what the filters removed. The exit code is 2 for a user error (`invalid_argument`, `invalid_cursor`, `unknown_source`, `source_disabled`, `missing_api_key`, `api_key_rejected`, `clip_not_found`, `rendition_not_found`, `download_too_large`) and 1 for anything else (upstream, timeout or download failures, internal errors). A search in which a source fails still exits 0 and reports the failure as a warning. `openfootage` with no command prints help and exits 0.
 
 ## Configuration
 
@@ -213,6 +213,13 @@ Every setting is optional and comes from an environment variable. [.env.example]
 | `OPENFOOTAGE_CACHE_TTL_S` | `600` | How long upstream responses stay in the in-memory cache, in seconds. |
 | `OPENFOOTAGE_CACHE_MAX_BYTES` | `33554432` (32 MiB) | Size bound of the in-memory cache. |
 | `OPENFOOTAGE_LOG_LEVEL` | `WARNING` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. Logs go to stderr, with secrets redacted. |
+| `OPENFOOTAGE_PEXELS_API_KEY` | none | Free Pexels API key. Without it the `pexels` source is disabled. |
+| `OPENFOOTAGE_PIXABAY_API_KEY` | none | Free Pixabay API key. Without it the `pixabay` source is disabled. |
+| `OPENFOOTAGE_DVIDS_API_KEY` | none | Free DVIDS API key. Without it the `dvids` source is disabled. |
+| `OPENFOOTAGE_NARA_API_KEY` | none | Free National Archives Catalog API key (requested by email). Without it the `nara` source is disabled. |
+| `OPENFOOTAGE_EUROPEANA_API_KEY` | none | Free Europeana API key. Without it the `europeana` source is disabled. |
+
+API keys are secrets: set them in your shell or your MCP client's `env` block, never in a file you commit. openfootage never logs them or puts them in errors, cursors, cache keys or sidecars. A source whose key is missing is listed by `list_sources` as disabled with `missing API key: set OPENFOOTAGE_<X>_API_KEY`; a key the source refuses gives the `api_key_rejected` error.
 
 ## How licenses are reported
 

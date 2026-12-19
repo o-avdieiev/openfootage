@@ -414,6 +414,7 @@ def test_serve_dispatches_to_stdio_server(monkeypatch: pytest.MonkeyPatch) -> No
         (ErrorCode.UNKNOWN_SOURCE, 2),
         (ErrorCode.SOURCE_DISABLED, 2),
         (ErrorCode.MISSING_API_KEY, 2),
+        (ErrorCode.API_KEY_REJECTED, 2),
         (ErrorCode.CLIP_NOT_FOUND, 2),
         (ErrorCode.RENDITION_NOT_FOUND, 2),
         (ErrorCode.DOWNLOAD_TOO_LARGE, 2),

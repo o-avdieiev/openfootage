@@ -35,6 +35,7 @@ USER_ERRORS: Final = frozenset(
         ErrorCode.UNKNOWN_SOURCE,
         ErrorCode.SOURCE_DISABLED,
         ErrorCode.MISSING_API_KEY,
+        ErrorCode.API_KEY_REJECTED,
         ErrorCode.CLIP_NOT_FOUND,
         ErrorCode.RENDITION_NOT_FOUND,
         ErrorCode.DOWNLOAD_TOO_LARGE,

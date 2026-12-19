@@ -72,7 +72,9 @@ File names are `<source>-<sha1(clip_id + "\0" + rendition_id)[:12]>-<slug>.<ext>
 - User-Agent: `openfootage/<version> (+https://github.com/o-avdieiev/openfootage)`, plus `; <OPENFOOTAGE_CONTACT>` when set.
 - Politeness per provider from `ProviderInfo`: `max_concurrency`, `min_interval_s`, `timeout_s`.
 - Retries: on 429, 502, 503, 504 and connection errors, with exponential backoff and full jitter. `Retry-After` is honoured unless it runs past the deadline, which gives `RATE_LIMITED`.
-- Cache: native requests are cached in memory (key: provider id, URL and sorted query parameters, redacted). Providers pass an `accept` check, so an error served with HTTP 200 is never cached and is retried like a 503. Errors are not cached.
+- Cache: native requests are cached in memory (key: provider id, URL and sorted query parameters, redacted; a POST adds a SHA-256 digest of its canonical JSON body). Providers pass an `accept` check, so an error served with HTTP 200 is never cached and is retried like a 503. Errors are not cached. A provider can set a per-request `cache_ttl_s`: `0` never caches (sources whose terms forbid storing responses, such as NARA), a longer TTL follows a source's own caching rule (Pixabay asks for 24 h). With `OPENFOOTAGE_CACHE_TTL_S=0` nothing is cached, whatever the provider asks.
+- `HttpClient.get_json` and `HttpClient.post_json` (for JSON-body search APIs) share politeness, retries, `accept` and the cache. Both take optional `headers`, sent with the request but never logged and never part of the cache key.
+- API keys: the keyed built-in sources read their keys from `SecretStr` settings through `Settings.api_key(env_var)`; third-party providers can name any environment variable. Keys travel in a header or a query parameter on the redaction list (`key`, `api_key`, `wskey`, `x-api-key`, …), so they never reach logs, errors, cursors, cache keys or sidecars.
 
 ## Errors
 
@@ -85,6 +87,7 @@ Every error has a stable code and a message written for the calling model. In th
 | `unknown_source` | no | No source has this id. |
 | `source_disabled` | no | The source exists but is disabled; the message gives the reason. |
 | `missing_api_key` | no | The source needs an API key in an environment variable. |
+| `api_key_rejected` | no | The source refused the configured API key (HTTP 401/403, or the source's own bad-key answer); check the key. |
 | `clip_not_found` | no | The source has no clip with this id. |
 | `rendition_not_found` | no | The rendition id is not offered for this clip. |
 | `upstream_error` | yes | The source returned an error or an unexpected response. |
@@ -102,7 +105,7 @@ Every error has a stable code and a message written for the calling model. In th
 
 ## Settings and logging
 
-Settings come from `OPENFOOTAGE_*` environment variables (see the [README](../README.md#configuration) and [.env.example](../.env.example)). Logging uses the standard library and goes to stderr only, because stdout carries the MCP protocol. Secrets are redacted before anything is logged, put in a warning or error message, used as a cache key, or written to a sidecar.
+Settings come from `OPENFOOTAGE_*` environment variables (see the [README](../README.md#configuration) and [.env.example](../.env.example)). API keys are `SecretStr` settings (`OPENFOOTAGE_<SOURCE>_API_KEY`), hidden in reprs and dumps. Logging uses the standard library and goes to stderr only, because stdout carries the MCP protocol. Secrets are redacted before anything is logged, put in a warning or error message, used as a cache key, or written to a sidecar.
 
 ## Extending
 

@@ -156,6 +156,26 @@ def test_requires_key_missing_disables_with_reason(monkeypatch: pytest.MonkeyPat
     assert row.disabled_reason == "missing API key: set OPENFOOTAGE_TEST_KEY"
     monkeypatch.setenv("OPENFOOTAGE_TEST_KEY", "k")
     assert load(builtins=(Keyed,)).sources().sources[0].enabled is True
+    monkeypatch.setenv("OPENFOOTAGE_TEST_KEY", "")
+    assert load(builtins=(Keyed,)).sources().sources[0].enabled is False
+
+
+@pytest.mark.parametrize("source", ["pexels", "pixabay", "dvids", "nara", "europeana"])
+def test_builtin_key_settings_enable_keyed_sources(monkeypatch: pytest.MonkeyPatch, source: str) -> None:
+    env_var = f"OPENFOOTAGE_{source.upper()}_API_KEY"
+    base = make_scripted_provider(source, Script())
+
+    class Keyed(base):  # type: ignore[valid-type, misc]  # subclass of a dynamically built class
+        info: ClassVar[ProviderInfo] = base.info.model_copy(update={"requires_key": env_var})  # type: ignore[attr-defined]
+
+    monkeypatch.delenv(env_var, raising=False)
+    row = load(builtins=(Keyed,)).sources().sources[0]
+    assert (row.enabled, row.disabled_reason) == (False, f"missing API key: set {env_var}")
+    # Settings passed in code count, not only the process environment.
+    keyed = Settings(**{f"{source}_api_key": "k"})  # type: ignore[arg-type]  # field names built from the source id
+    assert load(keyed, builtins=(Keyed,)).sources().sources[0].enabled is True
+    monkeypatch.setenv(env_var, "k")
+    assert load(Settings(**{f"{source}_api_key": None}), builtins=(Keyed,)).sources().sources[0].enabled is False  # type: ignore[arg-type]
 
 
 def test_enabled_sources_overrides_defaults() -> None:

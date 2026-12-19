@@ -30,6 +30,11 @@ NO_KNOWN_RESTRICTIONS: Final = "LicenseRef-openfootage-no-known-restrictions"
 # hosting agency's media policy and the credited party's rights, never "US government work".
 GOV_HOSTED: Final = "LicenseRef-openfootage-gov-hosted"
 NASA_MEDIA_GUIDELINES: Final = "LicenseRef-openfootage-nasa-media-guidelines"
+# Stock-site licences that cover every upload: free commercial use and edits, no attribution required, but with
+# site-specific restrictions (no resale of unaltered copies, people and trademarks) carried as caveats and the
+# source statement.
+PEXELS_LICENSE: Final = "LicenseRef-openfootage-pexels-license"
+PIXABAY_LICENSE: Final = "LicenseRef-openfootage-pixabay-content-license"
 UNKNOWN: Final = "LicenseRef-openfootage-unknown"
 
 US_GOV_NOTE: Final = "Public domain in the United States as a US government work (17 U.S.C. §105); status elsewhere may differ."
@@ -89,6 +94,7 @@ _CC_ID_RE: Final = re.compile(r"^CC-(BY(?:-NC)?(?:-SA|-ND)?)-(\d\.\d)(-IGO)?$")
 _COMMONS_CC_RE: Final = re.compile(r"^cc-(by(?:-nc)?(?:-sa|-nd)?)-(\d\.\d)(?:-(.+))?$")
 _PD_FREE_IDS: Final = frozenset({"CC0-1.0", "CC-PDDC", PD_MARK, PD_UNSPECIFIED, US_GOV_PD})
 _RS_IDS: Final = frozenset({RS_NOC_US, NO_KNOWN_RESTRICTIONS})
+_PLATFORM_FREE_IDS: Final = frozenset({PEXELS_LICENSE, PIXABAY_LICENSE})
 _DOWNGRADE_CAVEATS: Final = frozenset({Caveat.THIRD_PARTY_CONTENT, Caveat.CONTRACTOR_MADE})
 # Credit (not commercial-use) is all these licences establish: commercial use and derivatives depend on the credited party.
 _CREDIT_ONLY_IDS: Final = frozenset({GOV_HOSTED, NASA_MEDIA_GUIDELINES})
@@ -108,12 +114,16 @@ _SHORT_NAMES: Final = {
     NASA_MEDIA_GUIDELINES: "NASA media guidelines; not confirmed as a US government work",
     RS_NOC_US: "No Copyright - United States",
     NO_KNOWN_RESTRICTIONS: "no known restrictions on publication",
+    PEXELS_LICENSE: "Pexels License",
+    PIXABAY_LICENSE: "Pixabay Content License",
 }
 _FIXED_URLS: Final = {
     "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
     "CC-PDDC": "https://creativecommons.org/licenses/publicdomain/",
     PD_MARK: "https://creativecommons.org/publicdomain/mark/1.0/",
     RS_NOC_US: "https://rightsstatements.org/vocab/NoC-US/1.0/",
+    PEXELS_LICENSE: "https://www.pexels.com/license/",
+    PIXABAY_LICENSE: "https://pixabay.com/service/license-summary/",
 }
 
 
@@ -173,6 +183,8 @@ def flags_for(license_id: str, basis: RightsBasis) -> tuple[bool | None, bool | 
         return True, True, False, False
     if license_id in _RS_IDS:
         return True, True, None, None
+    if license_id in _PLATFORM_FREE_IDS:
+        return True, True, False, False
     if license_id in _CREDIT_ONLY_IDS:
         return None, None, True, None
     match = _CC_ID_RE.match(license_id)

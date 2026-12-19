@@ -49,3 +49,9 @@ def test_retryable_flags() -> None:
 def test_error_retryable_property() -> None:
     assert OpenFootageError(ErrorCode.UPSTREAM_TIMEOUT, source="a").retryable
     assert not OpenFootageError(ErrorCode.UNKNOWN_SOURCE, source="a").retryable
+
+
+def test_api_key_rejected_names_the_variable_not_the_key() -> None:
+    err = ProviderError(ErrorCode.API_KEY_REJECTED, source="pexels", env_var="OPENFOOTAGE_PEXELS_API_KEY")
+    assert err.model_message() == "Source 'pexels' rejected the API key in OPENFOOTAGE_PEXELS_API_KEY; check the key."
+    assert not err.retryable
