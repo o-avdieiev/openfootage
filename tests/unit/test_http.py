@@ -259,6 +259,27 @@ async def test_rejected_body_raises_upstream_error_after_retries(respx_mock: res
     assert route.call_count == 6
 
 
+@pytest.mark.parametrize(
+    ("body", "reason"),
+    [
+        ({"error": {"code": "cirrussearch-too-busy-error", "info": "Search is currently too busy."}}, "cirrussearch-too-busy-error"),
+        ({"error": "DEEP_PAGING error: too deep"}, "DEEP_PAGING error: too deep"),
+        ({"status": 503, "exception": "Service unavailable"}, "status 503: Service unavailable"),
+        ({"error": {"info": "only info"}}, "only info"),
+        (["not", "an", "object"], "unexpected body"),
+        ({"error": {}, "exception": "boom"}, "(boom)"),
+        ({"other": 1}, "unexpected body"),
+        ({"error": "x" * 200}, "x" * 79 + "…"),
+    ],
+)
+async def test_rejected_body_warning_names_upstream_reason(respx_mock: respx.MockRouter, body: object, reason: str) -> None:
+    respx_mock.get(URL).respond(200, json=body)
+    http = make_http(FakeTime())
+    with pytest.raises(ProviderError) as exc:
+        await http.get_json("p", POLITE, URL, accept=lambda b: False)
+    assert reason in exc.value.model_message()
+
+
 def test_retry_delay_full_jitter_bounds() -> None:
     rng = random.Random(7)
     for attempt in range(6):

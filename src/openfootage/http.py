@@ -29,6 +29,7 @@ RETRY_STATUSES: Final = frozenset({429, 502, 503, 504})
 REDIRECT_STATUSES: Final = frozenset({301, 302, 303, 307, 308})
 RETRY_BASE_S: Final = 0.5
 RETRY_CAP_S: Final = 4.0
+REASON_MAX: Final = 80
 
 
 def user_agent(settings: Settings) -> str:
@@ -82,6 +83,28 @@ def retry_delay(attempt: int, retry_after: str | None, *, base_s: float, cap_s: 
         if when is not None:
             return max(0.0, (when - datetime.now(UTC)).total_seconds())
     return rng.uniform(0, min(cap_s, base_s * 2**attempt))
+
+
+def _short(value: object) -> str:
+    text = " ".join(str(value).split())
+    return text if len(text) <= REASON_MAX else text[: REASON_MAX - 1] + "…"
+
+
+def error_reason(body: JsonValue) -> str:
+    """The upstream's own reason from an error body served with HTTP 200 (error code, message or status)."""
+    if not isinstance(body, dict):
+        return "unexpected body"
+    error = body.get("error")
+    if isinstance(error, dict):
+        code = error.get("code") or error.get("info")
+        if code:
+            return _short(code)
+    elif error:
+        return _short(error)
+    status, exception = body.get("status"), body.get("exception")
+    if status is not None or exception:
+        return _short(": ".join(str(part) for part in (f"status {status}" if status is not None else None, exception) if part))
+    return "unexpected body"
 
 
 @dataclass
@@ -172,7 +195,8 @@ class HttpClient:
         except ValueError:
             raise ProviderError(ErrorCode.UPSTREAM_ERROR, source=provider_id, detail=f"invalid JSON from {shown}") from None
         if accept is not None and not accept(parsed):
-            return _Retryable(ProviderError(ErrorCode.UPSTREAM_ERROR, source=provider_id, detail=f"error response from {shown}"), None)
+            detail = f"error response ({error_reason(parsed)}) from {shown}"
+            return _Retryable(ProviderError(ErrorCode.UPSTREAM_ERROR, source=provider_id, detail=detail), None)
         return parsed, response.content
 
     async def get_json(
