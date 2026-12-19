@@ -240,7 +240,7 @@ The full rules, per source, are in [docs/licensing-model.md](docs/licensing-mode
 - The content type and the first bytes must look like video, and the size is capped (`OPENFOOTAGE_MAX_DOWNLOAD_BYTES`, CLI `--max-bytes`). A checksum supplied by the source is verified.
 - Files are named `<source>-<hash>-<title-slug>.<ext>` inside the download folder and written atomically.
 - Each file gets a `<file>.license.json` sidecar (schema `openfootage.sidecar/1`) with the source, clip id, title, page URL, media URL, rendition, the full license, attribution text, retrieval time (UTC) and SHA-256. Keep it with the file as your record of where the file came from.
-- Downloading the same rendition again returns the existing file with `already_present=true` and transfers nothing.
+- Downloading the same rendition again returns the existing file with `already_present=true` and transfers nothing. The result carries the clip's current license; if it differs from the one recorded in the sidecar, the sidecar is updated (`retrieved_at` stays, `license_checked_at` is added).
 
 ## Stability
 

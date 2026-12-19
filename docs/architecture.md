@@ -56,7 +56,7 @@ Search never calls per-item detail endpoints. Ranking is per page, not a global 
 
 `get_clip_details` validates the clip id against the provider's `clip_id_pattern` (and rejects `.`, `..`, slashes, control characters and their percent-encoded forms for every provider), then asks the provider.
 
-`download_clip` resolves `best`/`smallest` to a concrete rendition id through the provider, checks whether the same rendition is already on disk (file plus sidecar with matching rendition and SHA-256), and otherwise streams it:
+`download_clip` resolves `best`/`smallest` to a concrete rendition id through the provider, checks whether the same rendition is already on disk (file plus sidecar with matching rendition and SHA-256; such a file is returned with the clip's current licence, and its sidecar is rewritten with `license_checked_at` when the licence changed), and otherwise streams it:
 
 - every redirect hop must be HTTPS and on the provider's `download_host_suffixes`;
 - `Content-Type` must be video-like and the first bytes must match a known video signature (MP4/MOV, WebM/MKV, Ogg, MPEG-PS/TS, AVI);

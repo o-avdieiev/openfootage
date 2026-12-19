@@ -183,6 +183,51 @@ async def test_download_is_idempotent(tmp_path: Path, respx_mock: respx.MockRout
     assert second.path == first.path
 
 
+async def test_already_present_returns_fresh_license_and_refreshes_sidecar(tmp_path: Path, respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(MEDIA_URL).respond(200, content=MP4_BODY, headers={"Content-Type": "video/mp4"})
+    first = await dl.download(make_http(), provider(), make_clip(), make_target(), root=tmp_path, max_bytes=10_000)
+    old_sidecar = json.loads(Path(first.sidecar_path).read_text())
+    # The licence changed upstream (or a mapping bug was fixed) since the first download.
+    clip = make_clip()
+    stricter = clip.license.model_copy(update={"commercial_use": None, "attribution_text": "new credit"})
+    clip = clip.model_copy(update={"license": stricter})
+    second = await dl.download(make_http(), provider(), clip, make_target(), root=tmp_path, max_bytes=10_000)
+    assert second.already_present is True
+    assert second.license == stricter
+    sidecar = json.loads(Path(second.sidecar_path).read_text())
+    assert License.model_validate_json(json.dumps(sidecar["license"])) == stricter
+    assert sidecar["attribution_text"] == "new credit"
+    assert sidecar["retrieved_at"] == old_sidecar["retrieved_at"]
+    assert "license_checked_at" in sidecar
+    assert sidecar["sha256"] == first.sha256
+
+
+async def test_already_present_with_same_license_leaves_sidecar_untouched(tmp_path: Path, respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(MEDIA_URL).respond(200, content=MP4_BODY, headers={"Content-Type": "video/mp4"})
+    first = await dl.download(make_http(), provider(), make_clip(), make_target(), root=tmp_path, max_bytes=10_000)
+    before = Path(first.sidecar_path).read_text()
+    second = await dl.download(make_http(), provider(), make_clip(), make_target(), root=tmp_path, max_bytes=10_000)
+    assert second.license == make_clip().license
+    assert Path(second.sidecar_path).read_text() == before
+
+
+async def test_already_present_sidecar_refresh_failure_is_reported(
+    tmp_path: Path, respx_mock: respx.MockRouter, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    respx_mock.get(MEDIA_URL).respond(200, content=MP4_BODY, headers={"Content-Type": "video/mp4"})
+    await dl.download(make_http(), provider(), make_clip(), make_target(), root=tmp_path, max_bytes=10_000)
+    clip = make_clip()
+    clip = clip.model_copy(update={"license": clip.license.model_copy(update={"commercial_use": None})})
+
+    def fail(_path: Path, _data: object) -> None:
+        raise OSError("read-only")
+
+    monkeypatch.setattr(dl, "atomic_write_json", fail)
+    with pytest.raises(OpenFootageError) as exc:
+        await dl.download(make_http(), provider(), clip, make_target(), root=tmp_path, max_bytes=10_000)
+    assert exc.value.code is ErrorCode.DOWNLOAD_FAILED
+
+
 async def test_download_replaces_file_of_other_rendition(tmp_path: Path, respx_mock: respx.MockRouter) -> None:
     route = respx_mock.get(MEDIA_URL).respond(200, content=MP4_BODY, headers={"Content-Type": "video/mp4"})
     clip, target = make_clip(), make_target()

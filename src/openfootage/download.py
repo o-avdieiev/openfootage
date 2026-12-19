@@ -140,7 +140,7 @@ def build_sidecar(clip: Clip, target: DownloadTarget, sha256: str, retrieved_at:
         "rendition": rendition,
         "license": clip.license.model_dump(mode="json"),
         "attribution_text": clip.license.attribution_text,
-        "retrieved_at": retrieved_at.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "retrieved_at": _timestamp(retrieved_at),
         "sha256": sha256,
     }
 
@@ -182,6 +182,19 @@ def existing_download(path: Path, rendition_id: str) -> DownloadResult | None:
         already_present=True,
         license=license_,
     )
+
+
+def _timestamp(moment: datetime) -> str:
+    return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def refresh_sidecar_license(sidecar_path: Path, license_: License, checked_at: datetime) -> None:
+    """Record the current licence in an existing sidecar; ``retrieved_at`` keeps the time the file was fetched."""
+    data = json.loads(sidecar_path.read_text(encoding="utf-8"))
+    data["license"] = license_.model_dump(mode="json")
+    data["attribution_text"] = license_.attribution_text
+    data["license_checked_at"] = _timestamp(checked_at)
+    atomic_write_json(sidecar_path, data)
 
 
 def atomic_write_json(path: Path, data: Mapping[str, JsonValue]) -> None:
@@ -269,14 +282,23 @@ async def download(
     max_bytes: int,
     politeness: Politeness | None = None,
 ) -> DownloadResult:
-    """Download ``target`` under ``root`` with its sidecar, or return the identical earlier download untouched."""
+    """Download ``target`` under ``root`` with its sidecar, or return the identical earlier download.
+
+    An earlier download is never fetched again, but it is reported with the clip's *current* licence, and its sidecar
+    is updated (``license_checked_at``) when that licence differs from the recorded one.
+    """
     info = provider.info
     rendition_id = target.rendition.id
     path = target_path(root, safe_filename(info.id, clip.clip_id, rendition_id, clip.title, target.suggested_ext))
     existing = await asyncio.to_thread(existing_download, path, rendition_id)
     if existing is not None:
         logger.info("already downloaded: %s", path)
-        return existing
+        if existing.license != clip.license:
+            try:
+                await asyncio.to_thread(refresh_sidecar_license, Path(existing.sidecar_path), clip.license, datetime.now(UTC))
+            except OSError as exc:
+                raise _write_failed(info.id, exc) from None
+        return existing.model_copy(update={"license": clip.license})
     if politeness is None:
         timeout = info.timeout_s if info.timeout_s is not None else DOWNLOAD_TIMEOUT_S
         politeness = Politeness(max_concurrency=info.max_concurrency, min_interval_s=info.min_interval_s, timeout_s=timeout)

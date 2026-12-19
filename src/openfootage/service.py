@@ -202,7 +202,8 @@ class FootageService:
     async def download(
         self, source: str, clip_id: str, rendition: str = "best", *, download_dir: Path | None = None, max_bytes: int | None = None
     ) -> DownloadResult:
-        """Download one rendition with its ``.license.json`` sidecar; an identical earlier download is returned untouched.
+        """Download one rendition with its ``.license.json`` sidecar; an identical earlier download is not fetched again,
+        but it is returned with the current licence (its sidecar is updated when the licence changed).
 
         ``best``/``smallest`` are resolved to a concrete rendition id before the idempotency check.
         """
