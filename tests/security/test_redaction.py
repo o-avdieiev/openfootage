@@ -93,3 +93,10 @@ def test_import_graph_has_no_cycles() -> None:
             continue
         result = subprocess.run([sys.executable, "-c", f"import {name}"], capture_output=True, text=True, check=False)
         assert result.returncode == 0, (name, result.stderr)
+
+
+@pytest.mark.parametrize("param", ["wskey", "x-api-key"])
+def test_v02_key_params_are_secret(param: str) -> None:
+    assert param in SECRET_PARAMS
+    assert "s3cr3t" not in redact_url(f"https://api.example.org/s?{param}=s3cr3t&q=1")
+    assert "s3cr3t" not in redact_text(f"failed with {param}=s3cr3t here")

@@ -16,10 +16,10 @@ import httpx
 from pydantic import JsonValue
 
 from openfootage import __version__
-from openfootage.cache import TTLCache, request_key
+from openfootage.cache import TTLCache, json_body_digest, request_key
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, ProviderError
-from openfootage.redact import redact_url
+from openfootage.redact import install_library_log_redaction, redact_url
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +38,8 @@ def user_agent(settings: Settings) -> str:
 
 
 def create_client(settings: Settings) -> httpx.AsyncClient:
+    # httpx logs every request URL at INFO; query-borne API keys must not reach any handler the host app installed.
+    install_library_log_redaction()
     # Redirects are followed manually (see stream_download) so every hop can be checked against an allowlist.
     return httpx.AsyncClient(
         follow_redirects=False,
@@ -115,6 +117,21 @@ class _Lane:
 
 
 @dataclass(frozen=True)
+class _Request:
+    method: str
+    url: str
+    params: Mapping[str, str | int] | None
+    json_body: JsonValue
+    headers: Mapping[str, str] | None
+    accept: Callable[[JsonValue], bool] | None
+    error_body: bool
+
+    def __repr__(self) -> str:
+        # Never show header values (API keys) or the body in a repr.
+        return f"_Request({self.method} {redact_url(self.url)})"
+
+
+@dataclass(frozen=True)
 class _Retryable:
     error: ProviderError
     retry_after: str | None
@@ -154,23 +171,24 @@ class HttpClient:
                 now = self._clock()
             lane.next_slot = now + politeness.min_interval_s
 
-    async def _attempt(
-        self,
-        provider_id: str,
-        politeness: Politeness,
-        url: str,
-        params: Mapping[str, str | int] | None,
-        accept: Callable[[JsonValue], bool] | None,
-        error_body: bool,
-    ) -> tuple[JsonValue, bytes] | _Retryable:
+    async def _attempt(self, provider_id: str, politeness: Politeness, request: _Request) -> tuple[JsonValue, bytes] | _Retryable:
+        url, params, accept = request.url, request.params, request.accept
         full = httpx.URL(url).copy_merge_params(params) if params else httpx.URL(url)
         shown = redact_url(str(full))
         lane = self._lane(provider_id, politeness)
         async with lane.semaphore:
             await self._wait_for_slot(lane, politeness)
-            logger.debug("GET %s", shown)
+            # Header values (where some sources carry API keys) are never logged.
+            logger.debug("%s %s", request.method, shown)
             try:
-                response = await self.client.get(url, params=params, timeout=politeness.timeout_s)
+                response = await self.client.request(
+                    request.method,
+                    url,
+                    params=params,
+                    json=request.json_body if request.method == "POST" else None,
+                    headers=request.headers,
+                    timeout=politeness.timeout_s,
+                )
             except httpx.TimeoutException:
                 seconds = round(politeness.timeout_s)
                 return _Retryable(ProviderError(ErrorCode.UPSTREAM_TIMEOUT, source=provider_id, seconds=seconds), None)
@@ -184,7 +202,7 @@ class HttpClient:
             return _Retryable(error, response.headers.get("Retry-After"))
         if not 200 <= status < 300:
             body: JsonValue | None = None
-            if error_body:
+            if request.error_body:
                 try:
                     body = json.loads(response.content)
                 except ValueError:
@@ -209,25 +227,62 @@ class HttpClient:
         deadline: float | None = None,
         accept: Callable[[JsonValue], bool] | None = None,
         error_body: bool = False,
+        headers: Mapping[str, str] | None = None,
+        cache_ttl_s: float | None = None,
     ) -> JsonValue:
         """GET a JSON document with politeness, retries and caching.
 
         A 2xx body is cached only when ``accept`` approves it. A rejected body (an error served with HTTP 200)
         is retried from the network like a 503 and finally raised as ``UPSTREAM_ERROR``.
+
+        ``headers`` are sent with the request but are never logged and never part of the cache key (header-borne API
+        keys). ``cache_ttl_s`` overrides the cache TTL for this request: ``0`` never reads or stores the cache (sources
+        whose terms forbid storing responses); a positive value replaces the global TTL unless caching is disabled.
         """
+        request = _Request("GET", url, params, None, headers, accept, error_body)
         key = request_key(provider_id, url, params)
-        if self._cache is not None:
+        return await self._request(provider_id, politeness, request, key, deadline, cache_ttl_s)
+
+    async def post_json(
+        self,
+        provider_id: str,
+        politeness: Politeness,
+        url: str,
+        *,
+        json_body: JsonValue,
+        params: Mapping[str, str | int] | None = None,
+        deadline: float | None = None,
+        accept: Callable[[JsonValue], bool] | None = None,
+        error_body: bool = False,
+        headers: Mapping[str, str] | None = None,
+        cache_ttl_s: float | None = None,
+    ) -> JsonValue:
+        """POST a JSON body and parse a JSON answer, for search APIs that take the query as a body.
+
+        Same politeness, retries, ``accept``, header and TTL rules as :meth:`get_json`; the cache key adds a SHA-256
+        digest of the canonical JSON body. Providers must guard documented server limits themselves (for example a
+        source that answers HTTP 500 past its paging cap): retries here do not know them.
+        """
+        request = _Request("POST", url, params, json_body, headers, accept, error_body)
+        key = request_key(provider_id, url, params, body_digest=json_body_digest(json_body))
+        return await self._request(provider_id, politeness, request, key, deadline, cache_ttl_s)
+
+    async def _request(
+        self, provider_id: str, politeness: Politeness, request: _Request, key: str, deadline: float | None, cache_ttl_s: float | None
+    ) -> JsonValue:
+        use_cache = self._cache is not None and (cache_ttl_s is None or cache_ttl_s > 0)
+        if self._cache is not None and use_cache:
             cached = self._cache.get(key)
             if cached is not None:
                 result: JsonValue = json.loads(cached)
                 return result
         attempt = 0
         while True:
-            outcome = await self._attempt(provider_id, politeness, url, params, accept, error_body)
+            outcome = await self._attempt(provider_id, politeness, request)
             if not isinstance(outcome, _Retryable):
                 parsed, raw = outcome
-                if self._cache is not None:
-                    self._cache.put(key, raw)
+                if self._cache is not None and use_cache:
+                    self._cache.put(key, raw, ttl_s=cache_ttl_s)
                 return parsed
             if attempt >= MAX_RETRIES:
                 raise outcome.error

@@ -21,7 +21,7 @@ from openfootage import __version__
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError
 from openfootage.models import ClipDetails, Confidence, DownloadResult, SearchQuery, SearchResult, SourcesResult
-from openfootage.redact import redact_text
+from openfootage.redact import RedactingFilter
 from openfootage.service import FootageService
 
 logger = logging.getLogger(__name__)
@@ -45,18 +45,11 @@ SourceArg = Annotated[str, Field(description="Source id from list_sources, for e
 ClipIdArg = Annotated[str, Field(description="Clip id exactly as returned by search_footage.")]
 
 
-class _RedactingFilter(logging.Filter):
-    def filter(self, record: logging.LogRecord) -> bool:
-        record.msg = redact_text(record.getMessage())
-        record.args = None
-        return True
-
-
 def configure_logging(level: LogLevel = "WARNING") -> None:
     """Send all logging to stderr with secrets redacted; httpx/httpcore never log below WARNING."""
     handler = logging.StreamHandler(sys.stderr)
     handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
-    handler.addFilter(_RedactingFilter())
+    handler.addFilter(RedactingFilter())
     root = logging.getLogger()
     root.handlers[:] = [handler]
     root.setLevel(level)

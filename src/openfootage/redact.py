@@ -1,10 +1,11 @@
 """Secret redaction for URLs and free text. Imports nothing internal so every module can use it."""
 
+import logging
 import re
 from typing import Final
 from urllib.parse import unquote_plus
 
-SECRET_PARAMS: Final = frozenset({"key", "api_key", "apikey", "token", "access_token"})
+SECRET_PARAMS: Final = frozenset({"key", "api_key", "apikey", "token", "access_token", "wskey", "x-api-key"})
 REDACTED: Final = "REDACTED"
 
 _URL_RE: Final = re.compile(r"https?://[^\s\"'<>]+", re.IGNORECASE)
@@ -34,3 +35,24 @@ def redact_text(text: str) -> str:
     """Redact URL-looking substrings and bare ``key=value`` secret pairs inside free text."""
     text = _URL_RE.sub(lambda m: redact_url(m.group(0)), text)
     return _PAIR_RE.sub(lambda m: f"{m.group(1)}={REDACTED}", text)
+
+
+# Third-party loggers that log full request URLs (query strings, so query-borne API keys, included).
+HTTP_LIBRARY_LOGGERS: Final = ("httpx", "httpcore")
+
+
+class RedactingFilter(logging.Filter):
+    """Render the record and redact secrets from it before any handler sees it."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        record.msg = redact_text(record.getMessage())
+        record.args = None
+        return True
+
+
+def install_library_log_redaction() -> None:
+    """Attach a ``RedactingFilter`` to the HTTP library loggers (idempotent), whatever logging the host app configured."""
+    for name in HTTP_LIBRARY_LOGGERS:
+        library_logger = logging.getLogger(name)
+        if not any(isinstance(existing, RedactingFilter) for existing in library_logger.filters):
+            library_logger.addFilter(RedactingFilter())
