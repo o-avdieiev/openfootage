@@ -1,0 +1,50 @@
+{
+  "note": "synthetic variant of a recorded HQ record: credit 'NASA/Bill Ingalls' (a NASA staff photographer)",
+  "input": {
+    "href": "https://images-assets.nasa.gov/video/Our Perseverance Rover Takes up Residence on Mars on This Week @NASA – February 20, 2021/collection.json",
+    "data": [
+      {
+        "center": "HQ",
+        "date_created": "2021-02-20T00:00:00Z",
+        "description": "Launch day at the pad.\n\nCredit: NASA/Bill Ingalls",
+        "media_type": "video",
+        "nasa_id": "Our Perseverance Rover Takes up Residence on Mars on This Week @NASA – February 20, 2021",
+        "title": "Our Perseverance Rover Takes up Residence on Mars on This Week @NASA – February 20, 2021"
+      }
+    ],
+    "links": [
+      {
+        "href": "https://images-assets.nasa.gov/video/Our Perseverance Rover Takes up Residence on Mars on This Week @NASA – February 20, 2021/Our Perseverance Rover Takes up Residence on Mars on This Week @NASA – February 20, 2021~thumb.jpg",
+        "rel": "preview",
+        "render": "image",
+        "width": 300,
+        "size": 7600,
+        "height": 168
+      },
+      {
+        "href": "https://images-assets.nasa.gov/video/Our Perseverance Rover Takes up Residence on Mars on This Week @NASA – February 20, 2021/Our Perseverance Rover Takes up Residence on Mars on This Week @NASA – February 20, 2021.srt",
+        "rel": "captions"
+      }
+    ]
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-us-gov-pd",
+    "url": null,
+    "version": null,
+    "basis": "us-gov-work",
+    "confidence": "source-default",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": "Public domain in the United States as a US government work (17 U.S.C. §105); status elsewhere may differ.",
+    "caveats": [
+      "publicity_likeness",
+      "trademark_insignia",
+      "no_endorsement"
+    ],
+    "attribution_text": "\"Our Perseverance Rover Takes up Residence on Mars on This Week @NASA – February 20, 2021\" — courtesy NASA/Bill Ingalls, via NASA (public domain, US government work). Source: https://images.nasa.gov/details/Our%20Perseverance%20Rover%20Takes%20up%20Residence%20on%20Mars%20on%20This%20Week%20%40NASA%20%E2%80%93%20February%2020%2C%202021",
+    "alternatives": [],
+    "source_statement": null
+  }
+}
