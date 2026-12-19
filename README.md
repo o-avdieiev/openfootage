@@ -104,10 +104,12 @@ Copies of these snippets are in [examples/](examples/). In v0.1 the server speak
 
 | Tool | What it does | Annotations |
 |---|---|---|
-| `list_sources` | Lists every source: id, name, enabled, the reason if it is disabled, origin (`builtin` or `external`), license summary, homepage and terms URL, plus any provider-loading warnings. | read-only |
+| `list_sources` | Lists every source: `id`, `name`, `enabled`, `disabled_reason`, `origin` (`builtin` or `external`), `license_summary`, `homepage` and `terms_url`, plus `warnings` from provider loading. | read-only, closed-world |
 | `search_footage` | Searches the enabled sources in parallel and returns compact, license-aware hits. | read-only, open-world |
-| `get_clip_details` | Full metadata for one clip: description, renditions with ids and sizes, and the full license with caveats. | read-only, open-world |
+| `get_clip_details` | Full metadata for one clip: description, creator, date, size and duration, the full license (caveats and `attribution_text` included) and the downloadable renditions. | read-only, open-world |
 | `download_clip` | Downloads one rendition and writes a `.license.json` sidecar next to it. | not read-only, not destructive, idempotent, open-world |
+
+Every tool returns structured content with an output schema, so clients can rely on the field names below.
 
 ### `search_footage`
 
@@ -124,7 +126,7 @@ Copies of these snippets are in [examples/](examples/). In v0.1 the server speak
 | `limit` | `10` | Hits per page, 1–50. |
 | `cursor` | none | `next_cursor` from the previous page, with the same query and filters. |
 
-Each hit has `source`, `clip_id`, `title` (at most 120 characters), `duration_s`, `height`, `license` (`id`, `commercial_use`, `confidence`, `attribution_text`), `page_url`, `thumbnail_url`, `origin` and `unverified_filters`. The result also has:
+The result has `schema_version` and `hits`. Each hit has `source`, `clip_id`, `title` (at most 120 characters), `duration_s`, `height`, a compact `license` (`id`, `commercial_use`, `confidence`), `page_url`, `thumbnail_url`, `origin` and `unverified_filters`. Hits carry no attribution text, to keep pages small: the credit line is in `get_clip_details` (`clip.license.attribution_text`) and in the `.license.json` sidecar of every download. The result also has:
 
 - `next_cursor`: pass it back to get the next page. It is `null` when every source is exhausted. A page can hold fewer than `limit` hits, so keep going while `next_cursor` is not `null`.
 - `warnings`: sources that failed, timed out or hit a paging limit. A failed source is a warning; it never looks like an empty result.
@@ -134,36 +136,66 @@ Search never fetches per-item details, so some metadata is missing from hits (NA
 
 ### `get_clip_details` and `download_clip`
 
-Both take `source` and `clip_id` from a hit. `download_clip` also takes `rendition`: a rendition id from `get_clip_details`, or `best` (the default) or `smallest`. It returns `path`, `sidecar_path`, `bytes`, `sha256`, the concrete `rendition` id, `already_present` and the full `license`.
+Both take `source` and `clip_id` from a hit. `get_clip_details` returns `schema_version`, `clip` (`source`, `clip_id`, `origin`, `unusable_reason`, `title`, `description`, `duration_s`, `width`, `height`, `thumbnail_url`, `page_url`, `creator`, `date` and the full `license`) and `renditions` (`id`, `url`, `container`, `width`, `height`, `bytes`, `checksum`; unknown values are `null`).
+
+`download_clip` also takes `rendition`: a rendition id from `get_clip_details`, or `best` (the default, the largest) or `smallest`. It returns `path`, `sidecar_path`, `bytes`, `sha256`, the concrete `rendition` id, `already_present` and the full `license`.
 
 Errors come back as tool errors with a message written for the model, for example `Unknown source 'x'. Call list_sources to see the available sources.` All error codes are listed in [docs/architecture.md](docs/architecture.md#errors).
 
 ## CLI
 
-The same features are available in the terminal. Every command except `serve` accepts `--json`, which prints the same structured output the MCP tools return.
+The same features are available in the terminal. Every command except `serve` accepts `--json`, which prints the same structured output the MCP tools return; without it, results are shown as tables (widen the terminal for the search table).
 
 ```bash
 # from source for now; once on PyPI: uvx openfootage --help
 uvx --from git+https://github.com/o-avdieiev/openfootage openfootage --help
 
 openfootage sources
-openfootage search "apollo 11 launch" --limit 5
-openfootage search "city traffic" --source commons --min-height 1080 --json
-openfootage search "industrial film" --source internet_archive --include-unknown
-openfootage details nasa "<clip_id>"
-openfootage download nasa "<clip_id>" --rendition best --download-dir ./footage
+openfootage search "apollo moon landing" --limit 5
+openfootage search "ocean" -s commons --limit 3 --json
+openfootage search "city traffic" -s commons -s nasa --min-height 1080
+openfootage search "industrial film" -s internet_archive --include-unknown
+openfootage details commons "Ocean in Sommaroy.webm"
+openfootage download commons "Ocean in Sommaroy.webm" --rendition smallest --download-dir ./footage
 openfootage serve      # MCP server on stdio
 ```
 
+Clip ids may contain spaces (NASA ids are titles, Commons ids are file names), so quote them. A search page ends with the cursor for the next one (`More results: repeat the search with --cursor …`). Trimmed real output of `openfootage search "ocean" -s commons --limit 3 --json` (2026-12-19):
+
+```json
+{
+  "schema_version": "1",
+  "hits": [
+    {
+      "source": "commons",
+      "clip_id": "Ocean in Sommaroy.webm",
+      "title": "Ocean in Sommaroy",
+      "duration_s": 15.472,
+      "height": 1080,
+      "license": {"id": "CC0-1.0", "commercial_use": true, "confidence": "explicit-per-item"},
+      "page_url": "https://commons.wikimedia.org/wiki/File:Ocean_in_Sommaroy.webm",
+      "thumbnail_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Ocean_in_Sommaroy.webm/330px-Ocean_in_Sommaroy.webm.jpg",
+      "origin": "builtin",
+      "unverified_filters": []
+    }
+  ],
+  "next_cursor": "eyJ2IjoxLCJxaCI6…",
+  "warnings": [],
+  "hidden": {"non_commercial": 0, "unknown_license": 0, "low_confidence": 0, "filtered": 0, "unverified": 0, "duplicates": 0}
+}
+```
+
+`openfootage details commons "Ocean in Sommaroy.webm"` then shows the full license (`CC0-1.0`, basis `cc0`), the credit line `"Ocean in Sommaroy" — courtesy User: Netha Hussain, via Wikimedia Commons (CC0 1.0). Source: https://commons.wikimedia.org/wiki/File:Ocean_in_Sommaroy.webm` and the renditions (`original`, `webm-240p`, `mov-360p`, …).
+
 | Command | Options |
 |---|---|
-| `search QUERY` | `--source` (repeatable), `--all-licenses` (turns `commercial_only` off), `--include-unknown`, `--min-confidence`, `--min-height`, `--min-duration`, `--max-duration`, `--strict-filters`, `--limit`, `--cursor`, `--json` |
-| `details SOURCE CLIP_ID` | `--json` |
-| `download SOURCE CLIP_ID` | `--rendition`, `--download-dir`, `--max-bytes`, `--json` |
 | `sources` | `--json` |
-| `serve` | Runs the MCP server over stdio. |
+| `search QUERY` | `-s`/`--source ID` (repeatable; default: every enabled source), `--all-licenses` (turns `commercial_only` off), `--include-unknown`, `--min-confidence LEVEL` (default `inferred`), `--min-height PX`, `--min-duration S`, `--max-duration S`, `--strict-filters`, `--limit N` (1–50, default 10), `--cursor CURSOR`, `--json` |
+| `details SOURCE CLIP_ID` | `--json` |
+| `download SOURCE CLIP_ID` | `--rendition ID` (`best` by default, or `smallest`, or a rendition id from `details`), `--download-dir PATH`, `--max-bytes N`, `--json` |
+| `serve` | Runs the MCP server over stdio. No options. |
 
-Errors go to stderr. The exit code is 2 for a usage error (bad argument, unknown source, invalid cursor) and 1 for an upstream or download failure. `openfootage` with no command prints help.
+Errors go to stderr as `Error: <message>`; source warnings are printed with the results as `Warning (<code>): <message>`, and `Hidden: …` lists what the filters removed. The exit code is 2 for a user error (`invalid_argument`, `invalid_cursor`, `unknown_source`, `source_disabled`, `missing_api_key`, `clip_not_found`, `rendition_not_found`, `download_too_large`) and 1 for anything else (upstream, timeout or download failures, internal errors). A search in which a source fails still exits 0 and reports the failure as a warning. `openfootage` with no command prints help and exits 0.
 
 ## Configuration
 

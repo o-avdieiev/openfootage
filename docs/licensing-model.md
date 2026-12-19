@@ -20,7 +20,7 @@ openfootage turns each archive's rights information into one `License` model. Th
 | `alternatives` | Other licenses the item is offered under. |
 | `source_statement` | The archive's own rights text, HTML stripped, at most 300 characters, kept for audit. |
 
-Search hits carry a compact `LicenseSummary` (`id`, `commercial_use`, `confidence`, `attribution_text`). `get_clip_details`, `download_clip` and the download sidecar carry the full model.
+Search hits carry a compact `LicenseSummary` (`id`, `commercial_use`, `confidence`) without `attribution_text`. `get_clip_details`, `download_clip` and the `.license.json` download sidecar carry the full model, `attribution_text` included.
 
 ## Rules
 
@@ -100,8 +100,8 @@ The third-party downgrade can turn `commercial_use` into `null` on any of these.
 
 ## Attribution text
 
-- **Creative Commons** (TASL): `"<Title>" by <Author> is licensed under <license> (<license URL>). Source: <page URL>`
-- **Public domain and US government works**: a courtesy credit, `"<Title>" — courtesy <Author>, via <Source> (<license>). Source: <page URL>`, with `attribution_required=false`.
+- **Creative Commons** (TASL): `"<Title>" by <Author> is licensed under <license> (<license URL>). Source: <page URL>`. Without a known author ` by <Author>` is left out; without a license URL, ` (<license URL>)` is.
+- **Public domain and US government works**: a courtesy credit, `"<Title>" — courtesy <Author>, via <Source> (<license>). Source: <page URL>`, with `attribution_required=false`. When the author is the source itself, `via <Source>` is left out, as in `"<Title>" — courtesy NASA (public domain, US government work). Source: <page URL>`.
 - **Unknown**: `"<Title>" — <Source>, <page URL> (license unknown; verify before use)`
 
 ## Per-source mapping
