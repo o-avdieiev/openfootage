@@ -1,6 +1,7 @@
-"""FootageService: fan-out across sources, deadlines, filtering, dedupe, ranking and pagination.
+"""FootageService: fan-out across search lanes, deadlines, filtering, dedupe, ranking and pagination.
 
-The service never branches on a source's identity; everything source-specific comes from ``ProviderInfo``.
+A lane is one (source, media type) pair that the query asks for and the provider supports. The service never branches
+on a source's identity; everything source-specific comes from ``ProviderInfo``.
 """
 
 import asyncio
@@ -19,8 +20,8 @@ from openfootage.download import default_download_dir
 from openfootage.download import download as download_file
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError, SourceWarning
 from openfootage.http import HttpClient, create_client
-from openfootage.models import ClipDetails, DownloadResult, HiddenCounts, SearchQuery, SearchResult, SourcesResult
-from openfootage.providers.base import MetadataFilters, ProviderPage, ProviderSearch, validate_clip_id
+from openfootage.models import ClipDetails, DownloadResult, HiddenCounts, MediaType, SearchQuery, SearchResult, SourcesResult
+from openfootage.providers.base import MetadataFilters, ProviderPage, ProviderSearch, supported_media_types, validate_clip_id
 from openfootage.ranking import Candidate, Verdict, classify, dedupe, rank, to_hit
 from openfootage.registry import RegisteredProvider, Registry
 
@@ -36,8 +37,16 @@ _HIDDEN_FIELD: dict[Verdict, str] = {
 
 
 @dataclass(frozen=True)
+class _Lane:
+    key: str
+    source: str
+    media_type: MediaType
+
+
+@dataclass(frozen=True)
 class _Fetched:
     source: str
+    lane: str
     request: ProviderSearch
     page: ProviderPage | None
     warning: SourceWarning | None
@@ -77,57 +86,85 @@ class FootageService:
     def _timeout(self, registered: RegisteredProvider) -> float:
         return registered.provider.info.politeness(self.settings).timeout_s
 
-    async def _fetch(self, source: str, registered: RegisteredProvider, request: ProviderSearch) -> _Fetched:
+    def max_bytes_for(self, media_type: MediaType) -> int:
+        """The configured download size cap for one media type."""
+        return self.settings.max_image_bytes if media_type is MediaType.IMAGE else self.settings.max_download_bytes
+
+    def _lanes(self, q: SearchQuery, registered: dict[str, RegisteredProvider]) -> list[_Lane]:
+        lanes: list[_Lane] = []
+        for source, entry in registered.items():
+            supported = supported_media_types(entry.provider.info)
+            lanes.extend(_Lane(cursor.lane_key(source, m), source, m) for m in MediaType if m in q.media_types and m in supported)
+        return lanes
+
+    async def _fetch(self, lane: _Lane, registered: RegisteredProvider, request: ProviderSearch) -> _Fetched:
         # Only the overall search deadline (enforced by ``search``) bounds a provider's search: one search may make two
         # page requests plus retries, each with its own per-request timeout from the provider's politeness settings.
+        source = lane.source
         try:
             page = await registered.provider.search(request)
         except TimeoutError:
             error = ProviderError(ErrorCode.UPSTREAM_TIMEOUT, source=source, seconds=f"{self._timeout(registered):g}")
-            return _Fetched(source, request, None, error.to_warning())
+            return _Fetched(source, lane.key, request, None, error.to_warning())
         except OpenFootageError as exc:
-            return _Fetched(source, request, None, _warning(exc, source))
+            return _Fetched(source, lane.key, request, None, _warning(exc, source))
         except Exception as exc:  # a provider bug must cost one source, not the whole search
             logger.warning("provider %s raised during search", source, exc_info=True)
             # Only the class name: messages of arbitrary exceptions can contain URLs or secrets.
             error = ProviderError(ErrorCode.UPSTREAM_ERROR, source=source, detail=type(exc).__name__)
-            return _Fetched(source, request, None, error.to_warning())
+            return _Fetched(source, lane.key, request, None, error.to_warning())
         clips = tuple(clip.model_copy(update={"origin": registered.origin}) for clip in page.clips)
-        return _Fetched(source, request, page.model_copy(update={"clips": clips}), None)
+        return _Fetched(source, lane.key, request, page.model_copy(update={"clips": clips}), None)
 
     async def search(self, q: SearchQuery) -> SearchResult:
-        sources = self.registry.resolve_sources(q.sources)
+        sources = self.registry.resolve_sources(q.sources, q.media_types)
         registered = {source: self.registry.get(source) for source in sources}
+        lanes = self._lanes(q, registered)
+        by_key = {lane.key: lane for lane in lanes}
         qh = cursor.query_hash(q, sources)
         if q.cursor is not None:
-            max_offsets = {source: entry.provider.info.max_offset for source, entry in registered.items()}
-            state = cursor.decode(q.cursor, expected_qh=qh, sources=sources, max_offsets=max_offsets)
+            max_offsets = {lane.key: registered[lane.source].provider.info.max_offset for lane in lanes}
+            state = cursor.decode(q.cursor, expected_qh=qh, sources=by_key, max_offsets=max_offsets)
         else:
-            state = cursor.initial_state(q, sources)
+            state = cursor.initial_state(q, sources, lanes=list(by_key))
 
         deadline = self._clock() + self.settings.search_deadline_s
-        filters = MetadataFilters(min_height=q.min_height, min_duration_s=q.min_duration_s, max_duration_s=q.max_duration_s)
         warnings: list[SourceWarning] = []
         outcomes: dict[str, cursor.Success | cursor.Failure] = {}
         tasks: dict[str, asyncio.Task[_Fetched]] = {}
-        for source in sources:
-            position = state.p[source]
+        for lane in lanes:
+            position = state.p[lane.key]
             if position.done:
                 continue
-            info = registered[source].provider.info
+            info = registered[lane.source].provider.info
             size = min(info.max_page_size, q.limit)
             if info.max_offset is not None:
                 size = min(size, info.max_offset - position.off)
                 if size <= 0:
-                    warnings.append(ProviderError(ErrorCode.DEEP_PAGING_LIMIT, source=source).to_warning())
-                    outcomes[source] = cursor.Success(
+                    warnings.append(ProviderError(ErrorCode.DEEP_PAGING_LIMIT, source=lane.source).to_warning())
+                    outcomes[lane.key] = cursor.Success(
                         native_count=0, size=1, clip_count=0, consumed_flags=(), exhausted=True, native_next=None
                     )
                     continue
-            request = ProviderSearch(
-                query=q.query, offset=position.off, size=size, native=position.native, filters=filters, deadline=deadline
+            is_video = lane.media_type is MediaType.VIDEO
+            filters = MetadataFilters(
+                min_height=q.min_height,
+                min_duration_s=q.min_duration_s if is_video else None,
+                max_duration_s=q.max_duration_s if is_video else None,
+                min_width=q.min_width,
+                orientation=q.orientation,
             )
-            tasks[source] = asyncio.create_task(self._fetch(source, registered[source], request))
+            request = ProviderSearch(
+                query=q.query,
+                offset=position.off,
+                size=size,
+                native=position.native,
+                filters=filters,
+                deadline=deadline,
+                media_type=lane.media_type,
+                commercial_only=q.commercial_only,
+            )
+            tasks[lane.key] = asyncio.create_task(self._fetch(lane, registered[lane.source], request))
 
         fetched: list[_Fetched] = []
         if tasks:
@@ -135,23 +172,28 @@ class FootageService:
             for task in pending:
                 task.cancel()
             await asyncio.gather(*pending, return_exceptions=True)
-            for source, task in tasks.items():
+            for key, task in tasks.items():
                 if task in done:
                     fetched.append(task.result())
                 else:
-                    warnings.append(ProviderError(ErrorCode.DEADLINE_EXCEEDED, source=source).to_warning())
-                    outcomes[source] = cursor.Failure()
+                    warnings.append(ProviderError(ErrorCode.DEADLINE_EXCEEDED, source=by_key[key].source).to_warning())
+                    outcomes[key] = cursor.Failure()
 
         candidates: dict[str, list[Candidate]] = {}
         for item in fetched:
             if item.page is None:
                 assert item.warning is not None
                 warnings.append(item.warning)
-                outcomes[item.source] = cursor.Failure()
+                outcomes[item.lane] = cursor.Failure()
                 continue
             warnings.extend(item.page.warnings)
             off = item.request.offset
-            candidates[item.source] = [classify(clip, off + index, q) for index, clip in enumerate(item.page.clips)]
+            lane_type = item.request.media_type
+            candidates[item.lane] = [
+                # A clip of another media type than its lane breaks the protocol: it is hidden, never shown.
+                classify(clip, off + index, q) if clip.media_type is lane_type else Candidate(clip, off + index, Verdict.FILTERED, ())
+                for index, clip in enumerate(item.page.clips)
+            ]
 
         everything = [c for group in candidates.values() for c in group]
         kept, duplicates = dedupe(everything)
@@ -164,7 +206,7 @@ class FootageService:
         for item in fetched:
             if item.page is None:
                 continue
-            group = candidates[item.source]
+            group = candidates[item.lane]
             flags = [id(c) in emitted_ids or id(c) in duplicate_ids or c.verdict is not Verdict.VISIBLE for c in group]
             whole_window = len(group) != item.page.native_count
             consumed = len(group) if whole_window else cursor.consumed_prefix(flags)
@@ -179,7 +221,7 @@ class FootageService:
                 if field is not None:
                     counts[field] = counts.get(field, 0) + 1
             hidden = hidden + HiddenCounts(**counts)
-            outcomes[item.source] = cursor.Success(
+            outcomes[item.lane] = cursor.Success(
                 native_count=item.page.native_count,
                 size=item.request.size,
                 clip_count=len(group),
@@ -189,11 +231,11 @@ class FootageService:
             )
 
         advanced = cursor.advance(state, outcomes)
-        for source in advanced.gave_up:
-            warnings.append(ProviderError(ErrorCode.SOURCE_GAVE_UP, source=source).to_warning())
-        for source in advanced.empty_progress:
+        for key in advanced.gave_up:
+            warnings.append(ProviderError(ErrorCode.SOURCE_GAVE_UP, source=cursor.lane_source(key)).to_warning())
+        for key in advanced.empty_progress:
             detail = "an empty page without marking the end of results"
-            warnings.append(ProviderError(ErrorCode.UPSTREAM_ERROR, source=source, detail=detail).to_warning())
+            warnings.append(ProviderError(ErrorCode.UPSTREAM_ERROR, source=cursor.lane_source(key), detail=detail).to_warning())
         return SearchResult(
             hits=tuple(to_hit(c) for c in emitted),
             next_cursor=cursor.encode(advanced.state),
@@ -219,13 +261,13 @@ class FootageService:
 
         ``best``/``smallest`` are resolved to a concrete rendition id before the idempotency check.
         """
-        limit = self.settings.max_download_bytes if max_bytes is None else max_bytes
-        if limit <= 0:
+        if max_bytes is not None and max_bytes <= 0:
             raise OpenFootageError(ErrorCode.INVALID_ARGUMENT, detail="max_bytes must be a positive number of bytes")
         registered = self.registry.get(source)
         provider = registered.provider
         clip_id = validate_clip_id(provider.info, clip_id)
         details = await self.details(source, clip_id)
+        limit = self.max_bytes_for(details.clip.media_type) if max_bytes is None else max_bytes
         try:
             async with asyncio.timeout(self.settings.search_deadline_s):
                 target = await provider.resolve_download(clip_id, rendition)
