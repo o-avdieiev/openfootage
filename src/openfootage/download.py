@@ -23,20 +23,27 @@ from pydantic import JsonValue
 
 from openfootage.errors import ErrorCode, OpenFootageError
 from openfootage.http import HttpClient, Politeness
-from openfootage.models import SIDECAR_SCHEMA, Clip, DownloadResult, License
+from openfootage.models import SIDECAR_SCHEMA, SIDECAR_SCHEMAS_READ, Clip, DownloadResult, License, MediaType
 from openfootage.providers.base import DownloadTarget, Provider, ProviderInfo
 from openfootage.redact import redact_url
 
 logger = logging.getLogger(__name__)
 
 VIDEO_CONTENT_TYPES: Final = ("video/", "application/ogg", "application/mp4", "application/octet-stream")
+IMAGE_CONTENT_TYPES: Final = ("image/", "application/octet-stream")
+CONTENT_TYPES: Final = {MediaType.VIDEO: VIDEO_CONTENT_TYPES, MediaType.IMAGE: IMAGE_CONTENT_TYPES}
 QUICKTIME_ATOMS: Final = (b"ftyp", b"moov", b"mdat", b"wide", b"free", b"skip")
+AVIF_BRANDS: Final = (b"avif", b"avis")
+SVG_MIME: Final = "image/svg+xml"
 MAX_PATH_CHARS: Final = 200
-SAFE_EXTENSIONS: Final = frozenset({"mp4", "m4v", "mov", "webm", "mkv", "ogv", "ogg", "mpg", "mpeg", "ts", "avi"})
+SAFE_EXTENSIONS: Final = frozenset(
+    {"mp4", "m4v", "mov", "webm", "mkv", "ogv", "ogg", "mpg", "mpeg", "ts", "avi"}
+    | {"jpg", "jpeg", "png", "gif", "webp", "tif", "tiff", "avif", "svg"}
+)
 FALLBACK_EXTENSION: Final = "bin"
 SIDECAR_SUFFIX: Final = ".license.json"
 SLUG_MAX_CHARS: Final = 60
-SNIFF_BYTES: Final = 16
+SNIFF_BYTES: Final = 512  # enough for an SVG root element after an XML prolog, BOM or whitespace
 CHUNK_BYTES: Final = 1024 * 1024
 DOWNLOAD_TIMEOUT_S: Final = 30.0
 WINDOWS_RESERVED: Final = frozenset({"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))})
@@ -122,6 +129,41 @@ def sniff_video(head: bytes) -> str | None:
     return None
 
 
+def sniff_image(head: bytes, mime: str = "") -> str | None:
+    """Identify an image format from its first bytes, or return None.
+
+    AVIF needs an ``ftyp`` box with an AVIF brand (so an MP4 never passes as an image). SVG is text: it is accepted only
+    when the server declared ``image/svg+xml`` and the first non-BOM, non-whitespace bytes open an XML prolog or an
+    ``<svg`` element within the sniffed bytes. openfootage never parses or renders the SVG.
+    """
+    if head.startswith(b"\xff\xd8\xff"):
+        return "jpeg"
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if head.startswith((b"GIF87a", b"GIF89a")):
+        return "gif"
+    if head.startswith(b"RIFF") and head[8:12] == b"WEBP":
+        return "webp"
+    if head.startswith((b"II*\x00", b"MM\x00*")):
+        return "tiff"
+    if head[4:8] == b"ftyp" and head[8:12] in AVIF_BRANDS:
+        return "avif"
+    if mime == SVG_MIME and head[:SNIFF_BYTES].removeprefix(b"\xef\xbb\xbf").lstrip().startswith((b"<?xml", b"<svg")):
+        return "svg"
+    return None
+
+
+def sniff(media_type: MediaType, head: bytes, mime: str) -> str | None:
+    """The format of a download for a clip of ``media_type``; bytes of the other media type never pass.
+
+    Image signatures are checked first for video too: the MPEG-TS sync byte is ``G`` (GIF) and AVIF uses ``ftyp``.
+    """
+    image = sniff_image(head, mime)
+    if media_type is MediaType.IMAGE:
+        return image
+    return None if image is not None else sniff_video(head)
+
+
 def sidecar_for(path: Path) -> Path:
     return path.with_name(path.name + SIDECAR_SUFFIX)
 
@@ -134,6 +176,7 @@ def build_sidecar(clip: Clip, target: DownloadTarget, sha256: str, retrieved_at:
         "schema_version": SIDECAR_SCHEMA,
         "source": clip.source,
         "clip_id": clip.clip_id,
+        "media_type": clip.media_type.value,
         "title": clip.title,
         "page_url": redact_url(clip.page_url),
         "media_url": redact_url(target.url),
@@ -162,7 +205,7 @@ def existing_download(path: Path, rendition_id: str) -> DownloadResult | None:
         return None
     try:
         data = json.loads(sidecar_path.read_text(encoding="utf-8"))
-        if not isinstance(data, dict) or data.get("schema_version") != SIDECAR_SCHEMA:
+        if not isinstance(data, dict) or data.get("schema_version") not in SIDECAR_SCHEMAS_READ:
             return None
         rendition = data.get("rendition")
         if not isinstance(rendition, dict) or rendition.get("id") != rendition_id:
@@ -211,11 +254,11 @@ def atomic_write_json(path: Path, data: Mapping[str, JsonValue]) -> None:
         raise
 
 
-def _content_type_allowed(value: str | None) -> tuple[bool, str]:
+def _content_type_allowed(value: str | None, media_type: MediaType = MediaType.VIDEO) -> tuple[bool, str]:
     if value is None:
         return True, ""
     mime = value.split(";", 1)[0].strip().lower()
-    allowed = any(mime.startswith(t) if t.endswith("/") else mime == t for t in VIDEO_CONTENT_TYPES)
+    allowed = any(mime.startswith(t) if t.endswith("/") else mime == t for t in CONTENT_TYPES[media_type])
     return allowed, mime
 
 
@@ -232,7 +275,13 @@ def _checksum_spec(checksum: str | None) -> tuple[str, str] | None:
 
 
 async def _stream_to(
-    fh: IO[bytes], http: HttpClient, info: ProviderInfo, politeness: Politeness, target: DownloadTarget, max_bytes: int
+    fh: IO[bytes],
+    http: HttpClient,
+    info: ProviderInfo,
+    politeness: Politeness,
+    target: DownloadTarget,
+    max_bytes: int,
+    media_type: MediaType = MediaType.VIDEO,
 ) -> tuple[str, int]:
     source = info.id
     sha256 = hashlib.sha256()
@@ -242,7 +291,7 @@ async def _stream_to(
     head = b""
     total = 0
     async with http.stream_download(source, politeness, target.url, allowed_suffixes=info.download_host_suffixes) as response:
-        allowed, mime = _content_type_allowed(response.headers.get("Content-Type"))
+        allowed, mime = _content_type_allowed(response.headers.get("Content-Type"), media_type)
         if not allowed:
             raise OpenFootageError(ErrorCode.DOWNLOAD_BAD_CONTENT, source=source, detail=f"the server sent '{mime}'")
         length = response.headers.get("Content-Length", "")
@@ -261,8 +310,9 @@ async def _stream_to(
                     verifier.update(chunk)
         except httpx.HTTPError as exc:
             raise OpenFootageError(ErrorCode.DOWNLOAD_FAILED, source=source, detail=type(exc).__name__) from None
-    if sniff_video(head) is None:
-        raise OpenFootageError(ErrorCode.DOWNLOAD_BAD_CONTENT, source=source, detail="the first bytes match no known video format")
+    if sniff(media_type, head, mime) is None:
+        detail = f"the first bytes match no known {media_type.value} format"
+        raise OpenFootageError(ErrorCode.DOWNLOAD_BAD_CONTENT, source=source, detail=detail)
     if spec is not None and verifier is not None and verifier.hexdigest() != spec[1]:
         raise OpenFootageError(ErrorCode.DOWNLOAD_FAILED, source=source, detail=f"checksum mismatch ({spec[0]})")
     return sha256.hexdigest(), total
@@ -311,7 +361,7 @@ async def download(
     try:
         try:
             with os.fdopen(fd, "wb") as fh:
-                sha256, size = await _stream_to(fh, http, info, politeness, target, max_bytes)
+                sha256, size = await _stream_to(fh, http, info, politeness, target, max_bytes, clip.media_type)
             os.replace(tmp, path)
         except OSError as exc:
             raise _write_failed(info.id, exc) from None
