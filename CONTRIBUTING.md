@@ -66,7 +66,7 @@ uv run pytest
 
 ## Adding a source
 
-Read [docs/adding-a-provider.md](docs/adding-a-provider.md). In short: one module in `src/openfootage/providers/`, one line in `BUILTIN_PROVIDERS`, fixtures, a test class that subclasses the contract suite, a live test, and a `docs/sources/<id>.md` page linked from [docs/sources/README.md](docs/sources/README.md).
+Read [docs/adding-a-provider.md](docs/adding-a-provider.md). In short: one module in `src/openfootage/providers/` that exports `PROVIDER` (built-ins are discovered, so no shared file changes), fixtures, a test class that subclasses the contract suite, a live test, and a `docs/sources/<id>.md` page linked from [docs/sources/README.md](docs/sources/README.md).
 
 ## Commits and pull requests
 

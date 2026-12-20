@@ -4,6 +4,8 @@ openfootage turns each archive's rights information into one `License` model. Th
 
 > **Not legal advice.** These rules are conservative and documented, but they only describe what an archive states. Verify the license on the source page before you use a clip.
 
+**Media types.** Licences are per item for still images exactly as for video: the same ids, bases, confidence levels, caveats and rules apply to both, and a provider that serves both maps them with the same code. Dedupe never merges a video with an image; between two copies of the same image the higher confidence survives, so a reviewed per-item licence beats an aggregator's copy.
+
 ## The `License` model
 
 | Field | Meaning |
@@ -25,7 +27,7 @@ Search hits carry a compact `LicenseSummary` (`id`, `commercial_use`, `confidenc
 ## Rules
 
 1. **Unknown stays unknown.** A flag is `true` or `false` only when the license text or a documented source policy says so. Nothing defaults to permissive.
-2. **Flags come from the license id.** CC BY allows commercial use and derivatives and requires attribution; `NC` sets `commercial_use=false`; `ND` sets `derivatives_allowed=false`; `SA` sets `share_alike=true`. CC0, the Public Domain Mark, the CC public domain dedication, US government works and public-domain bases allow commercial use and derivatives and need no attribution. The two rights-statement ids allow commercial use and derivatives, with attribution and share-alike unknown. The two platform-licence ids (`pexels-license`, `pixabay-content-license`) allow commercial use and derivatives with no attribution required and no share-alike; their site-specific limits are carried as caveats and the `source_statement`. The two credit-only ids (`gov-hosted`, `nasa-media-guidelines`) require attribution and leave commercial use, derivatives and share-alike `null`. Every other id, and the `unknown` basis, gives four `null` flags.
+2. **Flags come from the license id.** CC BY allows commercial use and derivatives and requires attribution; `NC` sets `commercial_use=false`; `ND` sets `derivatives_allowed=false`; `SA` sets `share_alike=true`. CC0, the Public Domain Mark, the CC public domain dedication, US government works and public-domain bases allow commercial use and derivatives and need no attribution. The two rights-statement ids allow commercial use and derivatives, with attribution and share-alike unknown. The platform-licence ids `pexels-license`, `pixabay-content-license` and `unsplash-license` allow commercial use and derivatives with no attribution required and no share-alike; `coverr-license` is the same except that attribution is required (Coverr's free API tier needs one credit link per post). Their site-specific limits are carried as caveats and the `source_statement`. A constant platform licence is used only where the source has one documented licence for every item, and an item's own restrictive flag (premium, sponsored, copyright notice) still makes it unknown. The two credit-only ids (`gov-hosted`, `nasa-media-guidelines`) require attribution and leave commercial use, derivatives and share-alike `null`. Every other id, and the `unknown` basis, gives four `null` flags.
 3. **Third-party downgrade.** If `caveats` contains `third_party_content` or `contractor_made`, `commercial_use` becomes `null` and `confidence` is capped at `inferred`, whatever the basis says. This rule stops "it is on a government site" from being read as "it is public domain". A downgraded `us-gov-pd` claim becomes `LicenseRef-openfootage-gov-hosted` (basis `agency-policy`), so neither the id, the flags nor the attribution text still claim a US government work, and a downgraded public-domain claim's attribution text never says "public domain".
 4. **Restrictive signals win.** A clip only becomes commercially usable, or gains confidence, on positive evidence. An item's own restrictive statement (an NC or ND licence, an in-copyright or not-evaluated rights statement, a copyright notice) always wins over a government default inferred from a collection, identifier or creator, and a creator list counts as federal only if every creator is federal.
 5. **Alternatives.** When a source reports several licenses, the most permissive one becomes the primary (commercial use first, then no share-alike, then no attribution) and the others go into `alternatives`. Caveats belong to the material, so every alternative carries the primary's caveats and the same downgrade; an alternative can never undo it.
@@ -45,7 +47,7 @@ Search hits carry a compact `LicenseSummary` (`id`, `commercial_use`, `confidenc
 | `rightsstatements` | A [rightsstatements.org](https://rightsstatements.org) statement or a comparable "no known restrictions" statement. |
 | `agency-policy` | An agency's media policy rather than copyright law (for example JPL material on NASA's site). |
 | `uploader-asserted` | A claim made by whoever uploaded the item. |
-| `platform-license` | A stock site's own licence that covers every upload (Pexels License, Pixabay Content License). |
+| `platform-license` | A stock site's own licence that covers every upload (Pexels License, Pixabay Content License, Unsplash License, Coverr License). |
 | `unknown` | No usable rights information. |
 
 ## Confidence
@@ -83,6 +85,7 @@ From highest to lowest:
 | `third_party_content` | The item contains material the source does not own. | **yes** |
 | `contractor_made` | Made by a contractor (for example JPL/Caltech), not by government employees. | **yes** |
 | `music_rights` | The soundtrack may carry separate rights. | no |
+| `ai_generated` | The source flags the item as made with generative AI. A disclosure, not a rights limit; such items are hidden unless `exclude_ai_generated=false` (counted as `hidden.filtered`). | no |
 
 ## License ids
 
@@ -98,6 +101,8 @@ From highest to lowest:
 | `LicenseRef-openfootage-no-known-restrictions` | "No known restrictions on publication" | true, true, null, null |
 | `LicenseRef-openfootage-pexels-license` | [Pexels License](https://www.pexels.com/license/) (basis `platform-license`) | true, true, false, false |
 | `LicenseRef-openfootage-pixabay-content-license` | [Pixabay Content License](https://pixabay.com/service/license-summary/) (basis `platform-license`) | true, true, false, false |
+| `LicenseRef-openfootage-unsplash-license` | [Unsplash License](https://unsplash.com/license) (basis `platform-license`) | true, true, false, false |
+| `LicenseRef-openfootage-coverr-license` | [Coverr License](https://coverr.co/license) (basis `platform-license`); attribution because the free API tier requires a credit link per post | true, true, true, false |
 | `LicenseRef-openfootage-nasa-media-guidelines` | NASA-hosted material made by JPL/Caltech, a contractor or a partner: NASA's media guidelines, not a US government work | null, null, true, null |
 | `LicenseRef-openfootage-gov-hosted` | A US government claim downgraded by a third-party or contractor caveat | null, null, true, null |
 | `LicenseRef-openfootage-unknown` | No usable rights information | null, null, null, null |
@@ -109,6 +114,8 @@ The third-party downgrade can turn `commercial_use` into `null` on any of these.
 - **Creative Commons** (TASL): `"<Title>" by <Author> is licensed under <license> (<license URL>). Source: <page URL>`. Without a known author ` by <Author>` is left out; without a license URL, ` (<license URL>)` is.
 - **Public domain and US government works**: a courtesy credit, `"<Title>" — courtesy <Author>, via <Source> (<license>). Source: <page URL>`, with `attribution_required=false`. When the author is the source itself, `via <Source>` is left out, as in `"<Title>" — courtesy NASA (public domain, US government work). Source: <page URL>`.
 - **Platform licences** (Pexels, Pixabay): the courtesy form with `attribution_required=false`, crediting the uploader, as in `"<Title>" — courtesy <user>, via Pexels (Pexels License). Source: <page URL>`; without a user, `"<Title>" — courtesy Pexels (Pexels License). Source: <page URL>`.
+- **Unsplash**: `"<Title>" — photo by <user> on Unsplash (Unsplash License). Source: <page URL>`; without a user, `"<Title>" — photo on Unsplash (Unsplash License). Source: <page URL>`.
+- **Coverr**: `"<Title>" — video by Coverr (https://coverr.co) (Coverr License). Source: <page URL>` with `attribution_required=true`.
 - **Credit-only ids** (`nasa-media-guidelines`, `gov-hosted`): the same courtesy form with `attribution_required=true`, for example `"<Title>" — courtesy NASA/JPL-Caltech, via NASA (NASA media guidelines; not confirmed as a US government work). Source: <page URL>`.
 - **Downgraded public-domain claims** (CC0, PD Mark, `pd-unspecified` with a third-party caveat): the license name is replaced by `rights unconfirmed: may contain third-party material; verify before use`.
 - **Unknown**: `"<Title>" — <Source>, <page URL> (license unknown; verify before use)`
