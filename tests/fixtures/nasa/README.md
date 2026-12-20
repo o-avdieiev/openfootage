@@ -20,6 +20,11 @@ project User-Agent, on 2026-12-19.
 | `search_by_id_jpl.json` | `/search?nasa_id=JPL-20231227-M2020f-0001-Perseverance Rover Zooms in on Ancient Mars River&media_type=video` | trimmed as above |
 | `asset_jpl.json` | `/asset/<same id>` | dropped the numbered `~small_N.jpg`, `~thumb_N.jpg`, `~medium_N.jpg`, `~large_N.jpg` images |
 | `metadata_location_jpl.json` | `/metadata/<same id>` | none |
+| `search_images.json` | `/search?q=apollo 11&media_type=image&page=1&page_size=5` | dropped `keywords` and `album`; descriptions trimmed as above |
+| `search_by_id_image.json` | `/search?nasa_id=NHQ202409270001` | trimmed as above |
+| `asset_image.json` | `/asset/NHQ202409270001` | none |
+| `metadata_location_image.json` | `/metadata/NHQ202409270001` | none |
+| `metadata_image.json` | the returned `metadata.json` location | kept the `AVAIL:NASAID/Center/MediaType/Title`, `File:FileSize/ImageWidth/ImageHeight/MIMEType`, `EXIF:Artist/Copyright`, `IPTC:CopyrightNotice/Credit`, `XMP:Credit/Rights/UsageTerms` and `ICC_Profile:ProfileCopyright` keys |
 | `metadata_jpl.json` | the returned `metadata.json` location | kept the `AVAIL:NASAID/Center/Title`, `File:FileSize/MIMEType`, `QuickTime:Duration/ImageWidth/ImageHeight` keys |
 
 License goldens for this source live in `tests/fixtures/licenses/nasa/`. Each holds a `note` (recorded record or

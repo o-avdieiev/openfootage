@@ -1,6 +1,6 @@
 # NASA Image and Video Library (`nasa`)
 
-Status: implemented (v0.1). Enabled by default. No API key.
+Status: implemented (v0.1); still images since v0.3. Enabled by default. No API key. Media types: `video`, `image`.
 
 ## Terms of use
 
@@ -24,8 +24,9 @@ Status: implemented (v0.1). Enabled by default. No API key.
 
 ## Search mapping
 
-- `GET https://images-api.nasa.gov/search?q=<query>&media_type=video&page=<n>&page_size=<size>` (page size ≤ 100),
-  served as an offset window through at most two native pages.
+- `GET https://images-api.nasa.gov/search?q=<query>&media_type=<video|image>&page=<n>&page_size=<size>` (page size
+  ≤ 100; one request per lane), served as an offset window through at most two native pages. The image lane was
+  verified live on 2026-12-19 (`q=apollo 11&media_type=image`: 1,522 hits); the deep-paging cap is the same.
 - A page is exhausted when it has fewer items than `page_size` or no `rel=next` link. `total` = `metadata.total_hits`.
 - A body without a `collection` object is treated as an error, retried and never cached.
 - Clip: `clip_id` = `nasa_id` (may contain spaces and punctuation such as `’` and `@`; `/ \ ? # %` and control
@@ -36,7 +37,11 @@ Status: implemented (v0.1). Enabled by default. No API key.
   duration/height filters cannot be verified for NASA hits. For the same reason a NASA clip and its Internet Archive
   mirror are rarely deduplicated (deduplication needs a duration).
 - Records with an unsafe or missing `nasa_id` become unusable placeholder clips (never dropped); a record whose
-  `media_type` is not `video` becomes a clip with `unusable_reason`.
+  `media_type` is not the lane's (`not a video (image)`, `not an image (video)`, `audio`) becomes a clip with
+  `unusable_reason`.
+- Images: `media_type=image`, `duration_s=null`; `width`/`height` come from the `rel=canonical` link (the `~orig`
+  file), which most records carry (older GSFC archive records omit them: unknown). `nasa_id` values are unique across
+  media types, so image ids need no prefix.
 
 ## License mapping
 
@@ -54,21 +59,29 @@ Status: implemented (v0.1). Enabled by default. No API key.
   - tokens naming JPL, JPL-Caltech, Caltech or Jet Propulsion Laboratory add `contractor_made`;
   - every other token (NASA, centre codes, personal names such as `NASA/Bill Ingalls`) counts as NASA.
   The list is curated because staff are credited by personal name; an open-ended rule would flag them all.
-- A copyright notice (`©`, `(c) <year>`, "copyright" not negated as in "not protected by copyright") in
-  `XMP:Rights` or the description adds `third_party_content`.
+- A copyright notice (`©`, `(c) <year>`, "copyright" not negated as in "not protected by copyright") in the
+  description or in any metadata rights field (`XMP:Rights`, `EXIF:Copyright`, `IPTC:CopyrightNotice`,
+  `AVAIL:Copyright`; never `ICC_Profile:ProfileCopyright`, which is the colour profile's) adds `third_party_content`.
+  NASA's own pointer `For copyright and restrictions refer to <nasa.gov URL>`, present in the rights fields of most
+  photos (verified live on `NHQ202409270001`), is removed before that check: it names no third party. Any other text
+  in the field still counts.
+- Metadata credits (`XMP:Credit`, `IPTC:Credit`) are added to the credits above, and a non-empty
+  `AVAIL:UseRestrictions` other than `none` adds `third_party_content` (details only).
 - `third_party_content` or `contractor_made` switches the id to `LicenseRef-openfootage-nasa-media-guidelines`
   (basis `agency-policy`, `attribution_required=true`, commercial use and derivatives unknown, confidence capped at
   `inferred`) with a note that the work may not be a US government work. The credit line never says "public domain"
   for these items.
-- Attribution author = the credit line, else (for downgraded items) the creator field naming the third party,
-  else `NASA`.
-- `source_statement` = `XMP:Rights` from `metadata.json`, in details only.
+- Attribution author = the credit line up to the first HTML tag or paragraph gap (HTML entities unescaped; GSFC
+  image descriptions are one-line HTML), else (for downgraded items) the creator field naming the third party, else
+  `NASA`. Third parties are still looked for in the whole credit segment.
+- `source_statement` = the first non-empty rights field above (plus `Use restrictions: …`), in details only.
 - Downgrade rate over the recorded search fixtures: 9 of 21 records (8 JPL records, 1 crediting Northrop Grumman).
   The fixtures lean towards Mars missions, so treat this as an upper-range example, not a library-wide figure.
 
 ## Details and renditions
 
-- `GET /search?nasa_id=<id>&media_type=video` for the record. Upstream matching is not exact (a prefix of an id
+- `GET /search?nasa_id=<id>` for the record (no `media_type` filter: the record's own type makes the clip a video or
+  an image). Upstream matching is not exact (a prefix of an id
   also matches), so only the record with the identical `nasa_id` is used; none → `clip_not_found`.
 - `GET /asset/<url-encoded id>` lists files; 404 → `clip_not_found`. Renditions are the `.mp4`/`.mov` files with
   the suffix `~orig`, `~large`, `~medium`, `~small`, `~mobile` or `~preview` (id = the suffix without `~`).
@@ -80,6 +93,11 @@ Status: implemented (v0.1). Enabled by default. No API key.
   (integers or digit strings) → clip and `orig` size, `File:FileSize` (`54 MB`, `1632 MiB`) → `orig` bytes.
   Any metadata failure still returns details, with those fields unknown.
 - `best` = `orig`; `smallest` = `mobile`, else `preview`, else `small`, else the generic choice.
+- Images: renditions are the `~orig`, `~large`, `~medium`, `~small` files (`.jpg`, `.png`, `.gif`, `.webp`, `.tif`);
+  `~thumb` (the search preview) is not offered. Width, height and bytes come from the record's links (`large`
+  1920 px, `medium` 1280 px, `small` 640 px wide for landscape photos); the `orig` falls back to `File:ImageWidth` /
+  `File:ImageHeight` / `File:FileSize` from `metadata.json` (verified live), which also set the clip's frame size.
+  `best` = the largest web-renderable rendition (a TIFF `orig` only by explicit id), `smallest` = the fewest bytes.
 
 ## Open verification items
 

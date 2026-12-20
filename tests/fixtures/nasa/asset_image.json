@@ -1,0 +1,29 @@
+{
+ "collection": {
+  "version": "1.1",
+  "href": "http://images-api.nasa.gov/asset/NHQ202409270001",
+  "items": [
+   {
+    "href": "http://images-assets.nasa.gov/image/NHQ202409270001/NHQ202409270001~orig.jpg"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/image/NHQ202409270001/NHQ202409270001~orig.jpg"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/image/NHQ202409270001/NHQ202409270001~large.jpg"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/image/NHQ202409270001/NHQ202409270001~medium.jpg"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/image/NHQ202409270001/NHQ202409270001~small.jpg"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/image/NHQ202409270001/NHQ202409270001~thumb.jpg"
+   },
+   {
+    "href": "http://images-assets.nasa.gov/image/NHQ202409270001/metadata.json"
+   }
+  ]
+ }
+}
