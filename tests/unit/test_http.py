@@ -468,3 +468,12 @@ async def test_post_form_retries_and_raises_status_errors(respx_mock: respx.Mock
         await http.post_form("p", POLITE, URL, form={"a": "b"}, error_body=True)
     assert exc.value.status == 401
     assert exc.value.body == {"error": "invalid_client"}
+
+
+def test_request_repr_hides_form_and_headers() -> None:
+    from openfootage.http import _Request
+
+    request = _Request(
+        "POST", URL + "?client_secret=s3cr3t", None, None, {"Authorization": "Bearer tok"}, None, False, form={"client_secret": "s3cr3t"}
+    )
+    assert repr(request) == f"_Request(POST {URL}?client_secret=REDACTED)"

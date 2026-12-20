@@ -264,3 +264,15 @@ def test_enabled_sources_overrides_defaults() -> None:
 def test_default_entry_points_uses_group() -> None:
     assert ENTRY_POINT_GROUP == "openfootage.providers"
     assert list(default_entry_points()) == [ep for ep in default_entry_points() if ep.group == ENTRY_POINT_GROUP]
+
+
+def test_discovery_skips_a_module_without_provider(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+    import types
+
+    import openfootage.providers as package
+
+    stray = types.ModuleType("openfootage.providers.zz_helpers")
+    monkeypatch.setattr(package, "builtin_module_names", lambda: (*builtin_module_names(), "zz_helpers"))
+    monkeypatch.setitem(sys.modules, "openfootage.providers.zz_helpers", stray)
+    assert package.discover_builtin_providers() == BUILTIN_PROVIDERS
