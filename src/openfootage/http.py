@@ -125,6 +125,7 @@ class _Request:
     headers: Mapping[str, str] | None
     accept: Callable[[JsonValue], bool] | None
     error_body: bool
+    form: Mapping[str, str] | None = None
 
     def __repr__(self) -> str:
         # Never show header values (API keys) or the body in a repr.
@@ -185,7 +186,8 @@ class HttpClient:
                     request.method,
                     url,
                     params=params,
-                    json=request.json_body if request.method == "POST" else None,
+                    json=request.json_body if request.method == "POST" and request.form is None else None,
+                    data=request.form,
                     headers=request.headers,
                     timeout=politeness.timeout_s,
                 )
@@ -266,6 +268,26 @@ class HttpClient:
         request = _Request("POST", url, params, json_body, headers, accept, error_body)
         key = request_key(provider_id, url, params, body_digest=json_body_digest(json_body))
         return await self._request(provider_id, politeness, request, key, deadline, cache_ttl_s)
+
+    async def post_form(
+        self,
+        provider_id: str,
+        politeness: Politeness,
+        url: str,
+        *,
+        form: Mapping[str, str],
+        deadline: float | None = None,
+        accept: Callable[[JsonValue], bool] | None = None,
+        error_body: bool = False,
+        headers: Mapping[str, str] | None = None,
+    ) -> JsonValue:
+        """POST an ``application/x-www-form-urlencoded`` body and parse a JSON answer (OAuth token endpoints).
+
+        Never cached, and neither the form nor the answer is ever logged (they carry client secrets and tokens). Same
+        politeness, retries and ``accept`` rules as :meth:`get_json`.
+        """
+        request = _Request("POST", url, None, None, headers, accept, error_body, form=dict(form))
+        return await self._request(provider_id, politeness, request, "", deadline, 0)
 
     async def _request(
         self, provider_id: str, politeness: Politeness, request: _Request, key: str, deadline: float | None, cache_ttl_s: float | None

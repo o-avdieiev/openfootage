@@ -215,7 +215,8 @@ Every setting is optional and comes from an environment variable. [.env.example]
 | `OPENFOOTAGE_DISABLE_EXTERNAL_PROVIDERS` | `0` | Set to `1` to skip third-party providers installed through the `openfootage.providers` entry point. |
 | `OPENFOOTAGE_PROVIDER_TIMEOUT_S` | `8` | Per-request timeout in seconds for each source (at most 60); a whole search is bounded by `OPENFOOTAGE_SEARCH_DEADLINE_S`. |
 | `OPENFOOTAGE_SEARCH_DEADLINE_S` | `20` | Overall search deadline in seconds (at most 120). Sources still running then are reported as warnings. |
-| `OPENFOOTAGE_MAX_DOWNLOAD_BYTES` | `2147483648` (2 GiB) | Largest download accepted. |
+| `OPENFOOTAGE_MAX_DOWNLOAD_BYTES` | `2147483648` (2 GiB) | Largest video download accepted. |
+| `OPENFOOTAGE_MAX_IMAGE_BYTES` | `209715200` (200 MiB) | Largest still-image download accepted. |
 | `OPENFOOTAGE_CACHE_TTL_S` | `600` | How long upstream responses stay in the in-memory cache, in seconds. |
 | `OPENFOOTAGE_CACHE_MAX_BYTES` | `33554432` (32 MiB) | Size bound of the in-memory cache. |
 | `OPENFOOTAGE_LOG_LEVEL` | `WARNING` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. Logs go to stderr, with secrets redacted. |
@@ -224,6 +225,11 @@ Every setting is optional and comes from an environment variable. [.env.example]
 | `OPENFOOTAGE_DVIDS_API_KEY` | none | Free DVIDS API key. Without it the `dvids` source is disabled. |
 | `OPENFOOTAGE_NARA_API_KEY` | none | Free National Archives Catalog API key (requested by email). Without it the `nara` source is disabled. |
 | `OPENFOOTAGE_EUROPEANA_API_KEY` | none | Free Europeana API key. Without it the `europeana` source is disabled. |
+| `OPENFOOTAGE_UNSPLASH_API_KEY` | none | Free Unsplash access key. Without it the `unsplash` source is disabled. |
+| `OPENFOOTAGE_COVERR_API_KEY` | none | Free Coverr API key (requested by email). Without it the `coverr` source is disabled. |
+| `OPENFOOTAGE_SMITHSONIAN_API_KEY` | none | Free api.data.gov key for Smithsonian Open Access. Without it the `smithsonian` source is disabled. |
+| `OPENFOOTAGE_OPENVERSE_CLIENT_ID` | none | Openverse registered client id. Needed together with the secret below. |
+| `OPENFOOTAGE_OPENVERSE_CLIENT_SECRET` | none | Openverse registered client secret. Without it the `openverse` source is disabled. |
 
 API keys are secrets: set them in your shell or your MCP client's `env` block, never in a file you commit. openfootage never logs them or puts them in errors, cursors, cache keys or sidecars. A source whose key is missing is listed by `list_sources` as disabled with `missing API key: set OPENFOOTAGE_<X>_API_KEY`; a key the source refuses gives the `api_key_rejected` error.
 

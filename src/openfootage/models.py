@@ -68,6 +68,8 @@ class Caveat(StrEnum):
     THIRD_PARTY_CONTENT = "third_party_content"
     CONTRACTOR_MADE = "contractor_made"
     MUSIC_RIGHTS = "music_rights"
+    # A disclosure, not a rights limit: the source flags the item as made with generative AI. Never downgrades.
+    AI_GENERATED = "ai_generated"
 
 
 class Origin(StrEnum):

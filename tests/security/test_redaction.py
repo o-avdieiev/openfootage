@@ -100,3 +100,10 @@ def test_v02_key_params_are_secret(param: str) -> None:
     assert param in SECRET_PARAMS
     assert "s3cr3t" not in redact_url(f"https://api.example.org/s?{param}=s3cr3t&q=1")
     assert "s3cr3t" not in redact_text(f"failed with {param}=s3cr3t here")
+
+
+@pytest.mark.parametrize("param", ["client_id", "client_secret"])
+def test_v03_oauth_params_are_secret(param: str) -> None:
+    assert param in SECRET_PARAMS
+    assert "s3cr3t" not in redact_url(f"https://api.example.org/token?{param}=s3cr3t&grant_type=client_credentials")
+    assert "s3cr3t" not in redact_text(f"failed with {param}=s3cr3t here")

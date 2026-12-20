@@ -91,3 +91,25 @@ def test_api_key_never_returns_a_non_secret_setting(monkeypatch: pytest.MonkeyPa
     # A plain setting is not an API key field; the lookup falls back to the raw environment.
     assert Settings().api_key("OPENFOOTAGE_CONTACT") == "ops@example.org"
     assert Settings(contact="other").api_key("OPENFOOTAGE_CONTACT") == "ops@example.org"
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["unsplash_api_key", "coverr_api_key", "smithsonian_api_key", "openverse_client_id", "openverse_client_secret"],
+)
+def test_v03_key_settings_are_secret_and_read_by_api_key(monkeypatch: pytest.MonkeyPatch, field: str) -> None:
+    env_var = f"OPENFOOTAGE_{field.upper()}"
+    monkeypatch.setenv(env_var, "value-from-env")
+    settings = Settings()
+    assert "value-from-env" not in repr(settings)
+    assert settings.api_key(env_var) == "value-from-env"
+    assert Settings(**{field: None}).api_key(env_var) is None  # type: ignore[arg-type]  # field names built in the test
+
+
+def test_max_image_bytes_default_and_validation(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert Settings().max_image_bytes == 200 * 1024**2
+    monkeypatch.setenv("OPENFOOTAGE_MAX_IMAGE_BYTES", "1024")
+    assert Settings().max_image_bytes == 1024
+    monkeypatch.setenv("OPENFOOTAGE_MAX_IMAGE_BYTES", "0")
+    with pytest.raises(ValueError, match="max_image_bytes"):
+        Settings()

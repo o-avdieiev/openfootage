@@ -35,6 +35,9 @@ NASA_MEDIA_GUIDELINES: Final = "LicenseRef-openfootage-nasa-media-guidelines"
 # source statement.
 PEXELS_LICENSE: Final = "LicenseRef-openfootage-pexels-license"
 PIXABAY_LICENSE: Final = "LicenseRef-openfootage-pixabay-content-license"
+UNSPLASH_LICENSE: Final = "LicenseRef-openfootage-unsplash-license"
+# The Coverr License itself needs no credit, but Coverr's free API tier requires one credit link per post.
+COVERR_LICENSE: Final = "LicenseRef-openfootage-coverr-license"
 UNKNOWN: Final = "LicenseRef-openfootage-unknown"
 
 US_GOV_NOTE: Final = "Public domain in the United States as a US government work (17 U.S.C. §105); status elsewhere may differ."
@@ -94,7 +97,8 @@ _CC_ID_RE: Final = re.compile(r"^CC-(BY(?:-NC)?(?:-SA|-ND)?)-(\d\.\d)(-IGO)?$")
 _COMMONS_CC_RE: Final = re.compile(r"^cc-(by(?:-nc)?(?:-sa|-nd)?)-(\d\.\d)(?:-(.+))?$")
 _PD_FREE_IDS: Final = frozenset({"CC0-1.0", "CC-PDDC", PD_MARK, PD_UNSPECIFIED, US_GOV_PD})
 _RS_IDS: Final = frozenset({RS_NOC_US, NO_KNOWN_RESTRICTIONS})
-_PLATFORM_FREE_IDS: Final = frozenset({PEXELS_LICENSE, PIXABAY_LICENSE})
+_PLATFORM_FREE_IDS: Final = frozenset({PEXELS_LICENSE, PIXABAY_LICENSE, UNSPLASH_LICENSE})
+_PLATFORM_CREDIT_IDS: Final = frozenset({COVERR_LICENSE})
 _DOWNGRADE_CAVEATS: Final = frozenset({Caveat.THIRD_PARTY_CONTENT, Caveat.CONTRACTOR_MADE})
 # Credit (not commercial-use) is all these licences establish: commercial use and derivatives depend on the credited party.
 _CREDIT_ONLY_IDS: Final = frozenset({GOV_HOSTED, NASA_MEDIA_GUIDELINES})
@@ -116,6 +120,8 @@ _SHORT_NAMES: Final = {
     NO_KNOWN_RESTRICTIONS: "no known restrictions on publication",
     PEXELS_LICENSE: "Pexels License",
     PIXABAY_LICENSE: "Pixabay Content License",
+    UNSPLASH_LICENSE: "Unsplash License",
+    COVERR_LICENSE: "Coverr License",
 }
 _FIXED_URLS: Final = {
     "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -124,6 +130,8 @@ _FIXED_URLS: Final = {
     RS_NOC_US: "https://rightsstatements.org/vocab/NoC-US/1.0/",
     PEXELS_LICENSE: "https://www.pexels.com/license/",
     PIXABAY_LICENSE: "https://pixabay.com/service/license-summary/",
+    UNSPLASH_LICENSE: "https://unsplash.com/license",
+    COVERR_LICENSE: "https://coverr.co/license",
 }
 
 
@@ -185,6 +193,8 @@ def flags_for(license_id: str, basis: RightsBasis) -> tuple[bool | None, bool | 
         return True, True, None, None
     if license_id in _PLATFORM_FREE_IDS:
         return True, True, False, False
+    if license_id in _PLATFORM_CREDIT_IDS:
+        return True, True, True, False
     if license_id in _CREDIT_ONLY_IDS:
         return None, None, True, None
     match = _CC_ID_RE.match(license_id)
@@ -231,6 +241,11 @@ def attribution_text(
         return f"{title} — {parts.source_name}, {parts.page_url} (license unknown; verify before use)"
     if downgraded and license_id in _PD_FREE_IDS:
         short_name = "rights unconfirmed: may contain third-party material; verify before use"
+    if license_id == UNSPLASH_LICENSE:
+        by = f" by {parts.author}" if parts.author else ""
+        return f"{title} — photo{by} on Unsplash ({short_name}). Source: {parts.page_url}"
+    if license_id == COVERR_LICENSE:
+        return f"{title} — video by Coverr (https://coverr.co) ({short_name}). Source: {parts.page_url}"
     if is_cc:
         by = f" by {parts.author}" if parts.author else ""
         link = f" ({url})" if url else ""
