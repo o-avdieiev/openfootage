@@ -3,7 +3,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from openfootage import ranking as R
-from openfootage.models import Caveat, Clip, Confidence, FilterName, Origin, SearchQuery
+from openfootage.models import Caveat, Clip, Confidence, FilterName, MediaType, Origin, SearchQuery
 from openfootage.ranking import Candidate, Verdict
 from tests.providers.fake_provider import scripted_license
 
@@ -116,7 +116,7 @@ def cand(c: Clip, rank: int = 0, verdict: Verdict = Verdict.VISIBLE) -> Candidat
 
 
 def test_dedupe_key() -> None:
-    assert R.dedupe_key(clip(title="  Apollo  LAUNCH!! ", duration=12.4)) == ("apollo launch", 12)
+    assert R.dedupe_key(clip(title="  Apollo  LAUNCH!! ", duration=12.4)) == (MediaType.VIDEO, "apollo launch", 12)
     assert R.dedupe_key(clip(duration=None)) is None
 
 

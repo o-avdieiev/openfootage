@@ -2,14 +2,26 @@
 
 import json
 from enum import StrEnum
-from typing import Final, Self
+from typing import Final, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from openfootage.errors import SourceWarning
 
-SCHEMA_VERSION: Final = "1"
-SIDECAR_SCHEMA: Final = "openfootage.sidecar/1"
+SCHEMA_VERSION: Final = "2"
+SIDECAR_SCHEMA: Final = "openfootage.sidecar/2"
+# Sidecars written by earlier versions that are still recognised (a /1 sidecar always describes a video).
+SIDECAR_SCHEMAS_READ: Final = frozenset({"openfootage.sidecar/1", SIDECAR_SCHEMA})
+
+
+class MediaType(StrEnum):
+    """Kind of item. Audio would add a member, a search lane and a download sniff table."""
+
+    VIDEO = "video"
+    IMAGE = "image"
+
+
+Orientation = Literal["landscape", "portrait", "square"]
 
 
 class StrictModel(BaseModel):
@@ -114,8 +126,11 @@ class Rendition(StrictModel):
 
 
 class Clip(StrictModel):
+    """One item of any media type (the name predates still images). ``duration_s`` is ``None`` for images."""
+
     source: str
     clip_id: str
+    media_type: MediaType = MediaType.VIDEO
     origin: Origin = Origin.BUILTIN
     unusable_reason: str | None = None
     title: str
@@ -140,13 +155,17 @@ class FilterName(StrEnum):
     MIN_HEIGHT = "min_height"
     MIN_DURATION = "min_duration_s"
     MAX_DURATION = "max_duration_s"
+    MIN_WIDTH = "min_width"
+    ORIENTATION = "orientation"
 
 
 class SearchHit(StrictModel):
     source: str
     clip_id: str
+    media_type: MediaType
     title: str = Field(max_length=120)
     duration_s: float | None
+    width: int | None
     height: int | None
     license: LicenseSummary
     page_url: str
@@ -187,6 +206,18 @@ class SearchQuery(InputModel):
     strict_filters: bool = False
     limit: int = Field(default=10, ge=1, le=50)
     cursor: str | None = Field(default=None, max_length=4096)
+    # v0.3. The default stays video so existing callers and cursors keep their meaning; ask for images explicitly.
+    media_types: tuple[MediaType, ...] = Field(default=(MediaType.VIDEO,), min_length=1, max_length=2)
+    min_width: int | None = Field(default=None, ge=1, le=15360)
+    orientation: Orientation | None = None
+    exclude_ai_generated: bool = True
+
+    @field_validator("media_types")
+    @classmethod
+    def _unique_media_types(cls, value: tuple[MediaType, ...]) -> tuple[MediaType, ...]:
+        if len(set(value)) != len(value):
+            raise ValueError("media_types must not repeat a value")
+        return value
 
     @classmethod
     def from_args(cls, **args: object) -> Self:
@@ -212,6 +243,7 @@ class SourceInfo(StrictModel):
     license_summary: str
     homepage: str
     terms_url: str
+    media_types: tuple[MediaType, ...] = (MediaType.VIDEO,)
 
 
 class SourcesResult(StrictModel):

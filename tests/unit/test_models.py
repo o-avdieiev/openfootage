@@ -13,6 +13,7 @@ from openfootage.models import (
     HiddenCounts,
     License,
     LicenseSummary,
+    MediaType,
     Origin,
     RightsBasis,
     SearchHit,
@@ -81,8 +82,10 @@ def _hit(title: str) -> SearchHit:
     return SearchHit(
         source="nasa",
         clip_id="a",
+        media_type=MediaType.VIDEO,
         title=title,
         duration_s=None,
+        width=None,
         height=None,
         license=LicenseSummary(id="CC0-1.0", commercial_use=True, confidence=Confidence.EXPLICIT_PER_ITEM),
         page_url="https://example.org/a",
