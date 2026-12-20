@@ -6,16 +6,25 @@ from collections.abc import Awaitable, Callable, Sequence
 from enum import StrEnum
 from typing import Final, Protocol, Self
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from openfootage.config import Settings
 from openfootage.cursor import page_window
 from openfootage.errors import ErrorCode, OpenFootageError, SourceWarning
 from openfootage.http import HttpClient, Politeness
 from openfootage.licenses import AttributionParts, unknown_license
-from openfootage.models import Clip, ClipDetails, Rendition, StrictModel
+from openfootage.models import Clip, ClipDetails, MediaType, Orientation, Rendition, StrictModel
 
-PROTOCOL_VERSION: Final = 1
+# Protocol 2 (v0.3) adds media types: ``ProviderInfo.media_types``, ``ProviderSearch.media_type`` and
+# ``ProviderSearch.commercial_only``. A protocol-1 provider is still loaded and treated as video-only.
+PROTOCOL_VERSION: Final = 2
+SUPPORTED_PROTOCOL_VERSIONS: Final = frozenset({1, 2})
+
+# Image containers. ``best``/``smallest`` choose among web-renderable ones (Chromium/Remotion can draw them);
+# TIFF and SVG are picked only by explicit rendition id (TIFF does not render; SVG is opt-in).
+WEB_IMAGE_CONTAINERS: Final = frozenset({"jpg", "jpeg", "png", "webp", "gif", "avif"})
+EXPLICIT_ONLY_IMAGE_CONTAINERS: Final = frozenset({"tif", "tiff", "svg"})
+IMAGE_CONTAINERS: Final = WEB_IMAGE_CONTAINERS | EXPLICIT_ONLY_IMAGE_CONTAINERS
 
 # Encoded forms of ".", "/" and "\" have no business in a clip id, whatever a provider's own pattern allows.
 _FORBIDDEN_IN_CLIP_ID: Final = re.compile(r"[/\\\x00-\x1f\x7f]|%2e|%2f|%5c|%00", re.IGNORECASE)
@@ -28,9 +37,13 @@ class Paging(StrEnum):
 
 
 class ServerFilter(StrEnum):
+    """Filters a provider applies upstream. Documentation only: the service always re-applies every filter."""
+
     DURATION = "duration"
     MIN_HEIGHT = "min_height"
     LICENSE = "license"
+    MIN_WIDTH = "min_width"
+    ORIENTATION = "orientation"
 
 
 class ProviderInfo(StrictModel):
@@ -51,16 +64,35 @@ class ProviderInfo(StrictModel):
     timeout_s: float | None = None
     download_host_suffixes: tuple[str, ...]
     clip_id_pattern: str
+    # Media types the provider can search. The service searches one lane per (provider, requested type); a provider
+    # with tighter paging caps for one type sets ``max_page_size``/``max_offset`` to the tighter value.
+    media_types: frozenset[MediaType] = frozenset({MediaType.VIDEO})
+
+    @field_validator("media_types")
+    @classmethod
+    def _some_media_type(cls, value: frozenset[MediaType]) -> frozenset[MediaType]:
+        if not value:
+            raise ValueError("a provider supports at least one media type")
+        return value
 
     def politeness(self, settings: Settings) -> Politeness:
         timeout = self.timeout_s if self.timeout_s is not None else settings.provider_timeout_s
         return Politeness(max_concurrency=self.max_concurrency, min_interval_s=self.min_interval_s, timeout_s=timeout)
 
 
+def supported_media_types(info: ProviderInfo) -> frozenset[MediaType]:
+    """The lanes a provider is searched in: its ``media_types``, or video only for a protocol-1 provider."""
+    return info.media_types if info.protocol_version >= 2 else frozenset({MediaType.VIDEO})
+
+
 class MetadataFilters(StrictModel):
+    """Filters a provider may pass upstream as hints (duration filters are only sent to video lanes)."""
+
     min_height: int | None = None
     min_duration_s: float | None = None
     max_duration_s: float | None = None
+    min_width: int | None = None
+    orientation: Orientation | None = None
 
 
 class ProviderSearch(StrictModel):
@@ -70,6 +102,11 @@ class ProviderSearch(StrictModel):
     native: str | None = None
     filters: MetadataFilters
     deadline: float  # monotonic deadline for retries; never part of a cache key
+    # The lane: one media type per request. Every clip of the page must have this media type.
+    media_type: MediaType = MediaType.VIDEO
+    # The caller wants commercially usable items only. A provider may filter licences upstream with it (and lists
+    # ``ServerFilter.LICENSE``); the service re-applies its own licence filter anyway.
+    commercial_only: bool = False
 
 
 class ProviderPage(StrictModel):
@@ -139,9 +176,25 @@ def _size_key(rendition: Rendition) -> tuple[int, int, int]:
     return (rendition.height or 0, rendition.width or 0, rendition.bytes or 0)
 
 
-def pick_rendition(renditions: Sequence[Rendition], wanted: str, *, source: str | None = None) -> Rendition:
-    """Select by id, or ``best`` (largest frame, then bytes) / ``smallest`` (fewest known bytes, then smallest frame)."""
+def _image_tier(rendition: Rendition) -> int:
+    container = rendition.container.lower()
+    if container in WEB_IMAGE_CONTAINERS:
+        return 0
+    return 2 if container in EXPLICIT_ONLY_IMAGE_CONTAINERS else 1
+
+
+def pick_rendition(
+    renditions: Sequence[Rendition], wanted: str, *, source: str | None = None, media_type: MediaType = MediaType.VIDEO
+) -> Rendition:
+    """Select by id, or ``best`` (largest frame, then bytes) / ``smallest`` (fewest known bytes, then smallest frame).
+
+    For images, ``best``/``smallest`` choose among web-renderable containers (jpg, png, webp, gif, avif), then other
+    containers, and fall back to TIFF/SVG only when nothing else exists.
+    """
     if renditions:
+        if wanted in ("best", "smallest") and media_type is MediaType.IMAGE:
+            tier = min(_image_tier(r) for r in renditions)
+            renditions = [r for r in renditions if _image_tier(r) == tier]
         if wanted == "best":
             return max(renditions, key=_size_key)
         if wanted == "smallest":

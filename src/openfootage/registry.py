@@ -1,4 +1,4 @@
-"""Provider registry: built-in tuple plus ``openfootage.providers`` entry points, and enablement rules."""
+"""Provider registry: discovered built-ins plus ``openfootage.providers`` entry points, and enablement rules."""
 
 import logging
 from collections.abc import Callable, Iterable, Sequence
@@ -9,9 +9,9 @@ from typing import Final, Self
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, SourceWarning
 from openfootage.http import HttpClient
-from openfootage.models import Origin, SourceInfo, SourcesResult
+from openfootage.models import MediaType, Origin, SourceInfo, SourcesResult
 from openfootage.providers import BUILTIN_PROVIDERS
-from openfootage.providers.base import PROTOCOL_VERSION, Provider, ProviderFactory, ProviderInfo
+from openfootage.providers.base import SUPPORTED_PROTOCOL_VERSIONS, Provider, ProviderFactory, ProviderInfo, supported_media_types
 
 logger = logging.getLogger(__name__)
 
@@ -73,8 +73,9 @@ class Registry:
                 info = getattr(provider, "info", None)
                 if not isinstance(info, ProviderInfo):
                     warnings.append(_load_warning(entry_point.name, "provider has no valid ProviderInfo"))
-                elif info.protocol_version != PROTOCOL_VERSION:
-                    detail = f"protocol version {info.protocol_version}, expected {PROTOCOL_VERSION}"
+                elif info.protocol_version not in SUPPORTED_PROTOCOL_VERSIONS:
+                    expected = " or ".join(str(v) for v in sorted(SUPPORTED_PROTOCOL_VERSIONS))
+                    detail = f"protocol version {info.protocol_version}, expected {expected}"
                     warnings.append(_load_warning(entry_point.name, detail))
                 else:
                     candidates.append((provider, Origin.EXTERNAL))
@@ -100,11 +101,29 @@ class Registry:
             raise OpenFootageError(ErrorCode.SOURCE_DISABLED, source=source, reason=registered.disabled_reason or "disabled")
         return registered
 
-    def resolve_sources(self, requested: Sequence[str] | None) -> tuple[str, ...]:
-        """Sorted ids to search: every enabled source by default, else the requested ones (each must exist and be enabled)."""
+    def resolve_sources(self, requested: Sequence[str] | None, media_types: Sequence[MediaType] = (MediaType.VIDEO,)) -> tuple[str, ...]:
+        """Sorted ids to search for ``media_types``.
+
+        By default every enabled source that supports at least one of them; else the requested ones, each of which
+        must exist, be enabled and support at least one of them (``INVALID_ARGUMENT`` otherwise).
+        """
+        wanted = frozenset(media_types)
         if not requested:
-            return tuple(sorted(source for source, registered in self._providers.items() if registered.enabled))
-        return tuple(sorted({self.get(source).provider.info.id for source in requested}))
+            return tuple(
+                sorted(
+                    source
+                    for source, registered in self._providers.items()
+                    if registered.enabled and supported_media_types(registered.provider.info) & wanted
+                )
+            )
+        resolved: set[str] = set()
+        for source in requested:
+            info = self.get(source).provider.info
+            if not supported_media_types(info) & wanted:
+                kinds = " or ".join(m.value for m in MediaType if m in wanted)
+                raise OpenFootageError(ErrorCode.INVALID_ARGUMENT, detail=f"source '{source}' has no {kinds} results")
+            resolved.add(info.id)
+        return tuple(sorted(resolved))
 
     def sources(self) -> SourcesResult:
         rows = []
@@ -121,6 +140,7 @@ class Registry:
                     license_summary=info.license_summary,
                     homepage=info.homepage,
                     terms_url=info.terms_url,
+                    media_types=tuple(m for m in MediaType if m in supported_media_types(info)),
                 )
             )
         return SourcesResult(sources=tuple(rows), warnings=self.warnings)

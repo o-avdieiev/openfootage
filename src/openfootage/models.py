@@ -14,9 +14,8 @@ SIDECAR_SCHEMA: Final = "openfootage.sidecar/2"
 SIDECAR_SCHEMAS_READ: Final = frozenset({"openfootage.sidecar/1", SIDECAR_SCHEMA})
 
 
+# Audio would add a member, a search lane and a download sniff table.
 class MediaType(StrEnum):
-    """Kind of item. Audio would add a member, a search lane and a download sniff table."""
-
     VIDEO = "video"
     IMAGE = "image"
 
@@ -126,7 +125,7 @@ class Rendition(StrictModel):
 
 
 class Clip(StrictModel):
-    """One item of any media type (the name predates still images). ``duration_s`` is ``None`` for images."""
+    """One item: a video clip or a still image. duration_s is null for images."""
 
     source: str
     clip_id: str

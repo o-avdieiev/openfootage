@@ -17,11 +17,12 @@ from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
 from openfootage.http import HttpClient, HttpStatusError, host_allowed
 from openfootage.licenses import AttributionParts
-from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, Rendition, RightsBasis
+from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
     PROTOCOL_VERSION,
     DownloadTarget,
     Paging,
+    ProviderFactory,
     ProviderInfo,
     ProviderPage,
     ProviderSearch,
@@ -142,6 +143,7 @@ class PexelsProvider:
         timeout_s=None,
         download_host_suffixes=("videos.pexels.com",),
         clip_id_pattern=r"[1-9][0-9]{0,11}",
+        media_types=frozenset({MediaType.VIDEO}),
     )
 
     def __init__(self, http: HttpClient, settings: Settings) -> None:
@@ -306,3 +308,6 @@ class PexelsProvider:
         details = await self.details(clip_id)
         chosen = pick_rendition(details.renditions, rendition, source=self.info.id)
         return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
+
+
+PROVIDER: Final[ProviderFactory] = PexelsProvider

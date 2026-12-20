@@ -69,6 +69,7 @@ Use it to pick ids for the `sources` argument of search_footage, or after an unk
                             "title": "ErrorCode",
                             "type": "string",
                         },
+                        "MediaType": {"enum": ["video", "image"], "title": "MediaType", "type": "string"},
                         "Origin": {"enum": ["builtin", "external"], "title": "Origin", "type": "string"},
                         "SourceInfo": {
                             "additionalProperties": False,
@@ -81,6 +82,7 @@ Use it to pick ids for the `sources` argument of search_footage, or after an unk
                                 "license_summary": {"type": "string"},
                                 "homepage": {"type": "string"},
                                 "terms_url": {"type": "string"},
+                                "media_types": {"default": ["video"], "items": {"$ref": "#/$defs/MediaType"}, "type": "array"},
                             },
                             "required": ["id", "name", "enabled", "disabled_reason", "origin", "license_summary", "homepage", "terms_url"],
                             "title": "SourceInfo",
@@ -197,6 +199,7 @@ Licenses are reported as the sources state them: verify them yourself before use
                                 "third_party_content",
                                 "contractor_made",
                                 "music_rights",
+                                "ai_generated",
                             ],
                             "title": "Caveat",
                             "type": "string",
@@ -240,7 +243,11 @@ Licenses are reported as the sources state them: verify them yourself before use
                             "title": "ErrorCode",
                             "type": "string",
                         },
-                        "FilterName": {"enum": ["min_height", "min_duration_s", "max_duration_s"], "title": "FilterName", "type": "string"},
+                        "FilterName": {
+                            "enum": ["min_height", "min_duration_s", "max_duration_s", "min_width", "orientation"],
+                            "title": "FilterName",
+                            "type": "string",
+                        },
                         "HiddenCounts": {
                             "additionalProperties": False,
                             "properties": {
@@ -267,14 +274,17 @@ Licenses are reported as the sources state them: verify them yourself before use
                             "title": "LicenseSummary",
                             "type": "object",
                         },
+                        "MediaType": {"enum": ["video", "image"], "title": "MediaType", "type": "string"},
                         "Origin": {"enum": ["builtin", "external"], "title": "Origin", "type": "string"},
                         "SearchHit": {
                             "additionalProperties": False,
                             "properties": {
                                 "source": {"type": "string"},
                                 "clip_id": {"type": "string"},
+                                "media_type": {"$ref": "#/$defs/MediaType"},
                                 "title": {"maxLength": 120, "type": "string"},
                                 "duration_s": {"anyOf": [{"type": "number"}, {"type": "null"}]},
+                                "width": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
                                 "height": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
                                 "license": {"$ref": "#/$defs/LicenseSummary"},
                                 "page_url": {"type": "string"},
@@ -285,8 +295,10 @@ Licenses are reported as the sources state them: verify them yourself before use
                             "required": [
                                 "source",
                                 "clip_id",
+                                "media_type",
                                 "title",
                                 "duration_s",
+                                "width",
                                 "height",
                                 "license",
                                 "page_url",
@@ -310,7 +322,7 @@ Licenses are reported as the sources state them: verify them yourself before use
                     },
                     "additionalProperties": False,
                     "properties": {
-                        "schema_version": {"default": "1", "type": "string"},
+                        "schema_version": {"default": "2", "type": "string"},
                         "hits": {"items": {"$ref": "#/$defs/SearchHit"}, "type": "array"},
                         "next_cursor": {"anyOf": [{"type": "string"}, {"type": "null"}]},
                         "warnings": {"default": [], "items": {"$ref": "#/$defs/SourceWarning"}, "type": "array"},
@@ -357,15 +369,18 @@ Rendition ids from here can be passed to download_clip. Verify the license on th
                                 "third_party_content",
                                 "contractor_made",
                                 "music_rights",
+                                "ai_generated",
                             ],
                             "title": "Caveat",
                             "type": "string",
                         },
                         "Clip": {
                             "additionalProperties": False,
+                            "description": "One item: a video clip or a still image. duration_s is null for images.",
                             "properties": {
                                 "source": {"type": "string"},
                                 "clip_id": {"type": "string"},
+                                "media_type": {"$ref": "#/$defs/MediaType", "default": "video"},
                                 "origin": {"$ref": "#/$defs/Origin", "default": "builtin"},
                                 "unusable_reason": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": None},
                                 "title": {"type": "string"},
@@ -427,6 +442,7 @@ Rendition ids from here can be passed to download_clip. Verify the license on th
                             "title": "License",
                             "type": "object",
                         },
+                        "MediaType": {"enum": ["video", "image"], "title": "MediaType", "type": "string"},
                         "Origin": {"enum": ["builtin", "external"], "title": "Origin", "type": "string"},
                         "Rendition": {
                             "additionalProperties": False,
@@ -463,7 +479,7 @@ Rendition ids from here can be passed to download_clip. Verify the license on th
                     },
                     "additionalProperties": False,
                     "properties": {
-                        "schema_version": {"default": "1", "type": "string"},
+                        "schema_version": {"default": "2", "type": "string"},
                         "clip": {"$ref": "#/$defs/Clip"},
                         "renditions": {"items": {"$ref": "#/$defs/Rendition"}, "type": "array"},
                     },
@@ -504,6 +520,7 @@ license as reported by the source; verify it yourself before use.\
                                 "third_party_content",
                                 "contractor_made",
                                 "music_rights",
+                                "ai_generated",
                             ],
                             "title": "Caveat",
                             "type": "string",

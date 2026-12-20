@@ -17,11 +17,12 @@ from openfootage.config import Settings
 from openfootage.errors import ErrorCode, ProviderError
 from openfootage.http import HttpClient, HttpStatusError, host_allowed
 from openfootage.licenses import AttributionParts
-from openfootage.models import Clip, ClipDetails, Confidence, License, Rendition, RightsBasis
+from openfootage.models import Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
     PROTOCOL_VERSION,
     DownloadTarget,
     Paging,
+    ProviderFactory,
     ProviderInfo,
     ProviderPage,
     ProviderSearch,
@@ -206,6 +207,7 @@ class LocProvider:
         timeout_s=10.0,
         download_host_suffixes=MEDIA_HOSTS,
         clip_id_pattern=r"[a-z0-9][a-z0-9._-]{0,63}",
+        media_types=frozenset({MediaType.VIDEO}),
     )
 
     def __init__(self, http: HttpClient, settings: Settings) -> None:
@@ -328,3 +330,6 @@ class LocProvider:
             raise ProviderError(ErrorCode.RENDITION_NOT_FOUND, source=self.info.id, rendition=f"{rendition} (view-only item)")
         chosen = pick_rendition(details.renditions, rendition, source=self.info.id)
         return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
+
+
+PROVIDER: Final[ProviderFactory] = LocProvider

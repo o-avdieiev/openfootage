@@ -49,7 +49,7 @@ async def test_search_happy_path_hides_non_commercial_and_unknown() -> None:
     assert [h.clip_id for h in parsed.hits] == ["a1"]
     assert parsed.hidden.non_commercial == 1
     assert parsed.hidden.unknown_license == 1
-    assert parsed.schema_version == "1"
+    assert parsed.schema_version == "2"
 
 
 async def test_search_accepts_sources_as_json_list_and_filters() -> None:

@@ -16,11 +16,12 @@ from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
 from openfootage.http import HttpClient
 from openfootage.licenses import AttributionParts, strip_html
-from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, Rendition, RightsBasis
+from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
     PROTOCOL_VERSION,
     DownloadTarget,
     Paging,
+    ProviderFactory,
     ProviderInfo,
     ProviderPage,
     ProviderSearch,
@@ -189,6 +190,7 @@ class CommonsProvider:
         timeout_s=None,
         download_host_suffixes=("upload.wikimedia.org",),
         clip_id_pattern=r"[^#<>\[\]|{}/:\\\x00-\x1f]{1,240}",
+        media_types=frozenset({MediaType.VIDEO}),
     )
 
     def __init__(self, http: HttpClient, settings: Settings) -> None:
@@ -402,3 +404,6 @@ def _license(info: _ImageInfo, parts: AttributionParts) -> License:
     if info.meta("AttributionRequired").lower() == "true" and built.attribution_required is not True:
         built = built.model_copy(update={"attribution_required": True})
     return built
+
+
+PROVIDER: Final[ProviderFactory] = CommonsProvider
