@@ -186,6 +186,12 @@ class FakeProvider:
         return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
 
 
+class ImageOnlyFakeProvider(FakeProvider):
+    """FakeProvider with only an image lane (the Openverse/museum shape)."""
+
+    info: ClassVar[ProviderInfo] = FakeProvider.info.model_copy(update={"id": "fake_images", "media_types": frozenset({MediaType.IMAGE})})
+
+
 # --- keyed variants (exercise the API-key parts of the contract suite) ----------------------------------------------
 
 FAKE_KEY_ENV: Final = "OPENFOOTAGE_PEXELS_API_KEY"  # reuses a real key setting so the Settings path is exercised
