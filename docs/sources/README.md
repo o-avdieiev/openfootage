@@ -14,6 +14,7 @@ One page per source: terms of use, rate limits (with links), search and license 
 | `europeana` | [Europeana](europeana.md) | on with key (`OPENFOOTAGE_EUROPEANA_API_KEY`) | offset | 100 / 1,000 | `openbeelden.nl`, `filmportal.de` | Openbeelden and filmportal.de; per-item rights; records without a direct file are unusable. |
 | `nara` | [US National Archives Catalog](nara.md) | on with `OPENFOOTAGE_NARA_API_KEY` | page | 100 / 10,000 | `nara-media-001.s3.amazonaws.com` | API key by email; 10,000 queries per month; nothing cached (NARA terms). Not verified live yet. |
 | `dvids` | [DVIDS](dvids.md) | on with `OPENFOOTAGE_DVIDS_API_KEY` | page | 50 / 1,000 | `d34w7g4gy10iej.cloudfront.net` | US military and federal video; inferred US government work licence, downgraded by third-party credits. Past 1,000 results DVIDS silently repeats the last page, so the provider stops there. |
+| `openverse` | [Openverse](openverse.md) | on with `OPENFOOTAGE_OPENVERSE_CLIENT_ID` and `OPENFOOTAGE_OPENVERSE_CLIENT_SECRET` | page | 20 / 240 | `live.staticflickr.com`, `d1lfxha3ugu3d4.cloudfront.net` | Images only; registered OAuth client (anonymous: 10 searches a day); per-item CC licences, uploader-asserted except institutional sources. |
 
 The license rules for every source are summarised in [licensing-model.md](../licensing-model.md#per-source-mapping).
 
@@ -58,6 +59,7 @@ Facts about the upstream APIs that were open when each source was designed, and 
 | `dvids` | Missing or malformed key | verified: HTTP 403 with `{"errors": [...]}` bodies. See [dvids.md](dvids.md). |
 | `dvids` | Search `credit` shape, `files[].src` hosts, rights field in the asset JSON, `total_results` cap | open until checked with a key; both credit shapes handled; no rights field documented. |
 | `dvids` | Deep paging past 1,000 | documented (DVIDS repeats the last page); the provider never requests it. |
+| `openverse` | Registered-client limits, page size and depth; token error statuses; hosts beyond Flickr and Brooklyn Museum | open: recorded anonymously (3 requests); anonymous search limit 10/day and depth 240 verified from live headers. See [openverse.md](openverse.md). |
 
 ## Adding a source
 
