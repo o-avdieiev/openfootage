@@ -238,6 +238,34 @@ class TestNoaaOerContract(ProviderContract):
         page = await self.search_with(provider, respx_mock, body)
         assert page.clips[1].license.id == licenses.US_GOV_PD
 
+    @pytest.mark.parametrize(
+        "credit",
+        [
+            "NOAA Ocean Exploration and Ocean Exploration Trust",
+            "NOAA/Schmidt Ocean Institute",
+            "NOAA Ocean Exploration, Woods Hole Oceanographic Institution",
+            "Ocean Exploration Trust via NOAA Ocean Exploration",
+        ],
+    )
+    async def test_shared_noaa_credit_is_downgraded(self, provider: Provider, respx_mock: respx.MockRouter, credit: str) -> None:
+        body = load("search_octopus.json")
+        body["data"][1]["attributes"]["description"] += f" Video courtesy of {credit}."
+        page = await self.search_with(provider, respx_mock, body)
+        lic = page.clips[1].license
+        assert lic.id == licenses.GOV_HOSTED
+        assert lic.commercial_use is None
+        assert Caveat.THIRD_PARTY_CONTENT in lic.caveats
+
+    @pytest.mark.parametrize(
+        "credit",
+        ["NOAA Office of Ocean Exploration and Research", "NOAA/OER", "NOAA Okeanos Explorer Program, Mid-Cayman Rise 2011"],
+    )
+    async def test_federal_only_credit_stays_public_domain(self, provider: Provider, respx_mock: respx.MockRouter, credit: str) -> None:
+        body = load("search_octopus.json")
+        body["data"][1]["attributes"]["description"] += f" Video courtesy of {credit}."
+        page = await self.search_with(provider, respx_mock, body)
+        assert page.clips[1].license.id == licenses.US_GOV_PD
+
     @pytest.mark.parametrize("field", ["title", "description"])
     async def test_copyright_notice_is_unknown(self, provider: Provider, respx_mock: respx.MockRouter, field: str) -> None:
         body = load("search_octopus.json")

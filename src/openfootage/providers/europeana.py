@@ -138,14 +138,18 @@ def _restrictiveness(license_id: str, basis: RightsBasis) -> tuple[bool, bool, b
 
 
 def rights_license(uris: Sequence[str], parts: AttributionParts) -> License:
-    """Map a record's ``edm:rights`` URIs. Anything unrecognised makes the whole record unknown; otherwise the most
-    restrictive licence wins, so a permissive field never upgrades restrictive evidence."""
+    """Map a record's ``edm:rights`` URIs. The most restrictive licence wins, so a permissive field never upgrades
+    restrictive evidence: an NC or ND licence is kept even next to an unrecognised URI (``commercial_use=false`` is
+    stronger evidence than unknown); otherwise anything unrecognised makes the whole record unknown."""
     unique = list(dict.fromkeys(u.strip() for u in uris if u.strip()))
     statement = f"Europeana rights URIs differ: {', '.join(unique)}" if len(unique) > 1 else None
     mapped = [_map_rights(uri) for uri in unique]
-    if not unique or any(m is None for m in mapped):
-        return licenses.unknown_license(parts, source_statement=statement or (unique[0] if unique else None))
     candidates = [m for m in mapped if m is not None]
+    restrictive = [m for m in candidates if licenses.is_restrictive(m[0], m[1])]
+    if restrictive:
+        candidates = restrictive
+    elif not unique or len(candidates) < len(mapped):
+        return licenses.unknown_license(parts, source_statement=statement or (unique[0] if unique else None))
     license_id, basis, version = max(candidates, key=lambda m: _restrictiveness(m[0], m[1]))
     return licenses.build_license(
         license_id=license_id,

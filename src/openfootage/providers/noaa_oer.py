@@ -47,7 +47,15 @@ NO_MP4_REASON: Final = "no direct MP4 download (the ProRes master is only availa
 _DURATION_RE: Final = re.compile(r"\bfor (\d+) seconds?\b", re.IGNORECASE)
 _HEIGHT_RE: Final = re.compile(r"\b(\d{3,4})[PI]\b", re.IGNORECASE)
 _COURTESY_RE: Final = re.compile(r"\bcourtesy(?:\s+of)?\s*:?\s*([^\n.;]*)", re.IGNORECASE)
-_NOAA_RE: Final = re.compile(r"\bNOAA\b", re.IGNORECASE)
+_NOAA_RE: Final = re.compile(
+    r"\b(?:NOAA|OER|NCEI|National Oceanic and Atmospheric Administration|Okeanos Explorer|Office of Ocean Exploration"
+    r"|National Marine Sanctuar(?:y|ies)|BOEM|Bureau of Ocean Energy Management|USGS|U\.\s?S\. Geological Survey)\b",
+    re.IGNORECASE,
+)
+# Agency names that contain a separator word, protected before a credit is split into parties.
+_NOAA_PHRASE_RE: Final = re.compile(r"\bOcean Exploration and Research\b", re.IGNORECASE)
+_PARTY_SPLIT_RE: Final = re.compile(r"\s*(?:/|,|;|&|\+|\band\b|\bwith\b|\bplus\b|\bvia\b)\s*", re.IGNORECASE)
+_YEAR_RE: Final = re.compile(r"\b(?:19|20)\d{2}\b")
 _LUCENE_SPECIAL_RE: Final = re.compile(r'([+\-&|!(){}\[\]^"~*?:\\/])')
 
 
@@ -111,10 +119,20 @@ def mp4_height(formats: Sequence[str]) -> int | None:
     return None
 
 
+def _is_partner_credit(credit: str) -> bool:
+    """A credit naming any party that is not NOAA (or a federal ocean agency). Every party must be federal: a shared
+    credit such as ``NOAA Ocean Exploration and Ocean Exploration Trust`` is partner footage. Only an expedition label
+    after the first party (``NOAA Ocean Exploration, Gulf of Mexico 2014``, recognised by its year) is not a party."""
+    parties = [p for p in _PARTY_SPLIT_RE.split(_NOAA_PHRASE_RE.sub("OER", credit)) if p.strip(" .")]
+    if not parties:
+        return False
+    return any(not _NOAA_RE.search(p) and (i == 0 or not _YEAR_RE.search(p)) for i, p in enumerate(parties))
+
+
 def _partner_credits(text: str | None) -> list[str]:
-    """``courtesy (of) ...`` credits that do not name NOAA: another party supplied the footage."""
+    """``courtesy (of) ...`` credits that name a party other than NOAA: another party supplied the footage."""
     credits = (_clean(match) for match in _COURTESY_RE.findall(text or ""))
-    return [credit for credit in credits if credit and not _NOAA_RE.search(credit)]
+    return [credit for credit in credits if credit and _is_partner_credit(credit)]
 
 
 class NoaaOerProvider:

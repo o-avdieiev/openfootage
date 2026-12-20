@@ -76,6 +76,11 @@ asset JSON carries any rights field; if so, add it as per-item evidence.
     Brigade, Wing, Fleet, Command, …), service members (Soldiers, Sailors, Airmen, Guardians), or a ship prefix, and no
     company or institution word (Inc, LLC, Productions, Films, Studios, Records, University, News, …).
     "Courtesy photo/video" without a government name is third-party.
+  - Allied, foreign and multinational bodies share the branch words ("Royal Australian Navy", "Japan Ground
+    Self-Defense Force", "NATO Allied Air Command"), so a credit, `unit_name` or courtesy part with a foreign marker
+    (Royal, HMS/HMAS, British, Japanese, Self-Defense, Korean, NATO, Allied, Multinational, Ministry, a nationality
+    adjective, …) is `third_party_content` and is named in the credit line. A name that starts with `U.S.`/`US…`/
+    `United States` ("U.S. Forces Japan", "USS …") stays a US unit.
   - Either caveat turns the licence into `LicenseRef-openfootage-gov-hosted` (basis `agency-policy`, commercial use
     unknown, confidence `inferred`); the credit line then names the flagged credit or the courtesy party and never says
     "public domain".

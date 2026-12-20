@@ -189,6 +189,9 @@ def test_no_rights_is_unknown() -> None:
         (["http://creativecommons.org/licenses/by-sa/4.0/", "http://creativecommons.org/licenses/by-nc/4.0/"], "CC-BY-NC-4.0"),
         (["http://creativecommons.org/publicdomain/zero/1.0/", "http://creativecommons.org/licenses/by/4.0/"], "CC-BY-4.0"),
         (["http://creativecommons.org/publicdomain/mark/1.0/", "http://rightsstatements.org/vocab/InC/1.0/"], UNKNOWN),
+        # Known NC/ND evidence is kept next to an unrecognised URI: commercial_use=false beats unknown.
+        (["http://creativecommons.org/licenses/by-nc/4.0/", "http://rightsstatements.org/vocab/InC/1.0/"], "CC-BY-NC-4.0"),
+        (["http://creativecommons.org/licenses/by-nd/4.0/", "http://www.europeana.eu/rights/unknown/"], "CC-BY-ND-4.0"),
     ],
 )
 def test_more_restrictive_rights_win(uris: list[str], expected: str) -> None:
@@ -197,6 +200,12 @@ def test_more_restrictive_rights_win(uris: list[str], expected: str) -> None:
         assert lic.id == expected
         assert lic.source_statement is not None
         assert "differ" in lic.source_statement
+
+
+def test_restrictive_rights_next_to_unknown_never_become_commercial() -> None:
+    lic = rights_license(["http://rightsstatements.org/vocab/InC/1.0/", "http://creativecommons.org/licenses/by-nc-sa/4.0/"], PARTS)
+    assert lic.commercial_use is False
+    assert lic.share_alike is True
 
 
 def test_duplicate_rights_are_not_a_mismatch() -> None:

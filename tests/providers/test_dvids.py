@@ -361,6 +361,12 @@ def _record(**fields: Any) -> dict[str, Any]:  # noqa: ANN401
         (_record(unit_name="Reuters"), Caveat.THIRD_PARTY_CONTENT),
         (_record(short_description="Courtesy video. Soldiers train."), Caveat.THIRD_PARTY_CONTENT),
         (_record(short_description="Courtesy of the U.S. Army and Acme Productions."), Caveat.THIRD_PARTY_CONTENT),
+        # Allied militaries share branch words with US units but are never US government works.
+        (_record(short_description="Footage courtesy of the Royal Australian Navy."), Caveat.THIRD_PARTY_CONTENT),
+        (_record(short_description="Courtesy of Japan Ground Self-Defense Force."), Caveat.THIRD_PARTY_CONTENT),
+        (_record(short_description="Courtesy of the U.S. Navy and British Army."), Caveat.THIRD_PARTY_CONTENT),
+        (_record(unit_name="NATO Allied Air Command"), Caveat.THIRD_PARTY_CONTENT),
+        (_record(credit=[{"name": "Royal Netherlands Army", "rank": ""}]), Caveat.THIRD_PARTY_CONTENT),
     ],
 )
 def test_third_party_evidence_downgrades(record: dict[str, Any], caveat: Caveat) -> None:
@@ -393,6 +399,12 @@ def test_copyright_notice_makes_unknown(field: str) -> None:
     assert "©" in lic.source_statement
 
 
+def test_foreign_unit_is_credited_in_attribution() -> None:
+    lic = _clip_license(_record(unit_name="Royal Canadian Air Force"))
+    assert lic.id == licenses.GOV_HOSTED
+    assert "Royal Canadian Air Force" in lic.attribution_text
+
+
 def test_negated_copyright_keeps_us_gov() -> None:
     lic = _clip_license(_record(short_description="This work is not protected by copyright in the United States."))
     assert lic.id == licenses.US_GOV_PD
@@ -404,6 +416,13 @@ def test_courtesy_segments_helper() -> None:
     assert dvids.is_government_credit("U.S. Air Force")
     assert dvids.is_government_credit("Department of War")
     assert not dvids.is_government_credit("Acme Films")
+    assert not dvids.is_government_credit("Royal Air Force")
+    assert not dvids.is_government_credit("Republic of Korea Army")
+    assert dvids.is_foreign_credit("Royal Air Force")
+    assert not dvids.is_foreign_credit("U.S. Army Band")
+    assert not dvids.is_foreign_credit(None)
+    assert not dvids.is_foreign_credit("U.S. Forces Japan")
+    assert not dvids.is_foreign_credit("USS Ronald Reagan (CVN 76)")
 
 
 def _golden_cases() -> list[Path]:

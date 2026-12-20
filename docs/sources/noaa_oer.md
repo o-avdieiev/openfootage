@@ -52,8 +52,13 @@ facet on 2026-12-19.
   - `parentIdentifier` not starting with `gov.noaa.ncei.oer` (a collection other than an OER cruise) → caveat
     `third_party_content`, which switches the id to `gov-hosted` (basis `agency-policy`, attribution required,
     commercial use unknown, confidence capped at `inferred`).
-  - a `courtesy (of) ...` credit in the description that does not name NOAA → `third_party_content` as above, and the
-    credit names that party (`courtesy Ocean Exploration Trust, via NOAA Ocean Exploration`).
+  - a `courtesy (of) ...` credit in the description that names any party other than NOAA → `third_party_content` as
+    above, and the credit names that party (`courtesy Ocean Exploration Trust, via NOAA Ocean Exploration`). The
+    credit is split into parties on `/ , ; & +` and "and"/"with"/"via"; every party must name NOAA (or OER, NCEI,
+    Okeanos Explorer, National Marine Sanctuaries, BOEM, USGS), so a shared credit such as "NOAA Ocean Exploration and
+    Ocean Exploration Trust" is partner footage. Only an expedition label after the first party, recognised by its
+    year ("NOAA Ocean Exploration, Gulf of Mexico 2014"), is not a party; "Office of Ocean Exploration and Research"
+    is kept whole.
   - a copyright notice (`©`, `(c) <year>`, "copyright" not negated) in the title or description → unknown licence,
     per the media kit.
 - The plan named `internalParentIdentifier` as well, but live it is always an internal UUID, so only

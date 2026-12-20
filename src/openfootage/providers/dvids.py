@@ -65,6 +65,21 @@ _NON_GOV_RE: Final = re.compile(
     r"|Foundation|University|College|Museum|Network|News|TV|Broadcasting)\b",
     re.IGNORECASE,
 )
+# Allied and partner militaries also publish on DVIDS (multinational exercises, NATO commands). Their units share the
+# branch words above ("Royal Australian Navy", "Japan Ground Self-Defense Force"), but their footage is not a US
+# government work, so a foreign or multinational marker makes a credit or unit third-party.
+_FOREIGN_RE: Final = re.compile(
+    r"\b(?:Royal|His Majesty'?s|Her Majesty'?s|HMS|HMAS|HMCS|HMNZS|British|UK|Australian?|Canadian|Canada|New Zealand"
+    r"|Japan(?:ese)?|JGSDF|JMSDF|JASDF|Self-Defen[cs]e|(?:South )?Korean?|ROK|Republic of|Philippines?|Philippine|Thai"
+    r"|Indonesian|Malaysian|Singapore|Taiwan(?:ese)?|Indian|Pakistani|German|Bundeswehr|French|Italian|Spanish|Polish"
+    r"|Dutch|Netherlands|Belgian|Norwegian|Danish|Swedish|Finnish|Estonian|Latvian|Lithuanian|Romanian|Bulgarian"
+    r"|Hungarian|Czech|Slovak|Slovenian|Croatian|Albanian|Greek|Hellenic|Turkish|Ukrainian|Georgian|Israeli|Jordanian"
+    r"|Saudi|Emirati|UAE|Qatari|Kuwaiti|Bahraini|Omani|Egyptian|Moroccan|Tunisian|Kenyan|Nigerian|Ghanaian|Mexican"
+    r"|Brazilian|Chilean|Colombian|Peruvian|Argentine|Mongolian|Vietnamese|Iraqi|Afghan|NATO|Allied|Multinational"
+    r"|Coalition|Ministry|Armed Forces of|Bundes\w*|Armée|Marine Nationale)\b",
+    re.IGNORECASE,
+)
+_US_PREFIX_RE: Final = re.compile(r"(?:(?i:the)\s+)?(?:U\.\s?S\.?|US[A-Z]{0,3}|United States)\b")
 _COPYRIGHT_POS_RE: Final = re.compile(r"©|\(c\)\s*\d{4}|\bcopyright", re.IGNORECASE)
 _CONTAINERS: Final = {"video/mp4": "mp4", "video/quicktime": "mov", "video/x-m4v": "m4v", "video/webm": "webm"}
 _EXTENSIONS: Final = frozenset({"mp4", "mov", "m4v", "webm"})
@@ -131,7 +146,14 @@ def courtesy_segments(text: str | None) -> list[str]:
 
 def is_government_credit(token: str) -> bool:
     """A credit token that names a US government body or service member, and no company or institution."""
-    return _GOV_RE.search(token) is not None and _NON_GOV_RE.search(token) is None
+    return _GOV_RE.search(token) is not None and _NON_GOV_RE.search(token) is None and not is_foreign_credit(token)
+
+
+def is_foreign_credit(text: str | None) -> bool:
+    """A credit or unit naming an allied, foreign or multinational body (never a US government work). A name that
+    starts with a US marker ("U.S. Forces Japan", "USS Ronald Reagan") is a US unit stationed abroad."""
+    name = (text or "").strip()
+    return bool(name) and _US_PREFIX_RE.match(name) is None and _FOREIGN_RE.search(name) is not None
 
 
 def _third_party_courtesy(segments: Iterable[str]) -> str | None:
@@ -249,10 +271,12 @@ class DvidsProvider:
         courtesy = [segment for text in texts for segment in courtesy_segments(text)]
         caveats = set(_BASE_CAVEATS) | licenses.credit_caveats([*credits, item.unit_name, *courtesy])
         third_party = _third_party_courtesy(courtesy)
-        if third_party is not None:
+        foreign = [c for c in (*credits, item.unit_name) if c and is_foreign_credit(c)]
+        if third_party is not None or foreign:
             caveats.add(Caveat.THIRD_PARTY_CONTENT)
         # Credit the party that triggered a downgrade (a flagged credit, else the courtesy segment), not the uploader.
-        flagged = next((c for c in credits if licenses.credit_caveats([c])), None)
+        flagged = next((c for c in credits if licenses.credit_caveats([c]) or is_foreign_credit(c)), None)
+        flagged = flagged or (_clean(item.unit_name) if item.unit_name in foreign else None)
         author = flagged or (third_party[:COURTESY_AUTHOR_MAX] if third_party else author)
         parts = AttributionParts(title=title, author=author, source_name=SOURCE_NAME, page_url=page_url)
         notice = next((text for text in texts if licenses.has_copyright_notice(text)), None)

@@ -55,8 +55,10 @@ Per item, from `rights[0]` in search and from every aggregation's `edmRights` pl
 | `creativecommons.org/licenses/by-nc*/…`, `by-nd/…` | the matching CC id | NC: no; ND: no derivatives |
 | `rightsstatements.org/vocab/*` (InC, NoC-NC, NoC-US, CNE, …), anything else | unknown | unknown |
 
-Restrictive evidence always wins: if a record carries several different rights URIs, any unrecognised one makes the
-license unknown, otherwise the most restrictive one is used, and `source_statement` lists them all. Attribution uses
+Restrictive evidence always wins: if a record carries several different rights URIs, an NC or ND licence among them
+is used as is (the most restrictive one, even next to an unrecognised URI, because `commercial_use=false` is stronger
+evidence than unknown); otherwise any unrecognised URI makes the license unknown, else the most restrictive one is
+used. `source_statement` lists them all. Attribution uses
 TASL with the first (English) `dcCreator`, else the data provider. Search uses `reusability=open`, so most hits are
 CC0, PDM, CC BY or CC BY-SA.
 
@@ -72,6 +74,11 @@ Download hosts: `openbeelden.nl`, `filmportal.de` (both verified live serving MP
 recorded fixture.
 
 ## Open items
+
+- rightsstatements.org NoC-US is mapped to unknown here (unlike Internet Archive's `rs-noc-us`): Europeana's providers
+  are European archives, and "no copyright in the United States" says nothing about use elsewhere.
+- Links to YouTube, Vimeo or any other page that is not a direct file on an allowlisted host give
+  `unusable_reason` "no direct file" (fixture `search_unusable.json`).
 
 - Other EU archives that serve direct files through Europeana (for example `polimedia.upv.es`) are not allowlisted.
 - Europeana's cursor-based paging (beyond 1,000 results) is not used.
