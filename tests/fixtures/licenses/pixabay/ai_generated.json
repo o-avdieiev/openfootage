@@ -1,0 +1,69 @@
+{
+  "note": "synthetic variant of recorded search_ocean_waves.json hit 3: isAiGenerated=true, no user",
+  "input": {
+    "id": 348904,
+    "pageURL": "https://pixabay.com/videos/id-348904/",
+    "type": "film",
+    "tags": "wave, rock, horizon, ocean, sun, beach, sea, shore, coast, coastline, stone, seascape, sunset, peaceful, foam, cliff, shoreline, island, splash, rock texture",
+    "duration": 42,
+    "videos": {
+      "large": {
+        "url": "https://cdn.pixabay.com/video/2026/04/25/348904_large.mp4",
+        "width": 3840,
+        "height": 2160,
+        "size": 97589129,
+        "thumbnail": "https://cdn.pixabay.com/video/2026/04/25/348904_large.jpg"
+      },
+      "medium": {
+        "url": "https://cdn.pixabay.com/video/2026/04/25/348904_medium.mp4",
+        "width": 2560,
+        "height": 1440,
+        "size": 49986908,
+        "thumbnail": "https://cdn.pixabay.com/video/2026/04/25/348904_medium.jpg"
+      },
+      "small": {
+        "url": "https://cdn.pixabay.com/video/2026/04/25/348904_small.mp4",
+        "width": 1920,
+        "height": 1080,
+        "size": 32488355,
+        "thumbnail": "https://cdn.pixabay.com/video/2026/04/25/348904_small.jpg"
+      },
+      "tiny": {
+        "url": "https://cdn.pixabay.com/video/2026/04/25/348904_tiny.mp4",
+        "width": 1280,
+        "height": 720,
+        "size": 13785855,
+        "thumbnail": "https://cdn.pixabay.com/video/2026/04/25/348904_tiny.jpg"
+      }
+    },
+    "user_id": 34815979,
+    "noAiTraining": false,
+    "isAiGenerated": true,
+    "isGRated": true,
+    "isLowQuality": false,
+    "userURL": "https://pixabay.com/users/34815979/",
+    "name": "wave, rock, horizon",
+    "heading": "Sunset waves between coastal rocks Video",
+    "description": "Gentle ocean waves wash between rocky shores beneath a glowing sunset."
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-pixabay-content-license",
+    "url": "https://pixabay.com/service/license-summary/",
+    "version": null,
+    "basis": "platform-license",
+    "confidence": "source-default",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [
+      "publicity_likeness",
+      "no_endorsement",
+      "trademark_insignia"
+    ],
+    "attribution_text": "\"Sunset waves between coastal rocks\" — courtesy Pixabay (Pixabay Content License). Source: https://pixabay.com/videos/id-348904/",
+    "alternatives": [],
+    "source_statement": "Pixabay Content License: free commercial use; no standalone redistribution or sale, no trademark use on goods, no deceptive or offensive use of depicted people. Pixabay marks this video as AI-generated."
+  }
+}

@@ -1,3 +1,5 @@
+import json
+
 import httpx
 import pytest
 import respx
@@ -9,7 +11,7 @@ from openfootage.http import HttpClient
 from openfootage.models import Clip
 from openfootage.providers.base import Provider, ProviderPage
 from tests.providers.contract import ProviderContract
-from tests.providers.fake_provider import API, FakeProvider
+from tests.providers.fake_provider import API, FakeProvider, KeyedHeaderPostFakeProvider, KeyedQueryFakeProvider
 
 ITEMS: list[JsonValue] = [
     {"id": "clip-1", "title": "Saturn V launch", "license": "cc-zero", "duration": 30.0, "height": 1080},
@@ -91,6 +93,40 @@ class TestFakeProviderContract(ProviderContract):
         with pytest.raises(OpenFootageError) as exc:
             await provider.resolve_download(clip_id, "8k.mov")
         assert exc.value.code is ErrorCode.RENDITION_NOT_FOUND
+
+
+TEST_KEY = "fake-test-key-0123456789"
+
+
+class TestKeyedQueryFakeProviderContract(TestFakeProviderContract):
+    """A query-parameter key: the whole contract suite plus the API-key checks."""
+
+    def make_provider(self, http: HttpClient, settings: Settings) -> Provider:
+        return KeyedQueryFakeProvider(http, settings)
+
+    def settings(self) -> Settings:
+        return Settings(pexels_api_key=TEST_KEY)  # type: ignore[arg-type]  # pydantic coerces str to SecretStr
+
+    async def test_forbidden_is_also_rejected(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        self.route_search(respx_mock, httpx.Response(403))
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.search(self.request(provider.info))
+        assert exc.value.code is ErrorCode.API_KEY_REJECTED
+
+
+class TestKeyedHeaderPostFakeProviderContract(TestKeyedQueryFakeProviderContract):
+    """A header key and a POST search: exercises ``search_method`` and ``native_params``."""
+
+    search_method = "POST"
+
+    def make_provider(self, http: HttpClient, settings: Settings) -> Provider:
+        return KeyedHeaderPostFakeProvider(http, settings)
+
+    def route_search(self, respx_mock: respx.MockRouter, response: httpx.Response) -> respx.Route:
+        return respx_mock.post(f"{API}/search").mock(return_value=response)
+
+    def native_params(self, request: httpx.Request) -> dict[str, str]:
+        return {name: str(value) for name, value in json.loads(request.content).items()}
 
 
 def test_provider_page_rejects_more_clips_than_native(provider_clip: Clip) -> None:

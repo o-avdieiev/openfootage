@@ -1,0 +1,22 @@
+{
+  "input": {
+    "fixture": "tests/fixtures/europeana/record_filmportal_pdm.json",
+    "clip_id": "08626~1037479000000172089"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-pd-mark",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "version": "1.0",
+    "basis": "pd-mark",
+    "confidence": "explicit-per-item",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Messter-Woche Nr. 6\" — courtesy Federal Archives of Germany, via Europeana (Public Domain Mark 1.0). Source: https://www.europeana.eu/item/08626/1037479000000172089",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

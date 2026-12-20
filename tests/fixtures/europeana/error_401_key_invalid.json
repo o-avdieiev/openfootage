@@ -1,0 +1,7 @@
+{
+ "apikey": "badkey123",
+ "success": false,
+ "error": "API key is invalid",
+ "message": "Please register for an API key",
+ "code": "401_key_invalid"
+}

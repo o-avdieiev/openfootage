@@ -8,6 +8,12 @@ One page per source: terms of use, rate limits (with links), search and license 
 | `commons` | [Wikimedia Commons](commons.md) | on | offset | 50 / 10,000 | `upload.wikimedia.org` | Per-file licenses; duration and size known in search. |
 | `internet_archive` | [Internet Archive](internet_archive.md) | on | page | 100 / 10,000 | `archive.org` and its subdomains (downloads redirect to `dnNNN.us.archive.org`) | Prelinger, FedFlix, usgovfilms and nasa collections only; no resolution in search. |
 | `loc` | [Library of Congress](loc.md) | off | page | 100 / 100,000 | `tile.loc.gov` | Licenses are unknown in search; 20 requests per minute. Enable with `OPENFOOTAGE_ENABLED_SOURCES`. |
+| `pexels` | [Pexels](pexels.md) | on with `OPENFOOTAGE_PEXELS_API_KEY` | page | 80 / none documented | `videos.pexels.com` | Needs a free key (new key issuance paused as of 2026-12-19); built from the API docs, not yet verified live. |
+| `pixabay` | [Pixabay](pixabay.md) | on with `OPENFOOTAGE_PIXABAY_API_KEY` | page | 200 / 500 | `cdn.pixabay.com` | Pixabay Content License for every upload; responses cached 24 h; 100 requests per minute. |
+| `noaa_oer` | [NOAA Ocean Exploration video](noaa_oer.md) | on | offset | 100 / 10,000 | `ncei.noaa.gov`, `nodc.noaa.gov` (`data.nodc.noaa.gov` redirects to `www.ncei.noaa.gov`) | POST-only search; 360p MP4 downloads only (ProRes masters need a portal order). |
+| `europeana` | [Europeana](europeana.md) | on with key (`OPENFOOTAGE_EUROPEANA_API_KEY`) | offset | 100 / 1,000 | `openbeelden.nl`, `filmportal.de` | Openbeelden and filmportal.de; per-item rights; records without a direct file are unusable. |
+| `nara` | [US National Archives Catalog](nara.md) | on with `OPENFOOTAGE_NARA_API_KEY` | page | 100 / 10,000 | `nara-media-001.s3.amazonaws.com` | API key by email; 10,000 queries per month; nothing cached (NARA terms). Not verified live yet. |
+| `dvids` | [DVIDS](dvids.md) | on with `OPENFOOTAGE_DVIDS_API_KEY` | page | 50 / 1,000 | `d34w7g4gy10iej.cloudfront.net` | US military and federal video; inferred US government work licence, downgraded by third-party credits. Past 1,000 results DVIDS silently repeats the last page, so the provider stops there. |
 
 The license rules for every source are summarised in [licensing-model.md](../licensing-model.md#per-source-mapping).
 
@@ -36,6 +42,22 @@ Facts about the upstream APIs that were open when each source was designed, and 
 | `loc` | Media hosts and the shape of `resources[].files` | verified: files and thumbnails are on `tile.loc.gov` (the only allowlisted host); `files` is a list of lists on the item endpoint. |
 | `loc` | Largest page size | 100 kept (responses offer 25/50/100/150; docs allow up to 1,000). |
 | `loc` | Rights of Paper Print films | only a collection-level statement, not an item-level determination → unknown license, statement kept in `source_statement`. This is one reason `loc` is off by default. |
+| `pexels` | API path, bad-key status and body, deep-paging cap, `size` on portrait videos, download hosts | open: built from the API docs, no live request yet (new key issuance paused). Fixtures are synthetic. See [pexels.md](pexels.md). |
+| `pixabay` | Endpoint, `key` parameter, details by `id` | verified live. See [pixabay.md](pixabay.md). |
+| `pixabay` | Download host, `totalHits` cap 500, `per_page` minimum 3, `q` maximum 100 characters | verified: every media URL on `cdn.pixabay.com`; out-of-range pages and limits give HTTP 400 text bodies. |
+| `pixabay` | Bad key | verified: HTTP 400 `text/plain` `[ERROR 400] Invalid or missing API key`. |
+| `pixabay` | `isAiGenerated` field | seen live, undocumented; noted in `source_statement`, no change to the flags. |
+| `noaa_oer` | POST-only search, `meta.total`, deep-paging cap | verified: `offset + max` ≤ 10,000, past it HTTP 500 (never requested). See [noaa_oer.md](noaa_oer.md). |
+| `noaa_oer` | Details of an unknown id; download host | verified: HTTP 500 with an `errors` body → `upstream_error`; `data.nodc.noaa.gov` 301 → `www.ncei.noaa.gov`. |
+| `noaa_oer` | Partner collections and courtesy credits | rules implemented and covered by synthetic goldens; none seen in ~300 sampled granules. |
+| `europeana` | Deep paging | verified: `start + rows - 1` ≤ 1,000, beyond it HTTP 400 → `deep_paging_limit`. See [europeana.md](europeana.md). |
+| `europeana` | Direct-file hosts | verified: `openbeelden.nl` and `filmportal.de` serve MP4 over HTTPS; YouTube/Vimeo links and other hosts are unusable. |
+| `europeana` | Rights URIs per record | search uses `rights`, details every `edmRights` and the file's `webResourceEdmRights`; the most restrictive wins. |
+| `nara` | Response shape, record fields, video extensions, media host | open: from the swagger document only; fixtures are constructed. See [nara.md](nara.md). |
+| `nara` | Bad-key and over-quota answers | partly verified: without a valid key the API path answers the HTML page with HTTP 200 (→ `api_key_rejected`); JSON 401/403/429 unverified. |
+| `dvids` | Missing or malformed key | verified: HTTP 403 with `{"errors": [...]}` bodies. See [dvids.md](dvids.md). |
+| `dvids` | Search `credit` shape, `files[].src` hosts, rights field in the asset JSON, `total_results` cap | open until checked with a key; both credit shapes handled; no rights field documented. |
+| `dvids` | Deep paging past 1,000 | documented (DVIDS repeats the last page); the provider never requests it. |
 
 ## Adding a source
 

@@ -1,0 +1,7 @@
+{
+ "apikey": "REDACTED",
+ "success": false,
+ "error": "It is not possible to paginate beyond the first 1000 search results. Please use cursor-based pagination instead",
+ "message": "It is not possible to paginate beyond the first 1000 search results. Please use cursor-based pagination instead",
+ "code": "400-SL"
+}

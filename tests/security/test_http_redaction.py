@@ -39,3 +39,23 @@ async def test_redacted_in_exception_message(respx_mock: respx.MockRouter) -> No
     assert "TOPSECRET" not in exc.value.model_message()
     assert "TOPSECRET" not in str(exc.value)
     assert "REDACTED" in exc.value.model_message()
+
+
+async def test_httpx_library_log_is_redacted(respx_mock: respx.MockRouter, caplog: pytest.LogCaptureFixture) -> None:
+    """httpx logs full request URLs at INFO; a host app that enables INFO must still never see a query key."""
+    respx_mock.get("https://api.example.org/search").respond(200, json={})
+    caplog.set_level(logging.DEBUG)
+    http = _http()
+    await http.get_json("p", POLITE, "https://api.example.org/search", params={"wskey": "QUERYSECRET", "q": "moon"})
+    assert any(record.name == "httpx" for record in caplog.records)
+    assert "QUERYSECRET" not in caplog.text
+    assert "wskey=REDACTED" in caplog.text
+
+
+def test_library_log_redaction_is_installed_once() -> None:
+    from openfootage.redact import HTTP_LIBRARY_LOGGERS, RedactingFilter, install_library_log_redaction
+
+    install_library_log_redaction()
+    install_library_log_redaction()
+    for name in HTTP_LIBRARY_LOGGERS:
+        assert sum(isinstance(f, RedactingFilter) for f in logging.getLogger(name).filters) == 1

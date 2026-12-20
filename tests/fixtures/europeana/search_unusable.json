@@ -1,0 +1,138 @@
+{
+ "apikey": "REDACTED",
+ "success": true,
+ "itemsCount": 4,
+ "totalResults": 4,
+ "items": [
+  {
+   "id": "/08614/cat43039",
+   "type": "VIDEO",
+   "title": [
+    "A Freight Train Drama",
+    "Een Misdadig plan verijdeld"
+   ],
+   "dcTitleLangAware": {
+    "nl": [
+     "A Freight Train Drama"
+    ]
+   },
+   "dcCreator": [
+    "Unknown"
+   ],
+   "dcCreatorLangAware": {
+    "def": [
+     "Unknown"
+    ]
+   },
+   "dataProvider": [
+    "EYE Film Museum"
+   ],
+   "rights": [
+    "http://creativecommons.org/publicdomain/mark/1.0/"
+   ],
+   "edmIsShownBy": [
+    "https://youtu.be/3I5uLVrfsQs"
+   ],
+   "edmPreview": [
+    "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fefgthumbnails.eyefilm.nl%2Fcat43039.jpg&type=VIDEO"
+   ],
+   "year": [
+    "1912"
+   ],
+   "guid": "https://www.europeana.eu/item/08614/cat43039?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+  },
+  {
+   "id": "/08630/1037479000000493042",
+   "type": "VIDEO",
+   "title": [
+    "Regele Ferdinand la vanatoare de ursi"
+   ],
+   "dcTitleLangAware": {
+    "ro": [
+     "Regele Ferdinand la vanatoare de ursi"
+    ]
+   },
+   "dcCreator": [
+    "[Moldoveanu], [Gheorghe]"
+   ],
+   "dcCreatorLangAware": {
+    "def": [
+     "[Moldoveanu], [Gheorghe]"
+    ]
+   },
+   "dataProvider": [
+    "Romanian National Film Archive"
+   ],
+   "rights": [
+    "http://creativecommons.org/publicdomain/mark/1.0/"
+   ],
+   "edmIsShownBy": [
+    "https://vimeo.com/551450472"
+   ],
+   "edmPreview": [
+    "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fi.vimeocdn.com%2Fvideo%2F1139413508.jpg&type=VIDEO"
+   ],
+   "year": [
+    "1924"
+   ],
+   "guid": "https://www.europeana.eu/item/08630/1037479000000493042?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+  },
+  {
+   "title": [
+    "record without an id"
+   ]
+  },
+  {
+   "id": "/2051906/data_euscreenXL_https___www_openbeelden_nl_media_81607",
+   "type": "VIDEO",
+   "title": [
+    "In bedrijf stellen van een nieuwe watermolen",
+    "Putting into use of a new water mill",
+    "Commissioning of a new watermill",
+    "Weeknummer 34-50",
+    "Week number 34-50"
+   ],
+   "dcTitleLangAware": {
+    "en": [
+     "Putting into use of a new water mill",
+     "Commissioning of a new watermill"
+    ],
+    "nl": [
+     "In bedrijf stellen van een nieuwe watermolen"
+    ]
+   },
+   "dcCreator": [
+    "Polygoon-Profilti (producer)",
+    "Netherlands Institute for Sound and Vision (curator)",
+    "Polygoon-Profilti (producent)",
+    "Nederlands Instituut voor Beeld en Geluid (beheerder)"
+   ],
+   "dcCreatorLangAware": {
+    "en": [
+     "Polygoon-Profilti (producer)",
+     "Netherlands Institute for Sound and Vision (curator)"
+    ],
+    "nl": [
+     "Polygoon-Profilti (producent)",
+     "Nederlands Instituut voor Beeld en Geluid (beheerder)"
+    ]
+   },
+   "dataProvider": [
+    "Netherlands Institute for Sound & Vision"
+   ],
+   "rights": [
+    "http://creativecommons.org/publicdomain/mark/1.0/"
+   ],
+   "edmIsShownBy": [
+    "https://www.openbeelden.nl/files/81/81621.81606.WEEKNUMMER345-HRE0000D1D5.mp4"
+   ],
+   "edmIsShownAt": [
+    "https://www.openbeelden.nl/media/81607"
+   ],
+   "edmPreview": [
+    "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.openbeelden.nl%2Fimages%2F604051%2FIn_bedrijf_stellen_van_een_nieuwe_watermolen_%25280_21%2529.png&type=VIDEO"
+   ],
+   "guid": "https://www.europeana.eu/item/2051906/data_euscreenXL_https___www_openbeelden_nl_media_81607?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+  }
+ ]
+}

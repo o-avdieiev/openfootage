@@ -1,0 +1,71 @@
+{
+  "body": {
+    "hits": {
+      "total": {
+        "value": 1,
+        "relation": "eq"
+      },
+      "max_score": 12.5,
+      "hits": [
+        {
+          "_index": "records",
+          "_id": "100000001",
+          "_score": 12.5,
+          "_source": {
+            "record": {
+              "naId": 100000001,
+              "title": "Army Signal Corps footage of a field hospital",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Moving Images"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Army. Office of the Chief Signal Officer. 1917-1964",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 305255
+                }
+              ],
+              "productionDates": [
+                {
+                  "logicalDate": "1945-06-12",
+                  "year": 1945,
+                  "month": 6,
+                  "day": 12
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description of army signal corps footage of a field hospital.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000001-1",
+                  "objectType": "Video (.mp4)",
+                  "objectFilename": "100000001.mp4",
+                  "objectFileSize": 734003200,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000001/100000001.mp4",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000001.jpg"
+                },
+                {
+                  "objectId": "100000001-2",
+                  "objectType": "Image (JPG)",
+                  "objectFilename": "100000001.jpg",
+                  "objectFileSize": 20000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/images/100000001.jpg"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

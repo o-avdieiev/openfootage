@@ -5,6 +5,7 @@ third-party providers can import this module to run the same checks. Hooks insta
 own recorded fixtures, so the suite never touches the network.
 """
 
+import logging
 import time
 from abc import ABC, abstractmethod
 from typing import ClassVar, Final
@@ -29,6 +30,7 @@ from openfootage.providers.base import (
     ProviderSearch,
     validate_clip_id,
 )
+from openfootage.redact import redact_url
 
 TRAVERSAL_SAMPLES: Final = (".", "..", "../x", "a/b", "\\x", "%2e%2e", "a\x00b", "x" * 1024)
 _DOWNGRADE: Final = frozenset({Caveat.THIRD_PARTY_CONTENT, Caveat.CONTRACTOR_MADE})
@@ -78,13 +80,36 @@ class ProviderContract(ABC):
         """The response the source gives past its deep-paging cap, or ``None`` if it has no cap."""
         return None
 
+    #: HTTP method of the provider's search requests (``"POST"`` for JSON-body search APIs).
+    search_method: ClassVar[str] = "GET"
+
+    def settings(self) -> Settings:
+        """Settings the provider is built with. Keyed providers return one holding a test key (never a real one)."""
+        return Settings()
+
+    def rejected_key_response(self) -> httpx.Response:
+        """How a keyed source answers a bad key: HTTP 401 by default; override for sources that use 403 or 400."""
+        return httpx.Response(401, json={"error": "invalid API key"})
+
+    def native_params(self, request: httpx.Request) -> dict[str, str]:
+        """The native paging parameters of one search request: the URL query by default; JSON-body APIs parse the body."""
+        return dict(request.url.params)
+
     # --- helpers -------------------------------------------------------------------------------------------------
 
     @pytest.fixture
-    def provider(self) -> Provider:
-        cache: TTLCache[str, bytes] = TTLCache(ttl_s=600, max_bytes=8 * 1024**2, size_of=len)
-        http = HttpClient(create_client(Settings()), cache=cache, sleep=_no_sleep)
-        return self.make_provider(http, Settings())
+    def cache(self) -> TTLCache[str, bytes]:
+        return TTLCache(ttl_s=600, max_bytes=8 * 1024**2, size_of=len)
+
+    @pytest.fixture
+    def provider(self, cache: TTLCache[str, bytes]) -> Provider:
+        settings = self.settings()
+        http = HttpClient(create_client(settings), cache=cache, sleep=_no_sleep)
+        return self.make_provider(http, settings)
+
+    def api_key(self, provider: Provider) -> str | None:
+        env_var = provider.info.requires_key
+        return self.settings().api_key(env_var) if env_var else None
 
     def request(self, info: ProviderInfo, offset: int = 0, size: int = 10) -> ProviderSearch:
         return ProviderSearch(
@@ -197,7 +222,9 @@ class ProviderContract(ABC):
         offset = size + 3
         route = self.route_search(respx_mock, httpx.Response(200, json=self.search_fixture()))
         await provider.search(self.request(provider.info, offset, size))
-        sent = [dict(call.request.url.params) for call in route.calls]
+        assert route.calls
+        assert all(call.request.method == self.search_method for call in route.calls)
+        sent = [self.native_params(call.request) for call in route.calls]
         for expected in self.expected_native_params(offset, size):
             assert any(expected.items() <= params.items() for params in sent), (expected, sent)
 
@@ -262,3 +289,78 @@ class ProviderContract(ABC):
         clip_id = self.details_fixture(respx_mock)
         await provider.details(clip_id)
         await provider.resolve_download(clip_id, "best")
+
+    # --- API keys (sources with ``requires_key``) ----------------------------------------------------------------
+
+    async def test_api_key_is_sent_but_never_leaks(
+        self, provider: Provider, cache: TTLCache[str, bytes], respx_mock: respx.MockRouter, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        key = self.api_key(provider)
+        if provider.info.requires_key is None:
+            pytest.skip("source needs no API key")
+        assert key, "settings() must return Settings holding a test key for a keyed source"
+        caplog.set_level(logging.DEBUG)
+        await self.search_with(provider, respx_mock, self.search_fixture())
+        clip_id = self.details_fixture(respx_mock)
+        await provider.details(clip_id)
+        await provider.resolve_download(clip_id, "best")
+        assert respx_mock.calls
+        for call in respx_mock.calls:
+            request = call.request
+            # The key travels in a header or a query parameter, and a query key is always a redacted parameter.
+            assert key in str(request.url) or key in request.headers.values()
+            assert key not in redact_url(str(request.url))
+        for cache_key in cache.stored_keys():
+            assert key not in cache_key
+        assert key not in caplog.text
+        assert key not in repr(provider)
+        assert key not in provider.info.model_dump_json()
+
+    async def test_api_key_absent_from_errors(
+        self, provider: Provider, respx_mock: respx.MockRouter, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        key = self.api_key(provider)
+        if provider.info.requires_key is None or not key:
+            pytest.skip("source needs no API key")
+        caplog.set_level(logging.DEBUG)
+        for status in (401, 403, 404, 500, 503):
+            respx_mock.reset()
+            self.route_search(respx_mock, httpx.Response(status, json={"error": "nope"}))
+            with pytest.raises(OpenFootageError) as exc:
+                await provider.search(self.request(provider.info))
+            assert key not in str(exc.value)
+            assert key not in exc.value.model_message()
+            assert key not in repr(exc.value.context)
+        assert key not in caplog.text
+
+    async def test_rejected_api_key_maps_to_api_key_rejected(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        if provider.info.requires_key is None:
+            pytest.skip("source needs no API key")
+        self.route_search(respx_mock, self.rejected_key_response())
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.search(self.request(provider.info))
+        assert exc.value.code is ErrorCode.API_KEY_REJECTED
+        assert exc.value.context.get("env_var") == provider.info.requires_key
+        assert not exc.value.retryable
+
+    async def test_missing_api_key_raises_missing_api_key(
+        self, monkeypatch: pytest.MonkeyPatch, provider: Provider, respx_mock: respx.MockRouter
+    ) -> None:
+        env_var = provider.info.requires_key
+        if env_var is None:
+            pytest.skip("source needs no API key")
+        monkeypatch.delenv(env_var, raising=False)
+        field = env_var.removeprefix("OPENFOOTAGE_").lower()
+        settings = self.settings()
+        if env_var.startswith("OPENFOOTAGE_") and field in Settings.model_fields:
+            settings = settings.model_copy(update={field: None})
+        keyless = self.make_provider(HttpClient(create_client(settings), sleep=_no_sleep), settings)
+        clip_id = self.details_fixture(respx_mock)
+        with pytest.raises(OpenFootageError) as search_exc:
+            await keyless.search(self.request(keyless.info))
+        with pytest.raises(OpenFootageError) as details_exc:
+            await keyless.details(clip_id)
+        for exc in (search_exc, details_exc):
+            assert exc.value.code is ErrorCode.MISSING_API_KEY
+            assert exc.value.context.get("env_var") == env_var
+        assert not respx_mock.calls

@@ -1,5 +1,6 @@
 """In-memory TTL cache bounded by total size, used for native upstream requests."""
 
+import hashlib
 import json
 import time
 from collections import OrderedDict
@@ -39,20 +40,41 @@ class TTLCache(Generic[K, V]):
         self._entries.move_to_end(key)
         return value
 
-    def put(self, key: K, value: V) -> None:
-        """Store ``value``, evicting least recently used entries until the size bound holds."""
+    def stored_keys(self) -> tuple[K, ...]:
+        """Stored keys, least recently used first (expired entries included until they are next read)."""
+        return tuple(self._entries)
+
+    def put(self, key: K, value: V, ttl_s: float | None = None) -> None:
+        """Store ``value``, evicting least recently used entries until the size bound holds.
+
+        ``ttl_s`` overrides the cache-wide TTL for this entry (``0`` = do not store); it never stores anything when the
+        cache-wide TTL is ``0`` (caching disabled by the user).
+        """
         if key in self._entries:
             self._remove(key)
+        ttl = self._ttl_s if ttl_s is None else ttl_s
         size = self._size_of(value)
-        if self._ttl_s <= 0 or size > self._max_bytes:
+        if self._ttl_s <= 0 or ttl <= 0 or size > self._max_bytes:
             return
-        self._entries[key] = (self._clock() + self._ttl_s, size, value)
+        self._entries[key] = (self._clock() + ttl, size, value)
         self.total_bytes += size
         while self.total_bytes > self._max_bytes:
             self._remove(next(iter(self._entries)))
 
 
-def request_key(provider_id: str, url: str, params: Mapping[str, str | int] | None) -> str:
-    """Cache key for a native request: provider, redacted URL and sorted, redacted parameters. Nothing time-dependent."""
+def request_key(provider_id: str, url: str, params: Mapping[str, str | int] | None, *, body_digest: str | None = None) -> str:
+    """Cache key for a native request: provider, redacted URL and sorted, redacted parameters. Nothing time-dependent.
+
+    Request headers (where header-borne API keys travel) are never part of the key. A POST adds ``body_digest``.
+    """
     items = sorted((name, "REDACTED" if name.lower() in SECRET_PARAMS else str(value)) for name, value in (params or {}).items())
-    return json.dumps([provider_id, redact_url(url), items], separators=(",", ":"))
+    parts: list[object] = [provider_id, redact_url(url), items]
+    if body_digest is not None:
+        parts.append(body_digest)
+    return json.dumps(parts, separators=(",", ":"))
+
+
+def json_body_digest(body: object) -> str:
+    """``POST:sha256:<hex>`` of the canonical JSON (sorted keys, compact) of a request body."""
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return "POST:sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()

@@ -1,0 +1,63 @@
+{
+  "note": "documented example: asset video:284392 from https://api.dvidshub.net/docs/asset_api (files, hls_url, captions and keywords dropped)",
+  "input": {
+    "id": "video:284392",
+    "type": "video",
+    "title": "Walt Peters - Ramblin' Country Man",
+    "description": "U.S. Army Staff Sergeant (Retired) Walt Peters supports Soldiers and Veterans with his music and generosity. Walt was part of the All Soldier Band of which George Strait was also a member. Walt is an inspiration to people he meets in many walks of life. Walt is nearly blind now because of diabetes, but that doesn't stop him from helping to take care of homeless Veterans as well as blind Veterans. His band, The Ramblin' Country Band, uses many of its proceeds to support Walt in his endeavors for the troops in the greater Savannah, Georgia area. Includes interview with Mickey Huggins, Lead Singer & Rhythm Guitarist - Ramblin' Country Band. Also available in high definition.",
+    "date_published": "2013-03-19T00:57:42-04:00",
+    "date": "2013-01-11T00:00:00-05:00",
+    "category": "Package",
+    "unit_id": "23",
+    "unit_name": "2nd Armored Brigade Combat Team, 3rd Infantry Division Public Affairs",
+    "branch": "Army",
+    "timestamp": "2021-10-06T20:29:46-04:00",
+    "image": "https://d1ldvf68ux039x.cloudfront.net/thumbs/frames/video/1303/284392/2000w_q95.jpg",
+    "url": "https://www.dvidshub.net/video/284392/walt-peters-ramblin-country-man",
+    "credit": [
+      {
+        "id": 1157593,
+        "name": "Stephen Dornbos",
+        "rank": "Sgt.",
+        "url": "https://www.dvidshub.net/portfolio/1157593"
+      }
+    ],
+    "location": {
+      "city": "Savannah",
+      "state": "Georgia",
+      "country": "United States",
+      "state_abbreviation": "GA",
+      "country_abbreviation": "US"
+    },
+    "rating": 5,
+    "time_start": 4.13747,
+    "virin": "130319-A-FW223-001",
+    "duration": 396,
+    "aspect_ratio": "16:9",
+    "thumbnail": {
+      "url": "https://d1ldvf68ux039x.cloudfront.net/thumbs/frames/video/1303/284392/122x92_q95.jpg",
+      "width": 122,
+      "height": 92
+    }
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-us-gov-pd",
+    "url": null,
+    "version": null,
+    "basis": "us-gov-work",
+    "confidence": "inferred",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": "Public domain in the United States as a US government work (17 U.S.C. §105); status elsewhere may differ.",
+    "caveats": [
+      "trademark_insignia",
+      "publicity_likeness",
+      "no_endorsement"
+    ],
+    "attribution_text": "\"Walt Peters - Ramblin' Country Man\" — courtesy Sgt. Stephen Dornbos, via DVIDS (public domain, US government work). Source: https://www.dvidshub.net/video/284392/walt-peters-ramblin-country-man",
+    "alternatives": [],
+    "source_statement": "The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement."
+  }
+}

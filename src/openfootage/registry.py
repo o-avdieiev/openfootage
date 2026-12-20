@@ -1,7 +1,6 @@
 """Provider registry: built-in tuple plus ``openfootage.providers`` entry points, and enablement rules."""
 
 import logging
-import os
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from importlib.metadata import EntryPoint, entry_points
@@ -37,7 +36,7 @@ def _load_warning(source: str, detail: str) -> SourceWarning:
 
 def _disabled_reason(provider: Provider, settings: Settings) -> str | None:
     info = provider.info
-    if info.requires_key and not os.environ.get(info.requires_key):
+    if info.requires_key and settings.api_key(info.requires_key) is None:
         return f"missing API key: set {info.requires_key}"
     if settings.enabled_sources is not None:
         return None if info.id in settings.enabled_sources else "not listed in OPENFOOTAGE_ENABLED_SOURCES"

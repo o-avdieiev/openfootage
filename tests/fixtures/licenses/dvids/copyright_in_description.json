@@ -1,0 +1,47 @@
+{
+  "note": "synthetic search record (fixture search_video.json, video:900104): description carries a © notice",
+  "input": {
+    "id": "video:900104",
+    "type": "video",
+    "title": "Army Band Holiday Concert",
+    "short_description": "The Army Band performs; music © 2023 Example Records, used with permission.",
+    "url": "https://www.dvidshub.net/video/900104/army-band-holiday-concert",
+    "thumbnail": "https://d1ldvf68ux039x.cloudfront.net/thumbs/frames/video/2401/900104/640w_q95.jpg",
+    "thumb_width": 640,
+    "thumb_height": 360,
+    "category": "B-Roll",
+    "aspect_ratio": "16:9",
+    "duration": 300,
+    "hd": true,
+    "branch": "Army",
+    "unit_name": "U.S. Army Band",
+    "country": "United States",
+    "date": "2024-01-05T12:00:00Z",
+    "date_published": "2024-01-05T12:00:00Z",
+    "publishdate": "2024-01-05T12:00:00Z",
+    "timestamp": "2024-01-05T12:00:00Z",
+    "keywords": "b-roll",
+    "credit": "Spc. John Roe"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [
+      "third_party_content",
+      "trademark_insignia",
+      "publicity_likeness",
+      "no_endorsement"
+    ],
+    "attribution_text": "\"Army Band Holiday Concert\" — DVIDS, https://www.dvidshub.net/video/900104/army-band-holiday-concert (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": "Copyright notice in the DVIDS record: The Army Band performs; music © 2023 Example Records, used with permission."
+  }
+}

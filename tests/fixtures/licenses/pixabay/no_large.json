@@ -1,0 +1,70 @@
+{
+  "note": "synthetic variant of recorded search_ocean_waves.json hit 2: empty 'large' rendition (common upstream)",
+  "input": {
+    "id": 283533,
+    "pageURL": "https://pixabay.com/videos/id-283533/",
+    "type": "film",
+    "tags": "wave, breaking, sea, ocean, water, coast, surf, tide, blue, foamy, nature, marine, power, aquatic, ripples, motion, dynamic, energy, surfing, seascape",
+    "duration": 40,
+    "videos": {
+      "large": {
+        "url": "",
+        "width": 0,
+        "height": 0,
+        "size": 0,
+        "thumbnail": ""
+      },
+      "medium": {
+        "url": "https://cdn.pixabay.com/video/2025/06/03/283533_medium.mp4",
+        "width": 1280,
+        "height": 720,
+        "size": 15934574,
+        "thumbnail": "https://cdn.pixabay.com/video/2025/06/03/283533_medium.jpg"
+      },
+      "small": {
+        "url": "https://cdn.pixabay.com/video/2025/06/03/283533_small.mp4",
+        "width": 960,
+        "height": 540,
+        "size": 10244692,
+        "thumbnail": "https://cdn.pixabay.com/video/2025/06/03/283533_small.jpg"
+      },
+      "tiny": {
+        "url": "https://cdn.pixabay.com/video/2025/06/03/283533_tiny.mp4",
+        "width": 640,
+        "height": 360,
+        "size": 5386660,
+        "thumbnail": "https://cdn.pixabay.com/video/2025/06/03/283533_tiny.jpg"
+      }
+    },
+    "user_id": 9538909,
+    "user": "BlenderTimer",
+    "noAiTraining": false,
+    "isAiGenerated": false,
+    "isGRated": true,
+    "isLowQuality": false,
+    "userURL": "https://pixabay.com/users/9538909/",
+    "name": "wave, breaking, sea",
+    "heading": "Crashing ocean wave video",
+    "description": "A powerful ocean wave swells, breaks, and churns into white foam in slow motion."
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-pixabay-content-license",
+    "url": "https://pixabay.com/service/license-summary/",
+    "version": null,
+    "basis": "platform-license",
+    "confidence": "source-default",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [
+      "publicity_likeness",
+      "no_endorsement",
+      "trademark_insignia"
+    ],
+    "attribution_text": "\"Crashing ocean wave\" — courtesy BlenderTimer, via Pixabay (Pixabay Content License). Source: https://pixabay.com/videos/id-283533/",
+    "alternatives": [],
+    "source_statement": "Pixabay Content License: free commercial use; no standalone redistribution or sale, no trademark use on goods, no deceptive or offensive use of depicted people."
+  }
+}

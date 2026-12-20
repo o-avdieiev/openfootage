@@ -1,0 +1,59 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "fileIdentifier": "EX1402L3_DIVE01_20140412T184001Z_ROVHD2_OIL_FIELD_07",
+        "parentIdentifier": "gov.noaa.ncei.oer:EX1402L3_COLLECTION",
+        "internalParentIdentifier": "20c754f9-3e9a-41be-af1a-869d133f76ac",
+        "title": "Video segment from DIVE01 of Explore GoM Sigsbee Escarpment, Monterrey Shipwrecks, Methane Seeps (EX1402L3) recorded at 2014-04-12T18:40:01Z for 125 seconds",
+        "description": "EX1402L3_VID_20140412T184001Z_ROVHD2_OIL_FIELD_07.mov recorded by the HD camera on the ROV at Garden Banks (GB648) between 971.5 m and 972.0 m. Keywords include: FIELD; OIL; 07",
+        "keywords": [
+          "Garden Banks (GB648)",
+          "OIL",
+          "NOAAOceanEXploration",
+          "FIELD",
+          "07",
+          "NOAAOceanExploration",
+          "video camera",
+          "ROVHD",
+          "Segment",
+          "US DOC; NOAA; OAR; Office of Ocean Exploration and Research"
+        ],
+        "gcmdProjects": [
+          "NOAAOceanExploration"
+        ],
+        "beginDate": "2014-04-12T18:40:01Z",
+        "dataFormats": [
+          {
+            "name": "QUICKTIME WRAPPED/.MOV, CODEC=APPLE PRORES 422, 1080I, 145MBPS"
+          },
+          {
+            "name": "MP4 WRAPPED/.MP4, CODEC=H.264, 360P, 1.5MBPS"
+          }
+        ],
+        "links": [
+          {
+            "linkProtocol": "HTTP",
+            "linkUrl": "https://data.nodc.noaa.gov/oer/video/EX1402L3/Video/EX1402L3_DIVE01_20140412/Compressed/EX1402L3_VID_20140412T184001Z_ROVHD2_OIL_FIELD_07_Low.mp4",
+            "linkDescription": "Navigate directly to the URL for data access and direct download."
+          },
+          {
+            "linkName": "EX1402L3_VID_20140412T184001Z_ROVHD2_OIL_FIELD_07.mov",
+            "linkUrl": "https://www.nodc.noaa.gov/oer/video/?oerkey=fileIdentifier:EX1402L3_DIVE01_20140412T184001Z_ROVHD2_OIL_FIELD_07"
+          }
+        ],
+        "thumbnail": "http://oer.hpc.msstate.edu/okeanos/ex1402l3/ex1402l3-DIVE01-DiveTrack.jpg",
+        "citeAsStatements": [
+          "Cite this video data segment by using the citation from the cruise.  Follow the link to the cruise landing page under the Documentation tab for the citation text."
+        ]
+      },
+      "id": "5a89b4b8-5036-11e5-8999-5cf3fce58b90",
+      "type": "granule"
+    }
+  ],
+  "meta": {
+    "took": 77,
+    "total": 112060,
+    "exactCount": true
+  }
+}

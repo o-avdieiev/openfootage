@@ -85,6 +85,14 @@ class FakeProvider:
         self._http = http
         self._politeness = self.info.politeness(settings)
 
+    async def _fetch(self, url: str, *, params: dict[str, str | int] | None = None, deadline: float | None = None) -> JsonValue:
+        return await self._http.get_json(
+            self.info.id, self._politeness, url, params=params, deadline=deadline, accept=_has_no_error, error_body=True
+        )
+
+    async def _fetch_search(self, params: dict[str, str | int], deadline: float) -> JsonValue:
+        return await self._fetch(f"{API}/search", params=params, deadline=deadline)
+
     def _license(self, item: _FakeItem) -> License:
         parts = AttributionParts(title=item.title, author=item.credit, source_name=self.info.name, page_url=self._page_url(item.id))
         mapped = licenses.from_commons_code(item.license)
@@ -115,15 +123,7 @@ class FakeProvider:
     async def search(self, request: ProviderSearch) -> ProviderPage:
         params: dict[str, str | int] = {"q": request.query, "offset": request.offset, "limit": request.size}
         try:
-            body = await self._http.get_json(
-                self.info.id,
-                self._politeness,
-                f"{API}/search",
-                params=params,
-                deadline=request.deadline,
-                accept=_has_no_error,
-                error_body=True,
-            )
+            body = await self._fetch_search(params, request.deadline)
         except HttpStatusError as exc:
             if exc.status == 400 and isinstance(exc.body, dict) and "too deep" in str(exc.body.get("error")):
                 warning = ProviderError(ErrorCode.DEEP_PAGING_LIMIT, source=self.info.id).to_warning()
@@ -150,7 +150,7 @@ class FakeProvider:
     async def details(self, clip_id: str) -> ClipDetails:
         clip_id = validate_clip_id(self.info, clip_id)
         try:
-            body = await self._http.get_json(self.info.id, self._politeness, f"{API}/items/{quote(clip_id, safe='')}", accept=_has_no_error)
+            body = await self._fetch(f"{API}/items/{quote(clip_id, safe='')}")
         except HttpStatusError as exc:
             if exc.status == 404:
                 raise ProviderError(ErrorCode.CLIP_NOT_FOUND, source=self.info.id, clip_id=clip_id) from None
@@ -168,6 +168,72 @@ class FakeProvider:
         details = await self.details(clip_id)
         chosen = pick_rendition(details.renditions, rendition, source=self.info.id)
         return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
+
+
+# --- keyed variants (exercise the API-key parts of the contract suite) ----------------------------------------------
+
+FAKE_KEY_ENV: Final = "OPENFOOTAGE_PEXELS_API_KEY"  # reuses a real key setting so the Settings path is exercised
+
+
+class KeyedQueryFakeProvider(FakeProvider):
+    """FakeProvider that needs a key, sent as the ``api_key`` query parameter; a refused key is HTTP 401/403."""
+
+    info: ClassVar[ProviderInfo] = FakeProvider.info.model_copy(update={"id": "fake_keyed_query", "requires_key": FAKE_KEY_ENV})
+
+    def __init__(self, http: HttpClient, settings: Settings) -> None:
+        super().__init__(http, settings)
+        self._key = settings.api_key(FAKE_KEY_ENV)
+
+    def _require_key(self) -> str:
+        if self._key is None:
+            raise ProviderError(ErrorCode.MISSING_API_KEY, source=self.info.id, env_var=FAKE_KEY_ENV)
+        return self._key
+
+    def _rejected(self, exc: HttpStatusError) -> ProviderError:
+        if exc.status in (401, 403):
+            return ProviderError(ErrorCode.API_KEY_REJECTED, source=self.info.id, env_var=FAKE_KEY_ENV)
+        return exc
+
+    async def _fetch(self, url: str, *, params: dict[str, str | int] | None = None, deadline: float | None = None) -> JsonValue:
+        keyed: dict[str, str | int] = {**(params or {}), "api_key": self._require_key()}
+        try:
+            return await super()._fetch(url, params=keyed, deadline=deadline)
+        except HttpStatusError as exc:
+            raise self._rejected(exc) from None
+
+
+class KeyedHeaderPostFakeProvider(KeyedQueryFakeProvider):
+    """Key in an ``x-api-key`` header and a POST search with a JSON body (the NARA/NOAA shapes)."""
+
+    info: ClassVar[ProviderInfo] = FakeProvider.info.model_copy(update={"id": "fake_keyed_post", "requires_key": FAKE_KEY_ENV})
+
+    async def _fetch(self, url: str, *, params: dict[str, str | int] | None = None, deadline: float | None = None) -> JsonValue:
+        headers = {"x-api-key": self._require_key()}
+        try:
+            return await self._http.get_json(
+                self.info.id, self._politeness, url, params=params, deadline=deadline, accept=_has_no_error, headers=headers
+            )
+        except HttpStatusError as exc:
+            raise self._rejected(exc) from None
+
+    async def _fetch_search(self, params: dict[str, str | int], deadline: float) -> JsonValue:
+        headers = {"x-api-key": self._require_key()}
+        body: JsonValue = dict(params)
+        try:
+            return await self._http.post_json(
+                self.info.id,
+                self._politeness,
+                f"{API}/search",
+                json_body=body,
+                deadline=deadline,
+                accept=_has_no_error,
+                error_body=True,
+                headers=headers,
+            )
+        except HttpStatusError as exc:
+            if exc.status in (401, 403):
+                raise self._rejected(exc) from None
+            raise
 
 
 # --- scripted provider for service tests -------------------------------------------------------------------------

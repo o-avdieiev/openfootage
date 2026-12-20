@@ -32,6 +32,12 @@ openfootage is an [MCP](https://modelcontextprotocol.io) server and a command-li
 | `commons` | [Wikimedia Commons](https://commons.wikimedia.org) | on | Per-file Creative Commons licenses and public-domain tags, reviewed by the community. |
 | `internet_archive` | [Internet Archive](https://archive.org) | on | Only the Prelinger, FedFlix, US government films and NASA collections. Rights are as asserted by uploaders. |
 | `loc` | [Library of Congress](https://www.loc.gov) | **off** | Search results carry no rights field, so every hit is "unknown" until you open its details. Enable it with `OPENFOOTAGE_ENABLED_SOURCES`. |
+| `pexels` | [Pexels](https://www.pexels.com/videos/) | with `OPENFOOTAGE_PEXELS_API_KEY` | Pexels License: commercial use and edits, no attribution required; no sale of unaltered copies, people and trademark limits. Not yet verified live. |
+| `pixabay` | [Pixabay](https://pixabay.com/videos/) | with `OPENFOOTAGE_PIXABAY_API_KEY` | Pixabay Content License: commercial use and edits, no attribution required; no standalone resale. AI-generated videos are noted in the rights statement. |
+| `noaa_oer` | [NOAA Ocean Exploration video](https://www.ncei.noaa.gov/access/ocean-exploration/video/) | on | US government works (source default). Partner collections, credits naming anyone but NOAA, and copyright notices downgrade it. 360p MP4 only. |
+| `europeana` | [Europeana](https://www.europeana.eu) (Openbeelden, filmportal.de) | with `OPENFOOTAGE_EUROPEANA_API_KEY` | Per-item rights URIs: CC0, PDM, CC BY/BY-SA usable; NC/ND kept restrictive; rightsstatements.org statements unknown. Records that only link to YouTube or Vimeo are unusable. |
+| `nara` | [US National Archives Catalog](https://catalog.archives.gov) | with `OPENFOOTAGE_NARA_API_KEY` | Only an `Unrestricted` use status with no restriction or copyright evidence counts as "no known restrictions" (inferred); never mapped to US government work. Not yet verified live. |
+| `dvids` | [DVIDS](https://www.dvidshub.net) | with `OPENFOOTAGE_DVIDS_API_KEY` | US military video: inferred US government work, downgraded by contractor, company, allied-military or courtesy credits; a copyright notice makes it unknown. |
 
 Per-source notes (terms, rate limits, mapping rules): [docs/sources](docs/sources/README.md). Run `list_sources` (or `openfootage sources`) to see what is enabled on your machine and why a source is off.
 
@@ -195,7 +201,7 @@ Clip ids may contain spaces (NASA ids are titles, Commons ids are file names), s
 | `download SOURCE CLIP_ID` | `--rendition ID` (`best` by default, or `smallest`, or a rendition id from `details`), `--download-dir PATH`, `--max-bytes N`, `--json` |
 | `serve` | Runs the MCP server over stdio. No options. |
 
-Errors go to stderr as `Error: <message>`; source warnings are printed with the results as `Warning (<code>): <message>`, and `Hidden: …` lists what the filters removed. The exit code is 2 for a user error (`invalid_argument`, `invalid_cursor`, `unknown_source`, `source_disabled`, `missing_api_key`, `clip_not_found`, `rendition_not_found`, `download_too_large`) and 1 for anything else (upstream, timeout or download failures, internal errors). A search in which a source fails still exits 0 and reports the failure as a warning. `openfootage` with no command prints help and exits 0.
+Errors go to stderr as `Error: <message>`; source warnings are printed with the results as `Warning (<code>): <message>`, and `Hidden: …` lists what the filters removed. The exit code is 2 for a user error (`invalid_argument`, `invalid_cursor`, `unknown_source`, `source_disabled`, `missing_api_key`, `api_key_rejected`, `clip_not_found`, `rendition_not_found`, `download_too_large`) and 1 for anything else (upstream, timeout or download failures, internal errors). A search in which a source fails still exits 0 and reports the failure as a warning. `openfootage` with no command prints help and exits 0.
 
 ## Configuration
 
@@ -205,7 +211,7 @@ Every setting is optional and comes from an environment variable. [.env.example]
 |---|---|---|
 | `OPENFOOTAGE_DOWNLOAD_DIR` | `<your Downloads folder>/openfootage` | Where downloads are written. Never the current directory. |
 | `OPENFOOTAGE_CONTACT` | none | Email or URL appended to the User-Agent sent to the archives. Recommended if you search a lot. |
-| `OPENFOOTAGE_ENABLED_SOURCES` | `nasa,commons,internet_archive` | Comma-separated source ids. Replaces the defaults, e.g. `nasa,commons,loc`. |
+| `OPENFOOTAGE_ENABLED_SOURCES` | every source marked on in [Sources](#sources) (keyed sources only with their key) | Comma-separated source ids. Replaces the defaults, e.g. `nasa,commons,loc`. |
 | `OPENFOOTAGE_DISABLE_EXTERNAL_PROVIDERS` | `0` | Set to `1` to skip third-party providers installed through the `openfootage.providers` entry point. |
 | `OPENFOOTAGE_PROVIDER_TIMEOUT_S` | `8` | Per-request timeout in seconds for each source (at most 60); a whole search is bounded by `OPENFOOTAGE_SEARCH_DEADLINE_S`. |
 | `OPENFOOTAGE_SEARCH_DEADLINE_S` | `20` | Overall search deadline in seconds (at most 120). Sources still running then are reported as warnings. |
@@ -213,13 +219,20 @@ Every setting is optional and comes from an environment variable. [.env.example]
 | `OPENFOOTAGE_CACHE_TTL_S` | `600` | How long upstream responses stay in the in-memory cache, in seconds. |
 | `OPENFOOTAGE_CACHE_MAX_BYTES` | `33554432` (32 MiB) | Size bound of the in-memory cache. |
 | `OPENFOOTAGE_LOG_LEVEL` | `WARNING` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. Logs go to stderr, with secrets redacted. |
+| `OPENFOOTAGE_PEXELS_API_KEY` | none | Free Pexels API key. Without it the `pexels` source is disabled. |
+| `OPENFOOTAGE_PIXABAY_API_KEY` | none | Free Pixabay API key. Without it the `pixabay` source is disabled. |
+| `OPENFOOTAGE_DVIDS_API_KEY` | none | Free DVIDS API key. Without it the `dvids` source is disabled. |
+| `OPENFOOTAGE_NARA_API_KEY` | none | Free National Archives Catalog API key (requested by email). Without it the `nara` source is disabled. |
+| `OPENFOOTAGE_EUROPEANA_API_KEY` | none | Free Europeana API key. Without it the `europeana` source is disabled. |
+
+API keys are secrets: set them in your shell or your MCP client's `env` block, never in a file you commit. openfootage never logs them or puts them in errors, cursors, cache keys or sidecars. A source whose key is missing is listed by `list_sources` as disabled with `missing API key: set OPENFOOTAGE_<X>_API_KEY`; a key the source refuses gives the `api_key_rejected` error.
 
 ## How licenses are reported
 
 Every result carries a structured license:
 
 - **Tri-state flags.** `commercial_use`, `derivatives_allowed`, `attribution_required` and `share_alike` are `true`, `false` or `null`. **`null` means unknown, not "allowed".** A flag is `true` or `false` only when the license text or a documented source policy says so.
-- **`basis`** says where the claim comes from: `us-gov-work`, `cc-license`, `cc0`, `pd-mark`, `pd-expired`, `pd-unspecified`, `rightsstatements`, `agency-policy`, `uploader-asserted` or `unknown`.
+- **`basis`** says where the claim comes from: `us-gov-work`, `cc-license`, `cc0`, `pd-mark`, `pd-expired`, `pd-unspecified`, `rightsstatements`, `agency-policy`, `uploader-asserted`, `platform-license` or `unknown`.
 - **`confidence`** says how far to trust it, from highest to lowest: `explicit-per-item`, `source-default`, `collection-default`, `uploader-asserted`, `inferred`, `unknown`.
 - **`caveats`** name rights the license does not cover: `trademark_insignia`, `no_endorsement`, `publicity_likeness`, `third_party_content`, `contractor_made`, `music_rights`.
 - **Third-party downgrade.** If a clip contains third-party or contractor material, `commercial_use` becomes `null` and confidence is capped at `inferred`, whatever the source's general policy says.

@@ -1,11 +1,14 @@
 import asyncio
 import email.utils
+import json
+import logging
 import random
 from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
 import respx
+from pydantic import JsonValue
 
 from openfootage import __version__
 from openfootage.cache import TTLCache
@@ -294,3 +297,138 @@ def test_retry_delay_parses_retry_after() -> None:
     assert retry_delay(0, past, base_s=0.5, cap_s=4.0, rng=rng) == 0.0
     assert 0 <= retry_delay(0, "soon", base_s=0.5, cap_s=4.0, rng=rng) <= 0.5
     assert 0 <= retry_delay(0, "-5", base_s=0.5, cap_s=4.0, rng=rng) <= 0.5
+
+
+# --- v0.2: headers, per-call TTL and POST ------------------------------------------------------------------------
+
+HEADER_SECRET = "HEADER-S3CR3T-0123"
+
+
+async def test_headers_are_sent_but_not_part_of_the_cache_key(respx_mock: respx.MockRouter) -> None:
+    route = respx_mock.get(URL).respond(200, json={"ok": 1})
+    cache = make_cache()
+    http = make_http(FakeTime(), cache=cache)
+    await http.get_json("p", POLITE, URL, params={"q": "a"}, headers={"Authorization": HEADER_SECRET})
+    assert route.calls.last.request.headers["Authorization"] == HEADER_SECRET
+    assert route.calls.last.request.headers["User-Agent"].startswith("openfootage/")
+    await http.get_json("p", POLITE, URL, params={"q": "a"}, headers={"Authorization": "other"})
+    assert route.call_count == 1
+    assert all(HEADER_SECRET not in key for key in cache.stored_keys())
+
+
+async def test_header_values_never_logged_or_in_errors(respx_mock: respx.MockRouter, caplog: pytest.LogCaptureFixture) -> None:
+    respx_mock.get(URL).mock(side_effect=[httpx.Response(503), httpx.Response(503), httpx.Response(503)])
+    caplog.set_level(logging.DEBUG)
+    with pytest.raises(ProviderError) as exc:
+        await make_http(FakeTime()).get_json("p", POLITE, URL, headers={"x-api-key": HEADER_SECRET})
+    assert HEADER_SECRET not in exc.value.model_message()
+    assert HEADER_SECRET not in caplog.text
+    respx_mock.reset()
+    respx_mock.get(URL).respond(401, json={"error": HEADER_SECRET})
+    with pytest.raises(HttpStatusError) as status_exc:
+        await make_http(FakeTime()).get_json("p", POLITE, URL, headers={"x-api-key": HEADER_SECRET})
+    assert HEADER_SECRET not in str(status_exc.value)
+    assert HEADER_SECRET not in caplog.text
+
+
+async def test_cache_ttl_override_zero_never_caches(respx_mock: respx.MockRouter) -> None:
+    route = respx_mock.get(URL).respond(200, json={"ok": 1})
+    cache = make_cache()
+    http = make_http(FakeTime(), cache=cache)
+    await http.get_json("p", POLITE, URL, cache_ttl_s=0)
+    await http.get_json("p", POLITE, URL, cache_ttl_s=0)
+    assert route.call_count == 2
+    assert len(cache) == 0
+
+
+async def test_cache_ttl_override_zero_ignores_an_existing_entry(respx_mock: respx.MockRouter) -> None:
+    route = respx_mock.get(URL).respond(200, json={"ok": 1})
+    http = make_http(FakeTime(), cache=make_cache())
+    await http.get_json("p", POLITE, URL)
+    await http.get_json("p", POLITE, URL, cache_ttl_s=0)
+    assert route.call_count == 2
+
+
+async def test_cache_ttl_override_longer_than_global(respx_mock: respx.MockRouter) -> None:
+    route = respx_mock.get(URL).respond(200, json={"ok": 1})
+    clock = [0.0]
+    cache: TTLCache[str, bytes] = TTLCache(ttl_s=60, max_bytes=1_000_000, size_of=len, clock=lambda: clock[0])
+    http = make_http(FakeTime(), cache=cache)
+    await http.get_json("p", POLITE, URL, cache_ttl_s=86_400)
+    clock[0] = 3600.0
+    await http.get_json("p", POLITE, URL, cache_ttl_s=86_400)
+    assert route.call_count == 1
+
+
+async def test_cache_ttl_override_cannot_enable_globally_disabled_cache(respx_mock: respx.MockRouter) -> None:
+    route = respx_mock.get(URL).respond(200, json={"ok": 1})
+    cache: TTLCache[str, bytes] = TTLCache(ttl_s=0, max_bytes=1_000_000, size_of=len)
+    http = make_http(FakeTime(), cache=cache)
+    await http.get_json("p", POLITE, URL, cache_ttl_s=86_400)
+    await http.get_json("p", POLITE, URL, cache_ttl_s=86_400)
+    assert route.call_count == 2
+
+
+async def test_post_json_sends_body_and_headers(respx_mock: respx.MockRouter) -> None:
+    route = respx_mock.post(URL).respond(200, json={"data": []})
+    body: JsonValue = {"queries": [{"type": "queryText", "value": "whale"}], "page": {"max": 10, "offset": 0}}
+    result = await make_http(FakeTime()).post_json("p", POLITE, URL, json_body=body, headers={"X-Test": "1"})
+    assert result == {"data": []}
+    request = route.calls.last.request
+    assert request.method == "POST"
+    assert json.loads(request.content) == body
+    assert request.headers["Content-Type"] == "application/json"
+    assert request.headers["X-Test"] == "1"
+    assert request.headers["User-Agent"].startswith("openfootage/")
+
+
+async def test_post_json_cache_key_includes_body(respx_mock: respx.MockRouter) -> None:
+    route = respx_mock.post(URL).mock(side_effect=lambda request: httpx.Response(200, json=json.loads(request.content)))
+    http = make_http(FakeTime(), cache=make_cache())
+    assert await http.post_json("p", POLITE, URL, json_body={"q": "a"}) == {"q": "a"}
+    assert await http.post_json("p", POLITE, URL, json_body={"q": "b"}) == {"q": "b"}
+    assert await http.post_json("p", POLITE, URL, json_body={"q": "a"}) == {"q": "a"}
+    assert route.call_count == 2
+
+
+async def test_post_json_does_not_share_cache_with_get(respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(URL).respond(200, json={"via": "get"})
+    respx_mock.post(URL).respond(200, json={"via": "post"})
+    http = make_http(FakeTime(), cache=make_cache())
+    assert await http.get_json("p", POLITE, URL) == {"via": "get"}
+    assert await http.post_json("p", POLITE, URL, json_body=None) == {"via": "post"}
+
+
+async def test_post_json_retries_and_accept(respx_mock: respx.MockRouter) -> None:
+    fake = FakeTime()
+    route = respx_mock.post(URL).mock(
+        side_effect=[httpx.Response(503), httpx.Response(200, json={"error": "busy"}), httpx.Response(200, json={"data": [1]})]
+    )
+    http = make_http(fake, cache=make_cache())
+    result = await http.post_json("p", POLITE, URL, json_body={"q": 1}, accept=lambda body: isinstance(body, dict) and "data" in body)
+    assert result == {"data": [1]}
+    assert route.call_count == 3
+    assert len(fake.sleeps) == 2
+
+
+async def test_post_json_status_error_and_ttl_zero(respx_mock: respx.MockRouter) -> None:
+    route = respx_mock.post(URL).respond(200, json={"data": []})
+    cache = make_cache()
+    http = make_http(FakeTime(), cache=cache)
+    await http.post_json("p", POLITE, URL, json_body={"q": 1}, cache_ttl_s=0)
+    await http.post_json("p", POLITE, URL, json_body={"q": 1}, cache_ttl_s=0)
+    assert route.call_count == 2
+    assert len(cache) == 0
+    respx_mock.reset()
+    respx_mock.post(URL).respond(500)
+    with pytest.raises(HttpStatusError) as exc:
+        await http.post_json("p", POLITE, URL, json_body={"q": 2})
+    assert exc.value.status == 500
+
+
+async def test_post_json_logs_method(respx_mock: respx.MockRouter, caplog: pytest.LogCaptureFixture) -> None:
+    respx_mock.post(URL).respond(200, json={})
+    caplog.set_level(logging.DEBUG, logger="openfootage")
+    await make_http(FakeTime()).post_json("p", POLITE, URL + "?api_key=TOPSECRET", json_body={})
+    assert "POST https://api.example.org/search?api_key=REDACTED" in caplog.text
+    assert "TOPSECRET" not in caplog.text

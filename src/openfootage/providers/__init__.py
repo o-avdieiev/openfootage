@@ -4,10 +4,27 @@ from typing import Final
 
 from openfootage.providers.base import ProviderFactory
 from openfootage.providers.commons import CommonsProvider
+from openfootage.providers.dvids import DvidsProvider
+from openfootage.providers.europeana import EuropeanaProvider
 from openfootage.providers.internet_archive import InternetArchiveProvider
 from openfootage.providers.loc import LocProvider
+from openfootage.providers.nara import NaraProvider
 from openfootage.providers.nasa import NasaProvider
+from openfootage.providers.noaa_oer import NoaaOerProvider
+from openfootage.providers.pexels import PexelsProvider
+from openfootage.providers.pixabay import PixabayProvider
 
-BUILTIN_PROVIDERS: Final[tuple[ProviderFactory, ...]] = (NasaProvider, CommonsProvider, InternetArchiveProvider, LocProvider)
+BUILTIN_PROVIDERS: Final[tuple[ProviderFactory, ...]] = (
+    NasaProvider,
+    CommonsProvider,
+    InternetArchiveProvider,
+    LocProvider,
+    PexelsProvider,
+    PixabayProvider,
+    NoaaOerProvider,
+    EuropeanaProvider,
+    NaraProvider,
+    DvidsProvider,
+)
 
 __all__ = ["BUILTIN_PROVIDERS"]

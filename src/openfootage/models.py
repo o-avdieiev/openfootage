@@ -38,6 +38,8 @@ class RightsBasis(StrEnum):
     RIGHTSSTATEMENTS = "rightsstatements"
     AGENCY_POLICY = "agency-policy"
     UPLOADER_ASSERTED = "uploader-asserted"
+    # A stock site's own licence that covers every upload (Pexels License, Pixabay Content License).
+    PLATFORM_LICENSE = "platform-license"
     UNKNOWN = "unknown"
 
 

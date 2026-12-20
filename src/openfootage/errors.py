@@ -18,6 +18,7 @@ class ErrorCode(StrEnum):
     UNKNOWN_SOURCE = "unknown_source"
     SOURCE_DISABLED = "source_disabled"
     MISSING_API_KEY = "missing_api_key"
+    API_KEY_REJECTED = "api_key_rejected"
     CLIP_NOT_FOUND = "clip_not_found"
     RENDITION_NOT_FOUND = "rendition_not_found"
     UPSTREAM_ERROR = "upstream_error"
@@ -51,6 +52,7 @@ ERROR_SPECS: Final[Mapping[ErrorCode, ErrorSpec]] = MappingProxyType(
             "Source '{source}' is disabled ({reason}). Call list_sources to see the enabled sources.", retryable=False
         ),
         ErrorCode.MISSING_API_KEY: ErrorSpec("Source '{source}' needs an API key in the environment variable {env_var}.", retryable=False),
+        ErrorCode.API_KEY_REJECTED: ErrorSpec("Source '{source}' rejected the API key in {env_var}; check the key.", retryable=False),
         ErrorCode.CLIP_NOT_FOUND: ErrorSpec("Clip '{clip_id}' was not found in source '{source}'.", retryable=False),
         ErrorCode.RENDITION_NOT_FOUND: ErrorSpec(
             "Rendition '{rendition}' is not available for this clip in source '{source}'. "

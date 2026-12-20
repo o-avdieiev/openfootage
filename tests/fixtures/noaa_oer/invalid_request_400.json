@@ -1,0 +1,14 @@
+{
+  "errors": [
+    {
+      "status": "400",
+      "title": "Bad Request",
+      "detail": "JSON body is well-formed, but not a valid request"
+    }
+  ],
+  "meta": {
+    "timestamp": 1797724105947,
+    "request": "uri=/onestop/search/granule",
+    "parameters": {}
+  }
+}

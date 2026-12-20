@@ -396,3 +396,53 @@ def test_common_goldens(path: Path) -> None:
         **given,
     )
     assert lic == License.model_validate_json(json.dumps(case["expected"]))
+
+
+# --- v0.2: platform licences (stock sites) -------------------------------------------------------------------------
+
+PLATFORM_CASES = [
+    (L.PEXELS_LICENSE, "https://www.pexels.com/license/", "Pexels License", "Pexels"),
+    (L.PIXABAY_LICENSE, "https://pixabay.com/service/license-summary/", "Pixabay Content License", "Pixabay"),
+]
+
+
+def test_platform_license_ids_and_basis() -> None:
+    assert L.PEXELS_LICENSE == "LicenseRef-openfootage-pexels-license"
+    assert L.PIXABAY_LICENSE == "LicenseRef-openfootage-pixabay-content-license"
+    assert RightsBasis.PLATFORM_LICENSE.value == "platform-license"
+
+
+@pytest.mark.parametrize(("license_id", "url", "short", "site"), PLATFORM_CASES)
+def test_platform_license_flags_url_and_courtesy_text(license_id: str, url: str, short: str, site: str) -> None:
+    assert L.flags_for(license_id, RightsBasis.PLATFORM_LICENSE) == (True, True, False, False)
+    assert L.flags_for(license_id, RightsBasis.UNKNOWN) == (None, None, None, None)
+    assert L._canonical_url(license_id) == url
+    assert not L.is_restrictive(license_id, RightsBasis.PLATFORM_LICENSE)
+    parts = AttributionParts(title="Ocean waves", author="Jane Doe", source_name=site, page_url="https://example.org/v/1")
+    text = L.attribution_text(license_id, RightsBasis.PLATFORM_LICENSE, url, short, parts)
+    assert text == f'"Ocean waves" — courtesy Jane Doe, via {site} ({short}). Source: https://example.org/v/1'
+    lic = L.build_license(license_id=license_id, basis=RightsBasis.PLATFORM_LICENSE, confidence=Confidence.SOURCE_DEFAULT, parts=parts)
+    assert lic.url == url
+    assert (lic.commercial_use, lic.derivatives_allowed, lic.attribution_required, lic.share_alike) == (True, True, False, False)
+    assert lic.attribution_text == text
+
+
+@pytest.mark.parametrize(("license_id", "url", "short", "site"), PLATFORM_CASES)
+def test_platform_license_without_user_credits_the_site(license_id: str, url: str, short: str, site: str) -> None:
+    parts = AttributionParts(title="Clip", author=None, source_name=site, page_url="https://example.org/v/2")
+    lic = L.build_license(license_id=license_id, basis=RightsBasis.PLATFORM_LICENSE, confidence=Confidence.SOURCE_DEFAULT, parts=parts)
+    assert lic.attribution_text == f'"Clip" — courtesy {site} ({short}). Source: https://example.org/v/2'
+
+
+@pytest.mark.parametrize(("license_id", "url", "short", "site"), PLATFORM_CASES)
+def test_platform_license_downgraded_by_third_party_caveat(license_id: str, url: str, short: str, site: str) -> None:
+    parts = AttributionParts(title="Clip", author="X", source_name=site, page_url="https://example.org/v/3")
+    lic = L.build_license(
+        license_id=license_id,
+        basis=RightsBasis.PLATFORM_LICENSE,
+        confidence=Confidence.SOURCE_DEFAULT,
+        parts=parts,
+        caveats={Caveat.THIRD_PARTY_CONTENT},
+    )
+    assert lic.commercial_use is None
+    assert lic.confidence is Confidence.INFERRED
