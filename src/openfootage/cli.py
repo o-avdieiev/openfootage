@@ -9,6 +9,7 @@ import logging
 import sys
 from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Final, NoReturn, TypeVar
 
@@ -21,7 +22,17 @@ from rich.text import Text
 
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, SourceWarning
-from openfootage.models import ClipDetails, Confidence, DownloadResult, HiddenCounts, SearchQuery, SearchResult, SourcesResult
+from openfootage.models import (
+    ClipDetails,
+    Confidence,
+    DownloadResult,
+    HiddenCounts,
+    MediaType,
+    SearchHit,
+    SearchQuery,
+    SearchResult,
+    SourcesResult,
+)
 from openfootage.service import FootageService
 
 logger = logging.getLogger(__name__)
@@ -52,7 +63,7 @@ JsonFlag = Annotated[bool, typer.Option("--json", help="Print the result as JSON
 
 @app.callback(invoke_without_command=True)
 def _root(ctx: typer.Context) -> None:
-    """Search openly licensed and public-domain video footage."""
+    """Search openly licensed and public-domain video footage and still images."""
     if ctx.invoked_subcommand is None:
         typer.echo(ctx.get_help())
         raise typer.Exit(0)
@@ -155,6 +166,27 @@ def _key_value_table(rows: list[tuple[str, object]]) -> Table:
 
 
 SEARCH_TITLE_MAX: Final = 60
+_TYPE_LABELS: Final = {MediaType.VIDEO: "vid", MediaType.IMAGE: "img"}
+
+
+class TypeOption(StrEnum):
+    VIDEO = "video"
+    IMAGE = "image"
+    ALL = "all"
+
+
+class OrientationOption(StrEnum):
+    LANDSCAPE = "landscape"
+    PORTRAIT = "portrait"
+    SQUARE = "square"
+
+
+def _media_types(types: list[TypeOption] | None) -> list[str] | None:
+    """``--type`` values to ``media_types``: ``all`` means video and image; ``None`` keeps the default (video)."""
+    if not types:
+        return None
+    wanted = {m for t in types for m in (MediaType if t is TypeOption.ALL else (MediaType(t.value),))}
+    return [m.value for m in MediaType if m in wanted]
 
 
 def _shorten(text: str, limit: int) -> str:
@@ -170,20 +202,36 @@ def _duration(seconds: float | None) -> str:
     return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"
 
 
+def _size(hit: SearchHit) -> str:
+    """``WxH`` when both are known, else ``<h>p`` (or empty)."""
+    if hit.width and hit.height:
+        return f"{hit.width}x{hit.height}"
+    return f"{hit.height}p" if hit.height else ""
+
+
+def _length_cell(hit: SearchHit) -> str:
+    size = _size(hit)
+    if hit.media_type is MediaType.VIDEO:
+        return _duration(hit.duration_s) + (f"\n{size}" if size else "")
+    return size or "-"
+
+
 def _search_table(result: SearchResult) -> Table:
     """Fits an 80-column terminal: source and clip id share a cell (both copyable, the id wraps but is never cut),
-    long titles are shortened with an ellipsis, and commercial use sits above its confidence in one cell.
-    ``details`` shows the full license."""
+    long titles are shortened with an ellipsis, length sits above the frame size (images show the size only), and
+    commercial use sits above its confidence in one cell. ``details`` shows the full license."""
     table = Table(box=box.SIMPLE_HEAD, pad_edge=False, expand=True)
     table.add_column("source / clip_id", overflow="fold", ratio=1, min_width=16)
     table.add_column("title", overflow="fold", ratio=1, min_width=12)
+    table.add_column("type", no_wrap=True)
     table.add_column("length", no_wrap=True, justify="right")
     table.add_column("commercial use", no_wrap=True, min_width=len("collection-default"))
     for hit in result.hits:
         table.add_row(
             Text(f"{hit.source}\n{hit.clip_id}"),
             Text(_shorten(hit.title, SEARCH_TITLE_MAX)),
-            Text(_duration(hit.duration_s) + (f"\n{hit.height}p" if hit.height else "")),
+            Text(_TYPE_LABELS.get(hit.media_type, hit.media_type.value)),
+            Text(_length_cell(hit)),
             Text(f"{_tristate(hit.license.commercial_use)}\n{hit.license.confidence}"),
         )
     return table
@@ -191,15 +239,21 @@ def _search_table(result: SearchResult) -> Table:
 
 @app.command()
 def sources(as_json: JsonFlag = False) -> None:
-    """List the footage sources and whether each one is enabled."""
+    """List the sources, their media types and whether each one is enabled."""
     result: SourcesResult = _run(lambda service: service.list_sources())
     if as_json:
         _print_json(result)
         return
-    table = _table("id", "name", "enabled", "origin", "license", "note")
+    table = _table("id", "name", "types", "enabled", "origin", "license", "note")
     for source in result.sources:
         table.add_row(
-            source.id, source.name, "yes" if source.enabled else "no", source.origin, source.license_summary, source.disabled_reason or ""
+            source.id,
+            source.name,
+            ", ".join(m.value for m in source.media_types),
+            "yes" if source.enabled else "no",
+            source.origin,
+            source.license_summary,
+            source.disabled_reason or "",
         )
     console = _console()
     console.print(table)
@@ -210,6 +264,10 @@ def sources(as_json: JsonFlag = False) -> None:
 def search(
     query: Annotated[str, typer.Argument(help="What to look for, e.g. 'apollo 11 launch'.")],
     source: Annotated[list[str] | None, typer.Option("--source", "-s", help="Search only this source (repeatable).")] = None,
+    media_type: Annotated[
+        list[TypeOption] | None,
+        typer.Option("--type", "-t", help="video (default), image, or all (both). Repeatable.", case_sensitive=False),
+    ] = None,
     all_licenses: Annotated[bool, typer.Option("--all-licenses", help="Also show clips not cleared for commercial use.")] = False,
     include_unknown: Annotated[
         bool, typer.Option("--include-unknown", help="Also show clips whose commercial-use status is unknown.")
@@ -217,21 +275,31 @@ def search(
     min_confidence: Annotated[
         Confidence, typer.Option("--min-confidence", help="Lowest license confidence to show (commercial-only searches).")
     ] = Confidence.INFERRED,
-    min_height: Annotated[int | None, typer.Option("--min-height", help="Minimum video height in pixels.")] = None,
-    min_duration: Annotated[float | None, typer.Option("--min-duration", help="Minimum duration in seconds.")] = None,
-    max_duration: Annotated[float | None, typer.Option("--max-duration", help="Maximum duration in seconds.")] = None,
+    min_height: Annotated[int | None, typer.Option("--min-height", help="Minimum height in pixels.")] = None,
+    min_width: Annotated[int | None, typer.Option("--min-width", help="Minimum width in pixels.")] = None,
+    orientation: Annotated[
+        OrientationOption | None, typer.Option("--orientation", help="landscape, portrait or square.", case_sensitive=False)
+    ] = None,
+    min_duration: Annotated[float | None, typer.Option("--min-duration", help="Minimum duration in seconds (video only).")] = None,
+    max_duration: Annotated[float | None, typer.Option("--max-duration", help="Maximum duration in seconds (video only).")] = None,
     strict_filters: Annotated[
-        bool, typer.Option("--strict-filters", help="Hide clips whose height or duration is unknown instead of flagging them.")
+        bool, typer.Option("--strict-filters", help="Hide items whose size or duration is unknown instead of flagging them.")
     ] = False,
+    allow_ai: Annotated[bool, typer.Option("--allow-ai", help="Also show items the source flags as AI-generated.")] = False,
     limit: Annotated[int, typer.Option("--limit", help="Results per page (1-50).")] = 10,
     cursor: Annotated[str | None, typer.Option("--cursor", help="Continue from a previous page's next cursor.")] = None,
     as_json: JsonFlag = False,
 ) -> None:
-    """Search all enabled sources for footage."""
+    """Search all enabled sources for video (default) or still images."""
+    types = _media_types(media_type)
     try:
         q = SearchQuery.from_args(
             query=query,
             sources=source or None,
+            **({} if types is None else {"media_types": types}),
+            min_width=min_width,
+            orientation=orientation.value if orientation is not None else None,
+            exclude_ai_generated=not allow_ai,
             commercial_only=not all_licenses,
             include_unknown=include_unknown,
             min_confidence=min_confidence,
@@ -267,7 +335,7 @@ def details(
     clip_id: Annotated[str, typer.Argument(help="Clip id from a search result.")],
     as_json: JsonFlag = False,
 ) -> None:
-    """Show full metadata, the full license and the downloadable renditions of one clip."""
+    """Show full metadata, the full license and the downloadable renditions of one video or image."""
     result: ClipDetails = _run(lambda service: service.details(source, clip_id))
     if as_json:
         _print_json(result)
@@ -277,6 +345,7 @@ def details(
         [
             ("source", clip.source),
             ("clip_id", clip.clip_id),
+            ("media_type", clip.media_type.value),
             ("title", clip.title),
             ("description", clip.description),
             ("duration_s", clip.duration_s),
@@ -294,9 +363,9 @@ def details(
             ("attribution", lic.attribution_text),
         ]
     )
-    renditions = _table("rendition", "container", "height", "bytes")
+    renditions = _table("rendition", "container", "width", "height", "bytes")
     for rendition in result.renditions:
-        renditions.add_row(rendition.id, rendition.container, _opt(rendition.height), _opt(rendition.bytes))
+        renditions.add_row(rendition.id, rendition.container, _opt(rendition.width), _opt(rendition.height), _opt(rendition.bytes))
     console = _console()
     console.print(info)
     console.print(renditions)
@@ -311,7 +380,7 @@ def download(
     max_bytes: Annotated[int | None, typer.Option("--max-bytes", help="Refuse downloads larger than this many bytes.")] = None,
     as_json: JsonFlag = False,
 ) -> None:
-    """Download one rendition of a clip together with its .license.json sidecar."""
+    """Download one rendition of a video or image together with its .license.json sidecar."""
     result: DownloadResult = _run(
         lambda service: service.download(source, clip_id, rendition, download_dir=download_dir, max_bytes=max_bytes)
     )

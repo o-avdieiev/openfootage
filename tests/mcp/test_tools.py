@@ -12,7 +12,7 @@ from mcp import Client
 from openfootage import server
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.models import ClipDetails, DownloadResult, SearchResult, SourcesResult
+from openfootage.models import ClipDetails, DownloadResult, MediaType, SearchResult, SourcesResult
 from openfootage.server import configure_logging, run_stdio
 from openfootage.service import FootageService
 from tests.download_support import MP4_BODY
@@ -244,3 +244,58 @@ def test_run_delegates_to_run_stdio(monkeypatch: pytest.MonkeyPatch) -> None:
     assert seen == [None]
     with pytest.raises(ValueError, match="unsupported transport"):
         server.run(transport="http")  # type: ignore[arg-type]
+
+
+# --- v0.3: media types -------------------------------------------------------------------------------------------
+
+
+def mixed_server() -> MCPServer[FootageService]:
+    items = [
+        ScriptedItem(clip_id="v1", title="Apollo launch film", duration_s=12.5),
+        ScriptedItem(clip_id="i1", title="Apollo launch photo", media_type=MediaType.IMAGE, width=4000, height=3000),
+        ScriptedItem(clip_id="i2", title="Apollo crew", media_type=MediaType.IMAGE, width=1000, height=1500, ai_generated=True),
+    ]
+    both = frozenset({MediaType.VIDEO, MediaType.IMAGE})
+    return make_server(make_scripted_provider("mix", Script(items=items), media_types=both))
+
+
+async def test_tool_names_are_unchanged() -> None:
+    async with Client(mixed_server()) as client:
+        tools = await client.list_tools()
+    assert [tool.name for tool in tools.tools] == ["list_sources", "search_footage", "get_clip_details", "download_clip"]
+
+
+async def test_search_images_and_image_filters() -> None:
+    async with Client(mixed_server()) as client:
+        default = await client.call_tool("search_footage", {"query": "apollo"})
+        images = await client.call_tool("search_footage", {"query": "apollo", "media_types": ["image"], "exclude_ai_generated": False})
+        wide = await client.call_tool("search_footage", {"query": "apollo", "media_types": ["video", "image"], "min_width": 2000})
+        portrait = await client.call_tool(
+            "search_footage", {"query": "apollo", "media_types": ["image"], "orientation": "portrait", "exclude_ai_generated": False}
+        )
+
+    def ids(result: CallToolResult) -> list[str]:
+        parsed = SearchResult.model_validate_json(json.dumps(result.structured_content))
+        return [hit.clip_id for hit in parsed.hits]
+
+    assert ids(default) == ["v1"]
+    assert ids(images) == ["i1", "i2"]
+    assert ids(wide) == ["i1", "v1"]  # v1's width is unknown: shown, flagged in unverified_filters
+    assert ids(portrait) == ["i2"]
+    hit = SearchResult.model_validate_json(json.dumps(images.structured_content)).hits[0]
+    assert (hit.media_type, hit.width, hit.height, hit.duration_s) == (MediaType.IMAGE, 4000, 3000, None)
+
+
+@pytest.mark.parametrize("media_types", [[], ["audio"], ["image", "image"]])
+async def test_search_invalid_media_types_is_tool_error(media_types: list[str]) -> None:
+    async with Client(mixed_server()) as client:
+        result = await client.call_tool("search_footage", {"query": "apollo", "media_types": media_types})
+    assert result.is_error
+    assert "media_types" in text_of(result)  # schema validation (unknown value) or ours (empty, repeated)
+
+
+async def test_list_sources_reports_media_types() -> None:
+    async with Client(mixed_server()) as client:
+        result = await client.call_tool("list_sources", {})
+    parsed = SourcesResult.model_validate_json(json.dumps(result.structured_content))
+    assert parsed.sources[0].media_types == (MediaType.VIDEO, MediaType.IMAGE)

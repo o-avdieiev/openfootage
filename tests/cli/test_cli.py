@@ -17,7 +17,7 @@ from openfootage import cli
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
 from openfootage.http import HttpClient, create_client
-from openfootage.models import Confidence, Rendition, SearchQuery
+from openfootage.models import Confidence, MediaType, Rendition, SearchQuery
 from openfootage.providers.base import ProviderFactory
 from openfootage.registry import Registry
 from openfootage.service import FootageService
@@ -477,3 +477,80 @@ def test_search_table_is_readable_at_80_columns(monkeypatch: pytest.MonkeyPatch)
 @pytest.mark.parametrize(("seconds", "text"), [(None, "-"), (0.4, "0:00"), (12.5, "0:13"), (224.257, "3:44"), (3725.0, "1:02:05")])
 def test_duration_format(seconds: float | None, text: str) -> None:
     assert cli._duration(seconds) == text
+
+
+# --- v0.3: media types -------------------------------------------------------------------------------------------
+
+MIXED = frozenset({MediaType.VIDEO, MediaType.IMAGE})
+
+
+def mixed_items() -> list[ScriptedItem]:
+    return [
+        ScriptedItem(clip_id="v1", title="Apollo launch film", duration_s=12.5, width=1920, height=1080),
+        ScriptedItem(clip_id="i1", title="Apollo launch photo", media_type=MediaType.IMAGE, width=4000, height=3000),
+        ScriptedItem(clip_id="i2", title="Apollo crew portrait", media_type=MediaType.IMAGE, width=1000, height=1500),
+        ScriptedItem(clip_id="i3", title="Apollo render", media_type=MediaType.IMAGE, width=4000, height=3000, ai_generated=True),
+    ]
+
+
+@pytest.fixture
+def mixed(monkeypatch: pytest.MonkeyPatch) -> Script:
+    script = Script(items=mixed_items())
+    monkeypatch.setattr(cli, "open_service", opener(make_scripted_provider("mix", script, media_types=MIXED)))
+    return script
+
+
+def search_ids(*args: str) -> list[str]:
+    result = runner.invoke(cli.app, ["search", "apollo", "--json", *args])
+    assert result.exit_code == 0, result.stderr
+    return [hit["clip_id"] for hit in json.loads(result.stdout)["hits"]]
+
+
+@pytest.mark.usefixtures("mixed")
+@pytest.mark.parametrize(
+    ("args", "expected"),
+    [
+        ((), ["v1"]),
+        (("--type", "video"), ["v1"]),
+        (("--type", "image"), ["i1", "i2"]),
+        (("--type", "all"), ["i1", "v1", "i2"]),
+        (("--type", "video", "--type", "image"), ["i1", "v1", "i2"]),
+        (("--type", "image", "--allow-ai"), ["i1", "i2", "i3"]),
+        (("--type", "image", "--min-width", "2000"), ["i1"]),
+        (("--type", "image", "--orientation", "portrait"), ["i2"]),
+    ],
+)
+def test_search_media_type_options(args: tuple[str, ...], expected: list[str]) -> None:
+    assert search_ids(*args) == expected
+
+
+@pytest.mark.usefixtures("mixed")
+def test_search_rejects_unknown_type() -> None:
+    result = runner.invoke(cli.app, ["search", "apollo", "--type", "audio"])
+    assert result.exit_code == 2
+
+
+@pytest.mark.usefixtures("mixed")
+def test_search_table_shows_type_and_size_within_80_columns() -> None:
+    result = CliRunner(env={"COLUMNS": "80"}).invoke(cli.app, ["search", "apollo", "--type", "all"])
+    assert result.exit_code == 0, result.stderr
+    lines = [line for line in result.stdout.splitlines() if line.strip()]
+    assert max(len(line) for line in lines) <= 80
+    assert "type" in lines[0]
+    assert "vid" in result.stdout
+    assert "img" in result.stdout
+    assert "4000x3000" in result.stdout
+    assert "1920x1080" in result.stdout
+    assert "0:13" in result.stdout
+
+
+@pytest.mark.usefixtures("mixed")
+def test_sources_and_details_show_media_types() -> None:
+    sources = runner.invoke(cli.app, ["sources"])
+    assert sources.exit_code == 0
+    assert "video, image" in sources.stdout
+    details = runner.invoke(cli.app, ["details", "mix", "i1"])
+    assert details.exit_code == 0, details.stderr
+    assert "media_type" in details.stdout
+    assert "image" in details.stdout
+    assert "4000" in details.stdout

@@ -36,7 +36,7 @@ async def test_tools_list_snapshot() -> None:
             {
                 "name": "list_sources",
                 "description": """\
-List every footage source with whether it is enabled, why not if disabled, and a summary of its license terms.
+List every source with whether it is enabled, why not if disabled, its media types and a summary of its license terms.
 
 Use it to pick ids for the `sources` argument of search_footage, or after an unknown or disabled source error.\
 """,
@@ -114,10 +114,11 @@ Use it to pick ids for the `sources` argument of search_footage, or after an unk
             {
                 "name": "search_footage",
                 "description": """\
-Search openly licensed and public-domain video clips across sources and return one page of compact hits.
+Search openly licensed and public-domain video and still images across sources; return one page of compact hits.
 
-Each hit's license has `commercial_use`: true, false, or null meaning unknown. `hidden` counts the clips that were
-filtered out, by reason. `warnings` lists sources that failed or were cut short; the other sources still answer.
+Video only unless `media_types` says otherwise; each hit has a `media_type`. Each hit's license has
+`commercial_use`: true, false, or null meaning unknown. `hidden` counts the items that were filtered out, by
+reason. `warnings` lists sources that failed or were cut short; the other sources still answer.
 While `next_cursor` is not null, call again with the same arguments and that cursor to get more hits.
 Licenses are reported as the sources state them: verify them yourself before use.\
 """,
@@ -140,10 +141,15 @@ Licenses are reported as the sources state them: verify them yourself before use
                     },
                     "properties": {
                         "query": {"description": "What the footage shows, in plain words (1-200 characters).", "type": "string"},
+                        "media_types": {
+                            "anyOf": [{"items": {"enum": ["video", "image"], "type": "string"}, "type": "array"}, {"type": "null"}],
+                            "default": None,
+                            "description": 'Kinds of item to return: ["video"] (the default), ["image"] for still images, or ["video","image"].',
+                        },
                         "sources": {
                             "anyOf": [{"items": {"type": "string"}, "type": "array"}, {"type": "null"}],
                             "default": None,
-                            "description": "Source ids to search; omit to search every enabled source.",
+                            "description": "Source ids to search; omit to search every enabled source that has the media types.",
                         },
                         "commercial_only": {
                             "default": True,
@@ -165,19 +171,34 @@ Licenses are reported as the sources state them: verify them yourself before use
                             "default": None,
                             "description": "Minimum frame height in pixels, for example 1080.",
                         },
+                        "min_width": {
+                            "anyOf": [{"type": "integer"}, {"type": "null"}],
+                            "default": None,
+                            "description": "Minimum frame width in pixels, for example 1920.",
+                        },
+                        "orientation": {
+                            "anyOf": [{"enum": ["landscape", "portrait", "square"], "type": "string"}, {"type": "null"}],
+                            "default": None,
+                            "description": "landscape, portrait or square (aspect ratio 0.9-1.1), from the item's size.",
+                        },
                         "min_duration_s": {
                             "anyOf": [{"type": "number"}, {"type": "null"}],
                             "default": None,
-                            "description": "Minimum duration in seconds.",
+                            "description": "Minimum duration in seconds (video only).",
                         },
                         "max_duration_s": {
                             "anyOf": [{"type": "number"}, {"type": "null"}],
                             "default": None,
-                            "description": "Maximum duration in seconds.",
+                            "description": "Maximum duration in seconds (video only).",
                         },
                         "strict_filters": {
                             "default": False,
-                            "description": "Hide clips whose height or duration is unknown instead of returning them marked in unverified_filters.",
+                            "description": "Hide items whose size or duration is unknown instead of returning them marked in unverified_filters.",
+                            "type": "boolean",
+                        },
+                        "exclude_ai_generated": {
+                            "default": True,
+                            "description": "Hide items the source flags as made with generative AI. Set false to include them.",
                             "type": "boolean",
                         },
                         "limit": {"default": 10, "description": "Hits per page, 1-50.", "type": "integer"},
@@ -347,7 +368,7 @@ Licenses are reported as the sources state them: verify them yourself before use
             {
                 "name": "get_clip_details",
                 "description": """\
-Get one clip's full metadata, its full license (basis, confidence, caveats, attribution text) and its renditions.
+Get one item's full metadata, its full license (basis, confidence, caveats, attribution text) and its renditions.
 
 Rendition ids from here can be passed to download_clip. Verify the license on the clip's page before use.\
 """,
@@ -355,7 +376,7 @@ Rendition ids from here can be passed to download_clip. Verify the license on th
                     "type": "object",
                     "properties": {
                         "source": {"description": "Source id from list_sources, for example 'nasa'.", "type": "string"},
-                        "clip_id": {"description": "Clip id exactly as returned by search_footage.", "type": "string"},
+                        "clip_id": {"description": "Item id (clip_id) exactly as returned by search_footage.", "type": "string"},
                     },
                     "required": ["source", "clip_id"],
                 },
@@ -492,7 +513,7 @@ Rendition ids from here can be passed to download_clip. Verify the license on th
             {
                 "name": "download_clip",
                 "description": """\
-Download one rendition of a clip into the download directory, with a `.license.json` sidecar next to it.
+Download one rendition of a video or image into the download directory, with a `.license.json` sidecar next to it.
 
 Downloading the same rendition again returns the existing file with already_present=true. The sidecar records the
 license as reported by the source; verify it yourself before use.\
@@ -501,10 +522,10 @@ license as reported by the source; verify it yourself before use.\
                     "type": "object",
                     "properties": {
                         "source": {"description": "Source id from list_sources, for example 'nasa'.", "type": "string"},
-                        "clip_id": {"description": "Clip id exactly as returned by search_footage.", "type": "string"},
+                        "clip_id": {"description": "Item id (clip_id) exactly as returned by search_footage.", "type": "string"},
                         "rendition": {
                             "default": "best",
-                            "description": "A rendition id from get_clip_details, or 'best' (largest) or 'smallest'.",
+                            "description": "A rendition id from get_clip_details, or 'best' (largest) or 'smallest'. For images both pick web formats.",
                             "type": "string",
                         },
                     },

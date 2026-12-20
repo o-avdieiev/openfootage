@@ -20,7 +20,7 @@ from pydantic import Field, ValidationError
 from openfootage import __version__
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError
-from openfootage.models import ClipDetails, Confidence, DownloadResult, SearchQuery, SearchResult, SourcesResult
+from openfootage.models import ClipDetails, Confidence, DownloadResult, Orientation, SearchQuery, SearchResult, SourcesResult
 from openfootage.redact import RedactingFilter
 from openfootage.service import FootageService
 
@@ -34,15 +34,17 @@ LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 _NOISY_LOGGERS: Final = ("httpx", "httpcore")
 
 INSTRUCTIONS: Final = (
-    "Search openly licensed and public-domain video footage across several archives. "
-    "Typical flow: search_footage -> get_clip_details -> download_clip. License data is reported as found in each "
-    "source and is not legal advice; verify the license on the clip's page before publishing."
+    "Search openly licensed and public-domain video footage and still images across several archives. "
+    "Typical flow: search_footage -> get_clip_details -> download_clip. search_footage returns video by default: pass "
+    'media_types=["image"] for stills or ["video","image"] for both. License data is reported as found in each '
+    "source and is not legal advice; verify the license on the item's page before publishing."
 )
 
 _READ_ONLY_OPEN_WORLD: Final = ToolAnnotations(read_only_hint=True, open_world_hint=True)
 
 SourceArg = Annotated[str, Field(description="Source id from list_sources, for example 'nasa'.")]
-ClipIdArg = Annotated[str, Field(description="Clip id exactly as returned by search_footage.")]
+ClipIdArg = Annotated[str, Field(description="Item id (clip_id) exactly as returned by search_footage.")]
+MediaTypeName = Literal["video", "image"]
 
 
 def configure_logging(level: LogLevel = "WARNING") -> None:
@@ -72,7 +74,7 @@ def _service(ctx: Context[FootageService]) -> FootageService:
 
 
 async def list_sources(ctx: Context[FootageService]) -> SourcesResult:
-    """List every footage source with whether it is enabled, why not if disabled, and a summary of its license terms.
+    """List every source with whether it is enabled, why not if disabled, its media types and a summary of its license terms.
 
     Use it to pick ids for the `sources` argument of search_footage, or after an unknown or disabled source error.
     """
@@ -81,7 +83,13 @@ async def list_sources(ctx: Context[FootageService]) -> SourcesResult:
 
 async def search_footage(
     query: Annotated[str, Field(description="What the footage shows, in plain words (1-200 characters).")],
-    sources: Annotated[list[str] | None, Field(description="Source ids to search; omit to search every enabled source.")] = None,
+    media_types: Annotated[
+        list[MediaTypeName] | None,
+        Field(description='Kinds of item to return: ["video"] (the default), ["image"] for still images, or ["video","image"].'),
+    ] = None,
+    sources: Annotated[
+        list[str] | None, Field(description="Source ids to search; omit to search every enabled source that has the media types.")
+    ] = None,
     commercial_only: Annotated[
         bool, Field(description="Only return clips whose license allows commercial use. Set false to see every license.")
     ] = True,
@@ -92,21 +100,29 @@ async def search_footage(
         Confidence, Field(description="Lowest license confidence to return; only applies with commercial_only=true.")
     ] = Confidence.INFERRED,
     min_height: Annotated[int | None, Field(description="Minimum frame height in pixels, for example 1080.")] = None,
-    min_duration_s: Annotated[float | None, Field(description="Minimum duration in seconds.")] = None,
-    max_duration_s: Annotated[float | None, Field(description="Maximum duration in seconds.")] = None,
+    min_width: Annotated[int | None, Field(description="Minimum frame width in pixels, for example 1920.")] = None,
+    orientation: Annotated[
+        Orientation | None, Field(description="landscape, portrait or square (aspect ratio 0.9-1.1), from the item's size.")
+    ] = None,
+    min_duration_s: Annotated[float | None, Field(description="Minimum duration in seconds (video only).")] = None,
+    max_duration_s: Annotated[float | None, Field(description="Maximum duration in seconds (video only).")] = None,
     strict_filters: Annotated[
         bool,
-        Field(description="Hide clips whose height or duration is unknown instead of returning them marked in unverified_filters."),
+        Field(description="Hide items whose size or duration is unknown instead of returning them marked in unverified_filters."),
     ] = False,
+    exclude_ai_generated: Annotated[
+        bool, Field(description="Hide items the source flags as made with generative AI. Set false to include them.")
+    ] = True,
     limit: Annotated[int, Field(description="Hits per page, 1-50.")] = 10,
     cursor: Annotated[str | None, Field(description="next_cursor from the previous page of the same search; omit for page one.")] = None,
     *,
     ctx: Context[FootageService],
 ) -> SearchResult:
-    """Search openly licensed and public-domain video clips across sources and return one page of compact hits.
+    """Search openly licensed and public-domain video and still images across sources; return one page of compact hits.
 
-    Each hit's license has `commercial_use`: true, false, or null meaning unknown. `hidden` counts the clips that were
-    filtered out, by reason. `warnings` lists sources that failed or were cut short; the other sources still answer.
+    Video only unless `media_types` says otherwise; each hit has a `media_type`. Each hit's license has
+    `commercial_use`: true, false, or null meaning unknown. `hidden` counts the items that were filtered out, by
+    reason. `warnings` lists sources that failed or were cut short; the other sources still answer.
     While `next_cursor` is not null, call again with the same arguments and that cursor to get more hits.
     Licenses are reported as the sources state them: verify them yourself before use.
     """
@@ -125,6 +141,10 @@ async def search_footage(
                 strict_filters=strict_filters,
                 limit=limit,
                 cursor=cursor,
+                **({} if media_types is None else {"media_types": media_types}),
+                min_width=min_width,
+                orientation=orientation,
+                exclude_ai_generated=exclude_ai_generated,
             )
         except ValidationError as exc:
             detail = "; ".join(f"{'.'.join(str(part) for part in err['loc'])}: {err['msg']}" for err in exc.errors())
@@ -135,7 +155,7 @@ async def search_footage(
 
 
 async def get_clip_details(source: SourceArg, clip_id: ClipIdArg, *, ctx: Context[FootageService]) -> ClipDetails:
-    """Get one clip's full metadata, its full license (basis, confidence, caveats, attribution text) and its renditions.
+    """Get one item's full metadata, its full license (basis, confidence, caveats, attribution text) and its renditions.
 
     Rendition ids from here can be passed to download_clip. Verify the license on the clip's page before use.
     """
@@ -145,11 +165,14 @@ async def get_clip_details(source: SourceArg, clip_id: ClipIdArg, *, ctx: Contex
 async def download_clip(
     source: SourceArg,
     clip_id: ClipIdArg,
-    rendition: Annotated[str, Field(description="A rendition id from get_clip_details, or 'best' (largest) or 'smallest'.")] = "best",
+    rendition: Annotated[
+        str,
+        Field(description="A rendition id from get_clip_details, or 'best' (largest) or 'smallest'. For images both pick web formats."),
+    ] = "best",
     *,
     ctx: Context[FootageService],
 ) -> DownloadResult:
-    """Download one rendition of a clip into the download directory, with a `.license.json` sidecar next to it.
+    """Download one rendition of a video or image into the download directory, with a `.license.json` sidecar next to it.
 
     Downloading the same rendition again returns the existing file with already_present=true. The sidecar records the
     license as reported by the source; verify it yourself before use.
