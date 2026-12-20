@@ -13,9 +13,9 @@ from openfootage.cache import TTLCache
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError
 from openfootage.http import HttpClient, create_client
-from openfootage.models import Caveat, Confidence, License, RightsBasis
-from openfootage.providers import pixabay
-from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch
+from openfootage.models import Caveat, Confidence, License, MediaType, Orientation, RightsBasis
+from openfootage.providers import BUILTIN_PROVIDERS, pixabay
+from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch, ServerFilter, validate_clip_id
 from openfootage.providers.pixabay import PixabayProvider
 from tests.providers.contract import ProviderContract
 
@@ -24,7 +24,10 @@ GOLDENS = Path(__file__).resolve().parents[1] / "fixtures" / "licenses" / "pixab
 API = "https://pixabay.com/api/videos/"
 SEARCH_Q = r"^https://pixabay\.com/api/videos/\?(?:.*&)?q="
 SEARCH_ID = r"^https://pixabay\.com/api/videos/\?(?:.*&)?id="
+IMAGE_SEARCH_Q = r"^https://pixabay\.com/api/\?(?:.*&)?q="
+IMAGE_ID = r"^https://pixabay\.com/api/\?(?:.*&)?id="
 TEST_KEY = "test-pixabay-key-0000"
+IMAGE_ID_2372461 = "image-2372461"
 
 
 def load(name: str) -> Any:  # noqa: ANN401 - fixtures are edited freely in tests
@@ -47,6 +50,30 @@ def search_request(query: str = "ocean", offset: int = 0, size: int = 10, min_he
     return ProviderSearch(
         query=query, offset=offset, size=size, filters=MetadataFilters(min_height=min_height), deadline=time.monotonic() + 60
     )
+
+
+def image_request(
+    query: str = "lighthouse",
+    offset: int = 0,
+    size: int = 10,
+    *,
+    min_width: int | None = None,
+    min_height: int | None = None,
+    orientation: Orientation | None = None,
+) -> ProviderSearch:
+    return ProviderSearch(
+        query=query,
+        offset=offset,
+        size=size,
+        filters=MetadataFilters(min_width=min_width, min_height=min_height, orientation=orientation),
+        deadline=time.monotonic() + 60,
+        media_type=MediaType.IMAGE,
+    )
+
+
+def route_image_details(respx_mock: respx.MockRouter, body: JsonValue | httpx.Response = None) -> respx.Route:
+    response = body if isinstance(body, httpx.Response) else httpx.Response(200, json=body or load("image_details_2372461.json"))
+    return respx_mock.get(url__regex=IMAGE_ID).mock(return_value=response)
 
 
 def hits_page(count: int, *, total_hits: int = 500, first_id: int = 1000) -> dict[str, Any]:
@@ -98,6 +125,28 @@ class TestPixabayContract(ProviderContract):
     def rejected_key_response(self) -> httpx.Response:
         return httpx.Response(400, text=text("error_400_bad_key.txt"), headers={"Content-Type": "text/plain"})
 
+    def image_search_fixture(self) -> JsonValue:
+        result: JsonValue = load("search_lighthouse_images.json")
+        return result
+
+    def route_image_search(self, respx_mock: respx.MockRouter, response: httpx.Response) -> respx.Route:
+        return respx_mock.get(url__regex=IMAGE_SEARCH_Q).mock(return_value=response)
+
+    def image_details_fixture(self, respx_mock: respx.MockRouter) -> str:
+        route_image_details(respx_mock)
+        return IMAGE_ID_2372461
+
+    # --- info --------------------------------------------------------------------------------------------------
+
+    def test_info_declares_both_lanes(self, provider: Provider) -> None:
+        info = provider.info
+        assert info.media_types == frozenset({MediaType.VIDEO, MediaType.IMAGE})
+        assert info.download_host_suffixes == ("cdn.pixabay.com", "pixabay.com")
+        assert info.server_side_filters == frozenset({ServerFilter.MIN_HEIGHT, ServerFilter.MIN_WIDTH, ServerFilter.ORIENTATION})
+
+    def test_registered(self) -> None:
+        assert PixabayProvider in BUILTIN_PROVIDERS
+
     # --- search ------------------------------------------------------------------------------------------------
 
     async def test_search_maps_fields(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
@@ -116,6 +165,7 @@ class TestPixabayContract(ProviderContract):
         assert clip.creator == "outlinez"
         assert clip.date == "2016-07-26"
         assert clip.license.id == licenses.PIXABAY_LICENSE
+        assert clip.media_type is MediaType.VIDEO
         assert page.clips[1].title == "Crashing ocean wave"
         assert page.clips[2].height == 2160
 
@@ -251,6 +301,178 @@ class TestPixabayContract(ProviderContract):
         await provider.search(search_request())
         assert route.call_count == 2
 
+    # --- images ------------------------------------------------------------------------------------------------
+
+    async def test_image_search_maps_fields(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route = self.route_image_search(respx_mock, httpx.Response(200, json=load("search_lighthouse_images.json")))
+        page = await provider.search(image_request(size=3))
+        params = route.calls.last.request.url.params
+        assert (params["q"], params["page"], params["per_page"], params["safesearch"]) == ("lighthouse", "1", "3", "true")
+        assert "image_type" not in params  # all types: photos, illustrations and vectors
+        assert page.native_count == 3
+        assert page.total == 500
+        clip = page.clips[0]
+        assert clip.clip_id == "image-2372461"
+        assert clip.media_type is MediaType.IMAGE
+        assert clip.duration_s is None
+        assert clip.title == "Lighthouse at sunset by the sea"
+        assert clip.description == "Lighthouse at sunset by a rocky shore and calm sea."
+        assert (clip.width, clip.height) == (1280, 821)  # the largest rendition the API serves, not the original
+        assert clip.thumbnail_url == "https://cdn.pixabay.com/photo/2017/06/04/23/17/lighthouse-2372461_150.jpg"
+        assert clip.page_url == "https://pixabay.com/photos/lighthouse-sea-sunset-evening-2372461/"
+        assert clip.creator == "PIRO4D"
+        assert clip.date == "2017-06-04"
+        assert clip.license.id == licenses.PIXABAY_LICENSE
+        assert Caveat.AI_GENERATED not in clip.license.caveats
+        assert page.clips[1].title == "Old Point Loma Lighthouse in San Diego"
+
+    async def test_image_search_sends_filters(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route = self.route_image_search(respx_mock, httpx.Response(200, json=load("search_empty.json")))
+        await provider.search(image_request(min_width=1920, min_height=1080, orientation="landscape"))
+        params = route.calls.last.request.url.params
+        assert (params["min_width"], params["min_height"], params["orientation"]) == ("1920", "1080", "horizontal")
+        assert params["key"] == TEST_KEY
+        await provider.search(image_request(orientation="portrait"))
+        assert route.calls.last.request.url.params["orientation"] == "vertical"
+        await provider.search(image_request(orientation="square"))
+        assert "orientation" not in route.calls.last.request.url.params  # no upstream square filter
+
+    async def test_video_search_does_not_send_image_filters(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route = self.route_search(respx_mock, httpx.Response(200, json=load("search_empty.json")))
+        request = search_request().model_copy(update={"filters": MetadataFilters(min_width=1920, orientation="portrait")})
+        await provider.search(request)
+        params = route.calls.last.request.url.params
+        assert "min_width" not in params
+        assert "orientation" not in params
+
+    async def test_image_ai_generated_flag_is_a_caveat(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        self.route_image_search(respx_mock, httpx.Response(200, json=load("search_lighthouse_vectors.json")))
+        page = await provider.search(image_request(size=3))
+        flags = [Caveat.AI_GENERATED in c.license.caveats for c in page.clips]
+        assert flags == [False, True, True]
+        ai = page.clips[1].license
+        assert ai.commercial_use is True  # a disclosure, not a rights limit
+        assert ai.source_statement is not None and ai.source_statement.endswith("Pixabay marks this image as AI-generated.")
+        assert page.clips[0].title == "Lighthouse on a rocky coast"
+        assert page.clips[1].title == "Red lighthouse by the sea"
+
+    async def test_video_ai_generated_flag_is_a_caveat(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("search_ocean_waves.json")
+        body["hits"][0]["isAiGenerated"] = True
+        page = await self.search_with(provider, respx_mock, body)
+        assert Caveat.AI_GENERATED in page.clips[0].license.caveats
+        assert Caveat.AI_GENERATED not in page.clips[1].license.caveats
+
+    async def test_image_title_falls_back_to_tags_then_id(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("search_lighthouse_images.json")
+        del body["hits"][0]["heading"]
+        body["hits"][1]["heading"] = ", Illustration"
+        body["hits"][1]["tags"] = ""
+        self.route_image_search(respx_mock, httpx.Response(200, json=body))
+        page = await provider.search(image_request(size=3))
+        assert page.clips[0].title == "Lighthouse, Sea, Ocean"
+        assert page.clips[1].title == "Pixabay image 5454155"
+
+    async def test_image_without_usable_urls_is_unusable(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("search_lighthouse_images.json")
+        body["hits"][0]["largeImageURL"] = "https://evil.example/x_1280.jpg"
+        body["hits"][0]["webformatURL"] = "http://pixabay.com/get/x_640.jpg"
+        body["hits"][1]["largeImageURL"] = "https://pixabay.com/get/x_1280.exe"
+        del body["hits"][1]["webformatURL"]
+        body["hits"][2]["id"] = 0
+        self.route_image_search(respx_mock, httpx.Response(200, json=body))
+        page = await provider.search(image_request(size=3))
+        assert [c.unusable_reason for c in page.clips] == ["no downloadable rendition", "no downloadable rendition", "unusable record"]
+        assert page.clips[0].clip_id == "image-2372461"
+        assert page.clips[0].media_type is MediaType.IMAGE
+
+    async def test_image_paging_cap_applies(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route = self.route_image_search(respx_mock, httpx.Response(200, json=self.image_search_fixture()))
+        page = await provider.search(image_request(offset=500))
+        assert not route.called
+        assert page.exhausted
+        assert [w.code for w in page.warnings] == [ErrorCode.DEEP_PAGING_LIMIT]
+
+    async def test_image_details_renditions(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route = route_image_details(respx_mock)
+        details = await provider.details(IMAGE_ID_2372461)
+        assert route.calls.last.request.url.params["id"] == "2372461"
+        assert details.clip.media_type is MediaType.IMAGE
+        assert [r.id for r in details.renditions] == ["large", "web"]
+        large, web = details.renditions
+        assert (large.width, large.height, large.container, large.bytes) == (1280, 821, "jpg", None)
+        assert (web.width, web.height, web.container) == (640, 410, "jpg")
+        assert large.url.startswith("https://pixabay.com/get/") and large.url.endswith("_1280.jpg")
+        assert (await provider.resolve_download(IMAGE_ID_2372461, "best")).rendition.id == "large"
+        target = await provider.resolve_download(IMAGE_ID_2372461, "smallest")
+        assert (target.rendition.id, target.suggested_ext) == ("web", "jpg")
+
+    async def test_image_details_small_original_is_not_upscaled(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("image_details_2372461.json")
+        body["hits"][0].update(imageWidth=900, imageHeight=600)
+        route_image_details(respx_mock, body)
+        details = await provider.details(IMAGE_ID_2372461)
+        assert (details.renditions[0].width, details.renditions[0].height) == (900, 600)
+
+    async def test_image_details_unknown_original_size(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("image_details_2372461.json")
+        del body["hits"][0]["imageWidth"]
+        route_image_details(respx_mock, body)
+        details = await provider.details(IMAGE_ID_2372461)
+        assert (details.renditions[0].width, details.renditions[0].height) == (None, None)
+        assert (details.renditions[1].width, details.renditions[1].height) == (640, 410)
+
+    async def test_image_png_rendition_container(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("search_lighthouse_vectors.json")
+        body["hits"] = body["hits"][:1]
+        route_image_details(respx_mock, body)
+        details = await provider.details("image-9920690")
+        assert [r.container for r in details.renditions] == ["png", "png"]
+
+    async def test_image_details_unknown_id_is_not_found(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        # Live: the image API answers an unknown id with HTTP 400 "[ERROR 400] Image #<id> does not exist."
+        route_image_details(respx_mock, httpx.Response(400, text=text("error_400_no_image.txt")))
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.details("image-999999999")
+        assert exc.value.code is ErrorCode.CLIP_NOT_FOUND
+
+    async def test_image_details_404_or_other_id_is_not_found(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route = route_image_details(respx_mock, httpx.Response(404, text="not found"))
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.details(IMAGE_ID_2372461)
+        assert exc.value.code is ErrorCode.CLIP_NOT_FOUND
+        route.mock(return_value=httpx.Response(200, json=load("image_details_2372461.json")))
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.details("image-2372462")
+        assert exc.value.code is ErrorCode.CLIP_NOT_FOUND
+
+    @pytest.mark.parametrize("status", [401, 403])
+    async def test_image_details_auth_statuses_reject_key(self, provider: Provider, respx_mock: respx.MockRouter, status: int) -> None:
+        route_image_details(respx_mock, httpx.Response(status, text="forbidden"))
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.details(IMAGE_ID_2372461)
+        assert exc.value.code is ErrorCode.API_KEY_REJECTED
+
+    async def test_image_details_server_error_propagates(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route_image_details(respx_mock, httpx.Response(500))
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.details(IMAGE_ID_2372461)
+        assert exc.value.code is ErrorCode.UPSTREAM_ERROR
+
+    async def test_video_id_does_not_hit_image_api(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        video = respx_mock.get(url__regex=SEARCH_ID).respond(200, json=load("details_4006.json"))
+        image = route_image_details(respx_mock)
+        assert (await provider.details("4006")).clip.media_type is MediaType.VIDEO
+        assert (await provider.details(IMAGE_ID_2372461)).clip.media_type is MediaType.IMAGE
+        assert (video.call_count, image.call_count) == (1, 1)
+
+    def test_image_clip_ids_are_valid(self) -> None:
+        info = PixabayProvider.info
+        assert validate_clip_id(info, "image-2372461") == "image-2372461"
+        for bad in ("image-0", "image-", "photo-1", "image-1x"):
+            with pytest.raises(OpenFootageError):
+                validate_clip_id(info, bad)
+
     # --- details -----------------------------------------------------------------------------------------------
 
     async def test_details_renditions(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
@@ -319,14 +541,16 @@ def _golden_cases() -> list[Path]:
 
 
 def test_golden_directory_is_populated() -> None:
-    assert {p.stem for p in _golden_cases()} >= {"plain", "no_large", "ai_generated"}
+    assert {p.stem for p in _golden_cases()} >= {"plain", "no_large", "ai_generated", "image_plain", "image_ai_generated"}
 
 
 @pytest.mark.parametrize("path", _golden_cases(), ids=lambda p: p.stem)
 def test_license_goldens(path: Path) -> None:
     case = json.loads(path.read_text(encoding="utf-8"))
     provider = PixabayProvider(HttpClient(create_client(keyed_settings())), keyed_settings())
-    clip = provider._clip(pixabay._PixabayHit.model_validate(case["input"]))
+    media_type = MediaType(case.get("media_type", "video"))
+    clip = provider._clip(pixabay._PixabayHit.model_validate(case["input"]), media_type)
+    assert clip.media_type is media_type
     assert clip.license == License.model_validate_json(json.dumps(case["expected"]))
 
 
@@ -338,3 +562,11 @@ def test_plain_golden_is_platform_license() -> None:
     assert (lic.commercial_use, lic.derivatives_allowed, lic.attribution_required, lic.share_alike) == (True, True, False, False)
     assert lic.caveats == {Caveat.PUBLICITY_LIKENESS, Caveat.TRADEMARK_INSIGNIA, Caveat.NO_ENDORSEMENT}
     assert lic.attribution_text.startswith('"Golden waves washing ashore" — courtesy outlinez, via Pixabay (Pixabay Content License).')
+
+
+@pytest.mark.parametrize("name", ["ai_generated", "image_ai_generated"])
+def test_ai_goldens_carry_the_disclosure_caveat_without_downgrade(name: str) -> None:
+    case = json.loads((GOLDENS / f"{name}.json").read_text(encoding="utf-8"))
+    lic = License.model_validate_json(json.dumps(case["expected"]))
+    assert Caveat.AI_GENERATED in lic.caveats
+    assert (lic.commercial_use, lic.confidence) == (True, Confidence.SOURCE_DEFAULT)

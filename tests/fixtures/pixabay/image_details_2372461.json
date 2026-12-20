@@ -1,0 +1,32 @@
+{
+  "total": 1,
+  "totalHits": 1,
+  "hits": [
+    {
+      "id": 2372461,
+      "pageURL": "https://pixabay.com/photos/lighthouse-sea-sunset-evening-2372461/",
+      "type": "photo",
+      "tags": "lighthouse, sea, sunset, evening, ocean, horizon, island, dusk, twilight, landscape, background, wallpaper",
+      "previewURL": "https://cdn.pixabay.com/photo/2017/06/04/23/17/lighthouse-2372461_150.jpg",
+      "previewWidth": 150,
+      "previewHeight": 96,
+      "webformatURL": "https://pixabay.com/get/gf0d036d441faee9b533ee6b4a095f4638d884cee223005e006734bee3ead81670854ba4525a03be8ca0e8938146b4a6cfe599ba83d9ad45cf201d4e222afaaec_640.jpg",
+      "webformatWidth": 640,
+      "webformatHeight": 410,
+      "largeImageURL": "https://pixabay.com/get/g9e6d369165d2693d39e0ae5884d80e3c305df275955fa6f6f8149f0bd58575da6c5bb0f6699c3ea7c54e5161f4bc2d3c8edfe326f4113b0b3ec7def9e51545dc_1280.jpg",
+      "imageWidth": 3500,
+      "imageHeight": 2246,
+      "imageSize": 1432805,
+      "user_id": 2707530,
+      "user": "PIRO4D",
+      "noAiTraining": false,
+      "isAiGenerated": false,
+      "isGRated": true,
+      "isLowQuality": false,
+      "userURL": "https://pixabay.com/users/2707530/",
+      "name": "lighthouse, sea, sunset",
+      "heading": "Lighthouse at sunset by the sea photo",
+      "description": "Lighthouse at sunset by a rocky shore and calm sea."
+    }
+  ]
+}
