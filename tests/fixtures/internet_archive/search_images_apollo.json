@@ -1,0 +1,170 @@
+{
+ "responseHeader": {
+  "status": 0,
+  "QTime": 211,
+  "params": {
+   "query": "(text:apollo OR text:apollo OR text__reviews:apollo) AND mediatype:image AND collection:nasa",
+   "qin": "(apollo) AND mediatype:image AND collection:(nasa)",
+   "rows": 10,
+   "start": 0
+  }
+ },
+ "response": {
+  "numFound": 5499,
+  "start": 0,
+  "docs": [
+   {
+    "collection": [
+     "nasa",
+     "marshallspaceflightcentercollection",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "NASA/Marshall Space Flight Center",
+    "date": "1969-07-01T00:00:00Z",
+    "description": "The crowning achievement for the Saturn V rocket came when it launched Apollo 11 astronauts, Neil Armstrong, Edwin (Buzz) Aldrin, and Michael Collins, to the Moon in July 1969. In this photograph, ast",
+    "identifier": "MSFC-6900937",
+    "mediatype": "image",
+    "rights": "Public Domain",
+    "title": "Apollo 11 Moon Landing",
+    "year": 1969
+   },
+   {
+    "collection": [
+     "nasa",
+     "greatimagesinnasacollection",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "NASA",
+    "date": "1969-07-04T00:00:00Z",
+    "description": "Two N1 Moon rockets appear on the pads at Tyura-Tam in early July 1969. The N1 was designed for the Soviet space program human lunar missions. In the foreground is booster number 5L with a functional ",
+    "identifier": "GPN-2002-000188",
+    "mediatype": "image",
+    "title": "Two N1 Moon Rockets on the Pads at Tyura-Tam",
+    "year": 1969
+   },
+   {
+    "collection": [
+     "nasa",
+     "greatimagesinnasacollection",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "NASA",
+    "date": "1971-06-26T00:00:00Z",
+    "description": "The 363-foot tall Apollo 15 Saturn V is launched from Pad A, Launch Complex 39, Kennedy Space Center, Florida, at 9:34:00.79 a.m., July 26, 1971, on a lunar landing mission. Note that the launch is re",
+    "identifier": "GPN-2000-001115",
+    "mediatype": "image",
+    "title": "Apollo 15 Saturn V Launch",
+    "year": 1971
+   },
+   {
+    "collection": [
+     "nasa",
+     "greatimagesinnasacollection",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "NASA",
+    "date": "1957-11-03T00:00:00Z",
+    "description": "Sputnik 2 is shown with its unique payload shroud at the launch pad at Tyura-Tam on November 3, 1957. Warm air was piped into the capsule to keep the dog Layka, the first living being to reach orbit, ",
+    "identifier": "GPN-2002-000182",
+    "mediatype": "image",
+    "title": "Launch of Sputnik 2",
+    "year": 1957
+   },
+   {
+    "collection": [
+     "nasa",
+     "marshallspaceflightcentercollection",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "NASA/Marshall Space Flight Center",
+    "date": "1969-07-16T00:00:00Z",
+    "description": "Chief astronaut and director of flight crew operations, Donald K. Slayton (right front) reviews lunar charts with Apollo 11 astronauts Michael Collins (left), Neil Armstrong, and Edwin Aldrin (next to",
+    "identifier": "MSFC-6900561",
+    "mediatype": "image",
+    "rights": "Public Domain",
+    "title": "Apollo 11 Astronauts Review Lunar Charts During Breakfast",
+    "year": 1969
+   },
+   {
+    "collection": [
+     "nasa",
+     "greatimagesinnasacollection",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "NASA/Apollo",
+    "date": "1969-05-01T00:00:00Z",
+    "description": "This oblique view of the Moon's surface was photographed by the Apollo 10 astronauts in May of 1969. Center point coordinates are located at 16 degrees, 2 minutes east longitude and 0 degrees, 3 minut",
+    "identifier": "GPN-2000-001485",
+    "mediatype": "image",
+    "title": "Long Shadows on the Lunar Surface",
+    "year": 1969
+   },
+   {
+    "collection": [
+     "nasa",
+     "greatimagesinnasacollection",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "I. Snegirev",
+    "date": "1961-01-01T00:00:00Z",
+    "description": "The original 1960 group of cosmonauts is shown in a photo from May 1961 at the seaside port of Sochi. The names of many of these men were considered state secrets for more than twenty-five years. Sitt",
+    "identifier": "GPN-2002-000167",
+    "mediatype": "image",
+    "title": "Original 1960 Group of Cosmonauts",
+    "year": 1961
+   },
+   {
+    "collection": [
+     "nasa",
+     "johnsonspacecentermediaarchive",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "NASA",
+    "date": "1969-07-20T00:00:00Z",
+    "description": "Astronaut Edwin E. Aldrin Jr.,Lunar Module LM pilot, walks near the module as a picture is taken of him. Discoloration is visible on his boots and suit from the lunar soil adhering to them. Reflection",
+    "identifier": "AS11-40-5903",
+    "mediatype": "image",
+    "rights": "Public Domain",
+    "title": "Apollo 11 Mission image - Astronaut Edwin Aldrin walks near the Lunar Module",
+    "year": 1969
+   },
+   {
+    "collection": [
+     "nasa",
+     "solarsystemcollection",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "NASA",
+    "description": "This image of the moon was obtained by the Galileo Solid State imaging system on Dec. 8 at 7 p.m. PST as the Galileo spacecraft passed the Earth and was able to view the lunar surface from a vantage p",
+    "identifier": "SPD-SLRSY-2091",
+    "mediatype": "image",
+    "title": "Far Side of the Moon"
+   },
+   {
+    "collection": [
+     "nasa",
+     "marshallspaceflightcentercollection",
+     "fav-example-user-1",
+     "fav-example-user-2"
+    ],
+    "creator": "NASA/Marshall Space Flight Center",
+    "date": "2004-01-01T00:00:00Z",
+    "description": "The Apollo program demonstrated that men could travel into space, perform useful tasks there, and return safely to Earth. But space had to be more accessible. This led to the development of the Space ",
+    "identifier": "MSFC-9135554",
+    "mediatype": "image",
+    "rights": "Public Domain",
+    "title": "Space Shuttle Drawing",
+    "year": 2004
+   }
+  ]
+ }
+}

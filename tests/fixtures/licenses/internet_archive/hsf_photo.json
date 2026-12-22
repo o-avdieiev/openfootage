@@ -1,0 +1,28 @@
+{
+  "origin": "live advancedsearch record, 2026-12-19 (image lane)",
+  "lane": "image",
+  "doc": {
+    "collection": [
+      "nasa",
+      "humanspaceflightcollection"
+    ],
+    "creator": "NASA",
+    "date": "2007-01-01T00:00:00Z",
+    "description": "ISS015-E-15670 (2 July 2007) --- Cosmonaut Fyodor N. Yurchikhin, Expedition 15 commander representing Russia's Federal S",
+    "identifier": "HSF-photo-iss015e15670",
+    "mediatype": "image",
+    "title": "photo-iss015e15670",
+    "year": 2007
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-us-gov-pd",
+    "basis": "us-gov-work",
+    "confidence": "collection-default",
+    "commercial_use": true,
+    "caveats": [
+      "no_endorsement",
+      "publicity_likeness",
+      "trademark_insignia"
+    ]
+  }
+}
