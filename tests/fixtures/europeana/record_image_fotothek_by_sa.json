@@ -1,0 +1,132 @@
+{
+  "apikey": "REDACTED",
+  "success": true,
+  "object": {
+    "about": "/188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ",
+    "type": "IMAGE",
+    "aggregations": [
+      {
+        "about": "/aggregation/provider/188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ",
+        "edmRights": {
+          "def": [
+            "http://creativecommons.org/licenses/by-sa/4.0/"
+          ]
+        },
+        "edmIsShownBy": "http://fotothek.slub-dresden.de/fotos/df_ld_0023155.jpg",
+        "edmIsShownAt": "http://www.deutschefotothek.de/documents/obj/87507160",
+        "edmObject": "http://fotothek.slub-dresden.de/fotos/df_ld_0023155.jpg",
+        "edmDataProvider": {
+          "def": [
+            "http://data.europeana.eu/organization/3833"
+          ]
+        },
+        "webResources": [
+          {
+            "about": "http://www.deutschefotothek.de/documents/obj/87507160",
+            "textAttributionSnippet": "(de) Leuchtturm - https://www.europeana.eu/item/188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ. (zxx) Starke, Werner (Herstellung) (Fotograf). Deutsche Fotothek - http://www.deutschefotothek.de/documents/obj/87507160. CC BY-SA - http://creativecommons.org/licenses/by-sa/4.0/",
+            "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='de'><a href='http://data.europeana.eu/item/188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ' target='_blank' rel='noopener'>Leuchtturm</a></dd><dt>Creator</dt><dd lang='zxx'>Starke, Werner (Herstellung) (Fotograf)</dd><dt>Institution</dt><dd lang=''><a href='http://www.deutschefotothek.de/documents/obj/87507160' target='_blank' rel='noopener'>Deutsche Fotothek</a></dd><dt>Country</dt><dd lang=''>Germany</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/licenses/by-sa/4.0/' target='_blank' rel='noopener'><span class='icon-cc'/><span class='icon-by'/><span class='icon-sa'/>CC BY-SA</a></dd></dl>"
+          },
+          {
+            "webResourceEdmRights": {
+              "def": [
+                "http://creativecommons.org/licenses/by-sa/4.0/"
+              ]
+            },
+            "about": "http://fotothek.slub-dresden.de/fotos/df_ld_0023155.jpg",
+            "dcFormat": {
+              "def": [
+                "image/jpeg"
+              ]
+            },
+            "textAttributionSnippet": "(de) Leuchtturm - https://www.europeana.eu/item/188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ. (zxx) Starke, Werner (Herstellung) (Fotograf). Deutsche Fotothek - http://www.deutschefotothek.de/documents/obj/87507160. CC BY-SA - http://creativecommons.org/licenses/by-sa/4.0/",
+            "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='de'><a href='http://data.europeana.eu/item/188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ' target='_blank' rel='noopener'>Leuchtturm</a></dd><dt>Creator</dt><dd lang='zxx'>Starke, Werner (Herstellung) (Fotograf)</dd><dt>Institution</dt><dd lang=''><a href='http://www.deutschefotothek.de/documents/obj/87507160' target='_blank' rel='noopener'>Deutsche Fotothek</a></dd><dt>Country</dt><dd lang=''>Germany</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/licenses/by-sa/4.0/' target='_blank' rel='noopener'><span class='icon-cc'/><span class='icon-by'/><span class='icon-sa'/>CC BY-SA</a></dd></dl>",
+            "dctermsIsReferencedBy": [
+              "https://iiif.europeana.eu/presentation/188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ/manifest"
+            ],
+            "ebucoreHasMimeType": "image/jpeg",
+            "ebucoreFileByteSize": 786950,
+            "ebucoreWidth": 1600,
+            "ebucoreHeight": 1598,
+            "edmHasColorSpace": "sRGB",
+            "edmComponentColor": [
+              "#F5F5F5",
+              "#696969",
+              "#FFFFE0",
+              "#AFEEEE",
+              "#F8F8FF",
+              "#FFF5EE"
+            ],
+            "ebucoreOrientation": "landscape"
+          },
+          {
+            "about": "https://iiif.europeana.eu/presentation/188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ/manifest",
+            "rdfType": "http://iiif.io/api/presentation/3#Manifest"
+          }
+        ]
+      }
+    ],
+    "europeanaAggregation": {
+      "edmPreview": "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Ffotothek.slub-dresden.de%2Ffotos%2Fdf_ld_0023155.jpg&type=IMAGE",
+      "edmLandingPage": "https://www.europeana.eu/item/188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ"
+    },
+    "organizations": [
+      {
+        "about": "http://data.europeana.eu/organization/3833",
+        "prefLabel": {
+          "de": [
+            "Deutsche Fotothek"
+          ]
+        }
+      },
+      {
+        "about": "http://data.europeana.eu/organization/1548",
+        "prefLabel": {
+          "de": [
+            "Deutsche Digitale Bibliothek"
+          ],
+          "en": [
+            "German Digital Library"
+          ]
+        }
+      }
+    ],
+    "proxies": [
+      {
+        "about": "/proxy/europeana/188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ",
+        "europeanaProxy": true,
+        "lineage": [
+          "/proxy/provider/188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ"
+        ],
+        "dcTitle": {
+          "en": [
+            "Lighthouse"
+          ]
+        },
+        "dctermsCreated": {
+          "def": [
+            "#2000"
+          ]
+        }
+      },
+      {
+        "about": "/proxy/provider/188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ",
+        "europeanaProxy": false,
+        "dcTitle": {
+          "de": [
+            "Leuchtturm"
+          ]
+        },
+        "dcCreator": {
+          "zxx": [
+            "Starke, Werner (Herstellung) (Fotograf)"
+          ]
+        },
+        "dctermsCreated": {
+          "zxx": [
+            "2000 (Aufnahme)"
+          ]
+        }
+      }
+    ]
+  }
+}

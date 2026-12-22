@@ -28,3 +28,19 @@ Search requests use `qf=TYPE:VIDEO&media=true&reusability=open&profile=minimal`.
 | `error_400_deep_paging.json` | `GET search.json?query=windmill&start=1001&rows=10` | HTTP 400, `code: 400-SL` (also returned when `start + rows - 1 > 1000`). |
 | `error_404_record.json` | `GET /2051906/nonexistent_xyz.json` | HTTP 404, `success: false`. |
 | `error_200_success_false.json` | **synthetic** | A `success: false` body as if served with HTTP 200. |
+
+## Image lane (v0.3)
+
+Recorded 2026-12-19 with the maintainer's personal key (scrubbed: `apikey` is `REDACTED`, `guid` `utm_campaign` is
+`REDACTED`, `link` dropped; a `git grep` for the key value returns nothing). Requests use
+`qf=TYPE:IMAGE&media=true&reusability=open&profile=minimal`.
+
+| File | Request | Notes |
+|---|---|---|
+| `search_images_lighthouse.json` | items 1, 2, 8, 13, 17, 19, 28 of `query=lighthouse&rows=30` and item 20 of `query=windmill&rows=30` | Commons-community duplicate, `register.muinas.ee` (http, not allowed), Fotothek (http → https), `www.muis.ee` (403), `iip-thumb.smk.dk`, two DigitaltMuseum images, one Albertina image. `totalResults` 2570. |
+| `search_images_empty.json` | `query=zzqxjvbnotaword` | No results. |
+| `record_image_fotothek_by_sa.json` | `GET /188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ.json` | CC BY-SA 4.0, 1600x1598 JPEG on `http://fotothek.slub-dresden.de`. |
+| `record_image_dimu_pdm.json` | `GET /916121/S_OLM_photo_OLM_91_102_5928.json` | PDM, two `mm.dimu.org` sizes both reported as 540x550. |
+| `record_image_albertina_pdm.json` | `GET /15508/https___id_kulturpool_at_747edaa0_…_cho.json` | PDM, 3634x4398 JPEG at an extensionless dispatcher URL. |
+
+Licence golden: `tests/fixtures/licenses/europeana/image_cc_by_sa_4_fotothek.json`.

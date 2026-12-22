@@ -2,7 +2,7 @@ import json
 import logging
 import time
 from pathlib import Path
-from typing import Final
+from typing import Any, Final
 
 import httpx
 import pytest
@@ -14,10 +14,11 @@ from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError
 from openfootage.http import HttpClient, create_client
 from openfootage.licenses import PD_MARK, UNKNOWN, AttributionParts
-from openfootage.models import Confidence, License, RightsBasis
+from openfootage.models import Confidence, License, MediaType, RightsBasis
 from openfootage.providers import BUILTIN_PROVIDERS
 from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch, validate_clip_id
 from openfootage.providers.europeana import (
+    COMMONS_DUPLICATE,
     ENV_VAR,
     NO_DIRECT_FILE,
     PAGING_CAP,
@@ -37,6 +38,9 @@ GOLDENS: Final = Path(__file__).parent.parent / "fixtures" / "licenses" / "europ
 TEST_KEY: Final = "test-europeana-key-0123"
 OPENBEELDEN: Final = "2051906~data_euscreenXL_https___www_openbeelden_nl_media_80868"
 FILMPORTAL: Final = "08626~1037479000000172089"
+FOTOTHEK: Final = "188~item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ"
+DIMU: Final = "916121~S_OLM_photo_OLM_91_102_5928"
+ALBERTINA: Final = "15508~https___id_kulturpool_at_747edaa0_4f06_4538_af28_93ff6b9f2b9d_cho"
 PARTS: Final = AttributionParts(title="t", author=None, source_name="Europeana", page_url="https://www.europeana.eu/item/1/x")
 
 
@@ -63,8 +67,14 @@ def make_provider(settings: Settings | None = None) -> EuropeanaProvider:
     return EuropeanaProvider(HttpClient(create_client(settings), cache=cache, sleep=_no_sleep), settings)
 
 
-def search_request(query: str = "windmill", offset: int = 0, size: int = 10) -> ProviderSearch:
-    return ProviderSearch(query=query, offset=offset, size=size, filters=MetadataFilters(), deadline=time.monotonic() + 60)
+def search_request(query: str = "windmill", offset: int = 0, size: int = 10, media_type: MediaType = MediaType.VIDEO) -> ProviderSearch:
+    return ProviderSearch(
+        query=query, offset=offset, size=size, filters=MetadataFilters(), deadline=time.monotonic() + 60, media_type=media_type
+    )
+
+
+def image_request(query: str = "lighthouse", offset: int = 0, size: int = 10) -> ProviderSearch:
+    return search_request(query, offset, size, MediaType.IMAGE)
 
 
 def golden(name: str) -> License:
@@ -95,6 +105,13 @@ class TestEuropeanaContract(ProviderContract):
 
     def route_search(self, respx_mock: respx.MockRouter, response: httpx.Response) -> respx.Route:
         return respx_mock.get(SEARCH_URL).mock(return_value=response)
+
+    def image_search_fixture(self) -> JsonValue:
+        return fixture("search_images_lighthouse.json")
+
+    def image_details_fixture(self, respx_mock: respx.MockRouter) -> str:
+        route_record(respx_mock, DIMU, "record_image_dimu_pdm.json")
+        return DIMU
 
     def expected_native_params(self, offset: int, size: int) -> list[dict[str, str]]:
         return [
@@ -497,3 +514,186 @@ async def test_details_renditions_with_equal_heights_get_unique_ids(respx_mock: 
     details = await make_provider().details(OPENBEELDEN)
     assert [r.id for r in details.renditions] == ["288p", "288p-2", "288p-3"]
     assert details.clip.title == OPENBEELDEN
+
+
+# --- images ----------------------------------------------------------------------------------------------------------
+
+
+def test_supports_video_and_image() -> None:
+    assert EuropeanaProvider.info.media_types == frozenset({MediaType.VIDEO, MediaType.IMAGE})
+
+
+async def test_image_search_sends_image_type(respx_mock: respx.MockRouter) -> None:
+    route = respx_mock.get(SEARCH_URL).respond(200, json=fixture("search_images_lighthouse.json"))
+    await make_provider().search(image_request(offset=20, size=8))
+    params = route.calls.last.request.url.params
+    assert params["qf"] == "TYPE:IMAGE"
+    assert params["reusability"] == "open"
+    assert params["media"] == "true"
+    assert params["start"] == "21"
+    assert params["rows"] == "8"
+
+
+async def test_image_search_maps_hosts_and_commons_duplicates(respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(SEARCH_URL).respond(200, json=fixture("search_images_lighthouse.json"))
+    page = await make_provider().search(image_request(size=8))
+    assert page.total == 2570
+    assert not page.exhausted
+    assert page.native_count == len(page.clips) == 8
+    by_id = {clip.clip_id: clip for clip in page.clips}
+    reasons = [clip.unusable_reason for clip in page.clips]
+    # Commons duplicate, register.muinas.ee (http only), Fotothek (http upgraded), www.muis.ee (403), iip-thumb.smk.dk,
+    # two DigitaltMuseum images, one Albertina image.
+    assert reasons == [COMMONS_DUPLICATE, NO_DIRECT_FILE, None, NO_DIRECT_FILE, NO_DIRECT_FILE, None, None, None]
+    for clip in page.clips:
+        assert clip.media_type is MediaType.IMAGE
+        assert clip.duration_s is None
+    fotothek = by_id[FOTOTHEK]
+    assert fotothek.license.id == "CC-BY-SA-4.0"
+    assert fotothek.license.confidence is Confidence.EXPLICIT_PER_ITEM
+    assert fotothek.creator == "Deutsche Fotothek"
+    assert by_id[DIMU].license.id == PD_MARK
+    assert by_id[ALBERTINA].license.id == PD_MARK  # an extensionless dispatcher URL on an allowlisted host
+
+
+@pytest.mark.parametrize(
+    ("url", "usable"),
+    [
+        ("http://fotothek.slub-dresden.de/fotos/df_ld_0023155.jpg", True),
+        ("https://collections.smvk.se/carlotta-vkm/web/image/zoom/1905191/image.jpg", True),
+        ("https://lh3.googleusercontent.com/abc", True),
+        ("https://upload.wikimedia.org/wikipedia/commons/b/b5/x.jpg", True),
+        ("https://mm.dimu.org/image/022wYWioPYAc?dimension=1200x1200", True),
+        ("https://www.muis.ee/digitaalhoidla/api/meedia/originaal?id=1", False),
+        ("https://evil.googleusercontent.com/abc", False),
+        ("https://mm.dimu.org/files/x.mp4", False),  # a video file in the image lane
+        ("https://mm.dimu.org/files/x.pdf", False),
+    ],
+)
+async def test_image_media_hosts(url: str, usable: bool, respx_mock: respx.MockRouter) -> None:
+    body = fixture("search_images_lighthouse.json")
+    assert isinstance(body, dict)
+    items = body["items"]
+    assert isinstance(items, list)
+    record = items[2]
+    assert isinstance(record, dict)
+    body = {**body, "items": [{**record, "edmIsShownBy": [url]}], "totalResults": 1}
+    respx_mock.get(SEARCH_URL).respond(200, json=body)
+    page = await make_provider().search(image_request())
+    assert (page.clips[0].unusable_reason is None) is usable
+
+
+async def test_image_lane_marks_other_types(respx_mock: respx.MockRouter) -> None:
+    items = [{"id": "/1/a", "type": "VIDEO", "title": ["Film"], "edmIsShownBy": ["https://www.openbeelden.nl/files/1.mp4"]}]
+    respx_mock.get(SEARCH_URL).respond(200, json={"success": True, "totalResults": 1, "items": items})
+    page = await make_provider().search(image_request())
+    assert page.clips[0].unusable_reason == "not an image (VIDEO)"
+
+
+async def test_image_details_dimu(respx_mock: respx.MockRouter) -> None:
+    route_record(respx_mock, DIMU, "record_image_dimu_pdm.json")
+    details = await make_provider().details(DIMU)
+    clip = details.clip
+    assert clip.media_type is MediaType.IMAGE
+    assert clip.duration_s is None
+    assert clip.unusable_reason is None
+    assert clip.title == "Fyr."  # the provider's own proxy comes before Europeana's translation
+    assert clip.creator == "Örebro County Museum"
+    assert clip.license.id == PD_MARK
+    assert (clip.width, clip.height) == (540, 550)
+    assert [r.id for r in details.renditions] == ["w540", "w540-2"]
+    assert {r.container for r in details.renditions} == {"jpg"}
+    assert all(r.url.startswith("https://mm.dimu.org/image/") for r in details.renditions)
+    target = await make_provider().resolve_download(DIMU, "best")
+    assert target.suggested_ext == "jpg"
+
+
+async def test_image_details_fotothek_upgrades_http(respx_mock: respx.MockRouter) -> None:
+    route_record(respx_mock, FOTOTHEK, "record_image_fotothek_by_sa.json")
+    details = await make_provider().details(FOTOTHEK)
+    assert details.clip.media_type is MediaType.IMAGE
+    assert details.clip.license.id == "CC-BY-SA-4.0"
+    (rendition,) = details.renditions  # the landing page and the IIIF manifest are not files
+    assert rendition.url == "https://fotothek.slub-dresden.de/fotos/df_ld_0023155.jpg"
+    assert (rendition.width, rendition.height, rendition.bytes) == (1600, 1598, 786950)
+
+
+async def test_image_details_albertina_without_extension(respx_mock: respx.MockRouter) -> None:
+    route_record(respx_mock, ALBERTINA, "record_image_albertina_pdm.json")
+    details = await make_provider().details(ALBERTINA)
+    (rendition,) = details.renditions
+    assert rendition.container == "jpg"
+    assert rendition.url == "https://sammlungenonline.albertina.at/internal/media/dispatcher/474908"
+    assert (details.clip.width, details.clip.height) == (3634, 4398)
+
+
+@pytest.mark.parametrize(
+    ("mime", "about", "container"),
+    [
+        ("image/png", "https://mm.dimu.org/a", "png"),
+        ("image/tiff", "https://mm.dimu.org/a", "tif"),
+        ("image/webp", "https://mm.dimu.org/a", "webp"),
+        (None, "https://mm.dimu.org/a.jpeg", "jpeg"),
+        (None, "https://mm.dimu.org/a", None),  # no type and no extension: not provably a file
+        ("image/jp2", "https://mm.dimu.org/a.jp2", None),  # browsers cannot render JPEG 2000
+        ("video/mp4", "https://mm.dimu.org/a.mp4", None),  # never a video rendition on an image record
+        ("text/html", "https://mm.dimu.org/a.jpg", None),
+    ],
+)
+async def test_image_rendition_containers(mime: str | None, about: str, container: str | None, respx_mock: respx.MockRouter) -> None:
+    resource: dict[str, JsonValue] = {"about": about}
+    if mime:
+        resource["ebucoreHasMimeType"] = mime
+    record = {
+        "success": True,
+        "object": {
+            "about": "/916121/x",
+            "type": "IMAGE",
+            "aggregations": [{"edmRights": {"def": ["http://creativecommons.org/publicdomain/zero/1.0/"]}, "webResources": [resource]}],
+        },
+    }
+    respx_mock.get(record_url(DIMU)).respond(200, json=record)
+    details = await make_provider().details(DIMU)
+    assert details.clip.media_type is MediaType.IMAGE
+    assert [r.container for r in details.renditions] == ([container] if container else [])
+    assert (details.clip.unusable_reason is None) is (container is not None)
+
+
+async def test_image_details_commons_duplicate(respx_mock: respx.MockRouter) -> None:
+    record: Any = fixture("record_image_dimu_pdm.json")
+    for org in record["object"]["organizations"]:
+        org["prefLabel"] = {"en": ["Wikimedia Commons Community"]}
+    respx_mock.get(record_url(DIMU)).respond(200, json=record)
+    details = await make_provider().details(DIMU)
+    assert details.clip.unusable_reason == COMMONS_DUPLICATE
+
+
+async def test_image_details_nc_rights_stay_non_commercial(respx_mock: respx.MockRouter) -> None:
+    text = json.dumps(fixture("record_image_fotothek_by_sa.json")).replace("licenses/by-sa/4.0/", "licenses/by-nc-sa/4.0/")
+    respx_mock.get(record_url(FOTOTHEK)).respond(200, json=json.loads(text))
+    lic = (await make_provider().details(FOTOTHEK)).clip.license
+    assert lic.id == "CC-BY-NC-SA-4.0"
+    assert lic.commercial_use is False
+
+
+async def test_image_details_noc_us_is_unknown(respx_mock: respx.MockRouter) -> None:
+    text = json.dumps(fixture("record_image_fotothek_by_sa.json")).replace(
+        "http://creativecommons.org/licenses/by-sa/4.0/", "http://rightsstatements.org/vocab/NoC-US/1.0/"
+    )
+    respx_mock.get(record_url(FOTOTHEK)).respond(200, json=json.loads(text))
+    lic = (await make_provider().details(FOTOTHEK)).clip.license
+    assert lic.id == UNKNOWN
+    assert lic.commercial_use is None
+
+
+async def test_image_details_license_golden(respx_mock: respx.MockRouter) -> None:
+    route_record(respx_mock, FOTOTHEK, "record_image_fotothek_by_sa.json")
+    details = await make_provider().details(FOTOTHEK)
+    assert details.clip.license == golden("image_cc_by_sa_4_fotothek.json")
+
+
+async def test_image_search_empty(respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(SEARCH_URL).respond(200, json=fixture("search_images_empty.json"))
+    page = await make_provider().search(image_request(query="zzqxjvbnotaword"))
+    assert page.clips == ()
+    assert page.exhausted

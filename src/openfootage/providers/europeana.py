@@ -1,10 +1,13 @@
-"""Europeana provider (Search and Record API v2), including the Openbeelden collection.
+"""Europeana provider (Search and Record API v2): video (mainly Openbeelden) and still images.
 
-Search is limited to video records with media whose rights Europeana classes as open (``reusability=open``), but
-every record is still mapped from its own ``edm:rights`` URI: only CC0, the Public Domain Mark and CC BY / BY-SA are
-commercially usable; NC and ND licences keep their restrictive flags; rightsstatements.org statements (InC, NoC-NC,
-NoC-US, CNE, ...) and anything unrecognised are unknown. When a record carries several rights URIs the more
-restrictive one wins. Media must be a direct file on an allowlisted host; many records only link YouTube or Vimeo.
+Each request searches one lane: ``qf=TYPE:VIDEO`` or ``qf=TYPE:IMAGE``. Search is limited to records with media
+whose rights Europeana classes as open (``reusability=open``), but every record is still mapped from its own
+``edm:rights`` URI: only CC0, the Public Domain Mark and CC BY / BY-SA are commercially usable; NC and ND licences keep
+their restrictive flags; rightsstatements.org statements (InC, NoC-NC, NoC-US, CNE, ...) and anything unrecognised are
+unknown. When a record carries several rights URIs the more restrictive one wins. Media must be a direct file on an
+allowlisted host; many video records only link YouTube or Vimeo, and image records point at a long tail of museum
+servers, of which only the exact hosts verified to serve the file over HTTPS are allowed. Image records Europeana took
+from Wikimedia Commons are skipped: the ``commons`` provider maps the same files with better per-item data.
 
 The API key travels as the ``wskey`` query parameter, which the HTTP layer redacts from logs, errors and cache keys.
 Europeana echoes the key in its responses (``apikey``, ``link`` and the ``utm_campaign`` of ``guid``), so the provider
@@ -47,9 +50,43 @@ ENV_VAR: Final = "OPENFOOTAGE_EUROPEANA_API_KEY"
 PAGING_CAP: Final = 1000
 DEEP_PAGING_CODE: Final = "400-SL"
 NO_DIRECT_FILE: Final = "no direct media file on an allowed host"
+COMMONS_DUPLICATE: Final = "duplicate of Commons"
+COMMONS_PROVIDER: Final = "Wikimedia Commons Community"
 
+# Exact media hosts, each verified live (2026-12-19) to serve the file over HTTPS, including every redirect hop. Video:
+# Openbeelden and filmportal.de. Images: tallied over 25 image queries (2,500 open results); the hosts below cover 61 %
+# of them. The rest point at hosts that do not serve the file over HTTPS (eliaserver.elia.org.gr, register.muinas.ee,
+# numeric IPs), refuse scripts (www.muis.ee 403, mpfinlandrepox.zetcom.app 401), answer 404 (www.historypin.org,
+# www.esbirky.cz) or time out (blm.kulturhotell.se, api.smk.dk). ``http://`` links are upgraded only for these hosts.
+VIDEO_HOSTS: Final = ("openbeelden.nl", "filmportal.de")
+IMAGE_HOSTS: Final = (
+    "fotothek.slub-dresden.de",  # Deutsche Fotothek; links are http://, HTTPS verified (redirects on the same host)
+    "collections.smvk.se",  # Swedish National Museums of World Culture
+    "mm.dimu.org",  # DigitaltMuseum (Swedish and Norwegian museums)
+    "ems.dimu.org",
+    "dryades.units.it",  # University of Trieste; links are http://, HTTPS verified
+    "collections.ajtte.com",  # Ájtte, Swedish Mountain and Sámi Museum
+    "media.jhn.ngo",  # National Library of Israel; redirects to the Wasabi bucket below
+    "s3.eu-central-1.wasabisys.com",
+    "lh3.googleusercontent.com",  # Rijksmuseum
+    "upload.wikimedia.org",
+    "iiif.wellcomecollection.org",
+    "sammlungenonline.albertina.at",
+    "pub.raa.se",  # Swedish National Heritage Board
+    "izw-medienarchiv.baw.de",
+    "iiif.universiteitleiden.nl",
+    "architekturmuseum.ub.tu-berlin.de",
+    "metadata.j-story.org",
+    "samlingar.goteborgsstadsmuseum.se",  # redirects to carlotta.goteborgsstadsmuseum.se
+    "carlotta.goteborgsstadsmuseum.se",
+    "lib.is",  # KU Leuven LIBIS; redirects to repository.teneo.libis.be
+    "repository.teneo.libis.be",
+    "images.is.ed.ac.uk",  # University of Edinburgh; links are http://, redirects to digital.collections.ed.ac.uk
+    "digital.collections.ed.ac.uk",
+)
+
+_LANE_TYPE: Final = {MediaType.VIDEO: "VIDEO", MediaType.IMAGE: "IMAGE"}
 _SEARCH_PARAMS: Final[dict[str, str | int]] = {
-    "qf": "TYPE:VIDEO",
     "media": "true",
     "reusability": "open",
     "profile": "minimal",
@@ -72,6 +109,26 @@ _CONTAINERS: Final = {
     "video/quicktime": "mov",
     "video/mpeg": "mpg",
 }
+_IMAGE_EXTENSIONS: Final = {
+    "jpg": "jpg",
+    "jpeg": "jpeg",
+    "png": "png",
+    "gif": "gif",
+    "webp": "webp",
+    "tif": "tif",
+    "tiff": "tiff",
+}
+_IMAGE_CONTAINERS: Final = {
+    "image/jpeg": "jpg",
+    "image/jpg": "jpg",
+    "image/pjpeg": "jpg",
+    "image/png": "png",
+    "image/gif": "gif",
+    "image/webp": "webp",
+    "image/tiff": "tif",
+}
+# Extensions that are certainly not an image file; anything else (".php", none) may be an image service.
+_NOT_IMAGE_EXTENSIONS: Final = frozenset({*_VIDEO_EXTENSIONS, "pdf", "htm", "html", "xml", "json", "txt", "mp3", "wav", "zip", "jp2"})
 _CC_BASIS: Final = {"CC0-1.0": RightsBasis.CC0, licenses.PD_MARK: RightsBasis.PD_MARK, "CC-PDDC": RightsBasis.PD_UNSPECIFIED}
 _PREFERRED_LANGS: Final = ("en", "def")
 
@@ -262,7 +319,10 @@ class EuropeanaProvider:
         name=SOURCE_NAME,
         homepage="https://www.europeana.eu",
         terms_url="https://pro.europeana.eu/page/api-terms-of-use",
-        license_summary="Per-item rights statements from European archives (Openbeelden, filmportal.de); only open licences searched",
+        license_summary=(
+            "Per-item rights statements from European archives and museums (Openbeelden, filmportal.de, Deutsche "
+            "Fotothek, DigitaltMuseum, ...); only open licences searched"
+        ),
         protocol_version=PROTOCOL_VERSION,
         requires_key=ENV_VAR,
         default_enabled=True,
@@ -272,9 +332,9 @@ class EuropeanaProvider:
         max_concurrency=2,
         min_interval_s=0.2,
         timeout_s=None,
-        download_host_suffixes=("openbeelden.nl", "filmportal.de"),
+        download_host_suffixes=(*VIDEO_HOSTS, *IMAGE_HOSTS),
         clip_id_pattern=r"[0-9A-Za-z_]{1,64}~[0-9A-Za-z_.-]{1,200}",
-        media_types=frozenset({MediaType.VIDEO}),
+        media_types=frozenset({MediaType.VIDEO, MediaType.IMAGE}),
     )
 
     def __init__(self, http: HttpClient, settings: Settings) -> None:
@@ -311,9 +371,19 @@ class EuropeanaProvider:
         return candidate if host_allowed(httpx.URL(candidate), self.info.download_host_suffixes) else None
 
     @staticmethod
-    def _extension(url: str) -> str | None:
+    def _raw_extension(url: str) -> str | None:
         name = urlsplit(url).path.rsplit("/", 1)[-1]
-        return _VIDEO_EXTENSIONS.get(name.rsplit(".", 1)[-1].lower()) if "." in name else None
+        return name.rsplit(".", 1)[-1].lower() if "." in name else None
+
+    @classmethod
+    def _extension(cls, url: str) -> str | None:
+        ext = cls._raw_extension(url)
+        return _VIDEO_EXTENSIONS.get(ext) if ext else None
+
+    @classmethod
+    def _image_extension(cls, url: str) -> str | None:
+        ext = cls._raw_extension(url)
+        return _IMAGE_EXTENSIONS.get(ext) if ext else None
 
     @staticmethod
     def _https(url: str | None) -> str | None:
@@ -321,7 +391,22 @@ class EuropeanaProvider:
 
     # --- search --------------------------------------------------------------------------------------------------
 
-    def _item_clip(self, item: _Item) -> Clip | None:
+    def _item_unusable(self, item: _Item, media_type: MediaType, media: str | None) -> str | None:
+        if media_type is MediaType.IMAGE:
+            if (item.type or "IMAGE").upper() != "IMAGE":
+                return f"not an image ({item.type})"
+            if _first(item.dataProvider) == COMMONS_PROVIDER:
+                return COMMONS_DUPLICATE
+            if media is None or (self._raw_extension(media) or "") in _NOT_IMAGE_EXTENSIONS:
+                return NO_DIRECT_FILE
+            return None
+        if (item.type or "VIDEO").upper() != "VIDEO":
+            return f"not a video ({item.type})"
+        if media is None or self._extension(media) is None:
+            return NO_DIRECT_FILE
+        return None
+
+    def _item_clip(self, item: _Item, media_type: MediaType) -> Clip | None:
         clip_id = clip_id_from_record_id(item.id)
         if clip_id is None:
             return None
@@ -330,15 +415,12 @@ class EuropeanaProvider:
         creator = _first(item.dataProvider)
         author = _lang_first(item.dcCreatorLangAware) or _first(item.dcCreator) or creator
         media = self._media_url(_first(item.edmIsShownBy))
-        unusable = None
-        if (item.type or "VIDEO").upper() != "VIDEO":
-            unusable = f"not a video ({item.type})"
-        elif media is None or self._extension(media) is None:
-            unusable = NO_DIRECT_FILE
+        unusable = self._item_unusable(item, media_type, media)
         parts = AttributionParts(title=title, author=author, source_name=SOURCE_NAME, page_url=page_url)
         return Clip(
             source=self.info.id,
             clip_id=clip_id,
+            media_type=media_type,
             unusable_reason=unusable,
             title=title,
             thumbnail_url=self._https(_first(item.edmPreview)),
@@ -356,6 +438,7 @@ class EuropeanaProvider:
         params: dict[str, str | int] = {
             "wskey": key,
             "query": " ".join(request.query.split()) or "*",
+            "qf": f"TYPE:{_LANE_TYPE[request.media_type]}",
             **_SEARCH_PARAMS,
             "start": request.offset + 1,
             "rows": rows,
@@ -378,7 +461,7 @@ class EuropeanaProvider:
         clips: list[Clip] = []
         for position, raw in enumerate(raw_items):
             try:
-                clip = self._item_clip(_Item.model_validate(raw))
+                clip = self._item_clip(_Item.model_validate(raw), request.media_type)
             except ValidationError:
                 clip = None
             clips.append(clip if clip is not None else unusable_clip(self.info, position, "unusable record"))
@@ -417,7 +500,18 @@ class EuropeanaProvider:
                     fields.setdefault(name, value)
         return {url: _WebResource.model_validate(fields) for url, fields in merged.items()}
 
-    def _renditions(self, resources: Mapping[str, _WebResource]) -> list[tuple[Rendition, _WebResource]]:
+    def _container(self, mime: str, url: str, media_type: MediaType) -> str | None:
+        if media_type is MediaType.IMAGE:
+            if mime:
+                return _IMAGE_CONTAINERS.get(mime)
+            return self._image_extension(url)
+        if mime:
+            if not mime.startswith("video/"):
+                return None
+            return _CONTAINERS.get(mime) or mime.rsplit("/", 1)[-1]
+        return self._extension(url)
+
+    def _renditions(self, resources: Mapping[str, _WebResource], media_type: MediaType) -> list[tuple[Rendition, _WebResource]]:
         found: list[tuple[Rendition, _WebResource]] = []
         ids: set[str] = set()
         for resource in resources.values():
@@ -425,14 +519,13 @@ class EuropeanaProvider:
             if url is None:
                 continue
             mime = (resource.ebucoreHasMimeType or "").split(";", 1)[0].strip().lower()
-            container = _CONTAINERS.get(mime) or (mime.rsplit("/", 1)[-1] if mime.startswith("video/") else None)
-            if mime and not mime.startswith("video/"):
-                continue
-            container = container or self._extension(url)
+            container = self._container(mime, url, media_type)
             if container is None:
                 continue
             height = _positive(resource.ebucoreHeight)
-            base = f"{height}p" if height else "original"
+            width = _positive(resource.ebucoreWidth)
+            size = (f"w{width}" if width else None) if media_type is MediaType.IMAGE else (f"{height}p" if height else None)
+            base = size or "original"
             rendition_id, n = base, 2
             while rendition_id in ids:
                 rendition_id, n = f"{base}-{n}", n + 1
@@ -441,7 +534,7 @@ class EuropeanaProvider:
                 id=rendition_id,
                 url=url,
                 container=container,
-                width=_positive(resource.ebucoreWidth),
+                width=width,
                 height=height,
                 bytes=_positive(resource.ebucoreFileByteSize),
             )
@@ -449,8 +542,9 @@ class EuropeanaProvider:
         return found
 
     def _record_clip(self, clip_id: str, record: _Record) -> ClipDetails:
+        media_type = MediaType.IMAGE if (record.type or "").upper() == "IMAGE" else MediaType.VIDEO
         resources = self._web_resources(record)
-        renditions = self._renditions(resources)
+        renditions = self._renditions(resources, media_type)
         proxies = sorted(record.proxies, key=lambda p: (p.europeanaProxy, p.lineage is not None))  # the provider's own proxy first
         title = next((t for p in proxies if (t := _lang_first(_lang(p.dcTitle)))), None) or clip_id
         page_url = ITEM_PAGE + record_id_from_clip_id(clip_id)
@@ -466,13 +560,20 @@ class EuropeanaProvider:
         rights += [uri for _r, res in renditions for uri in _all_values(res.webResourceEdmRights)]
         parts = AttributionParts(title=title, author=author, source_name=SOURCE_NAME, page_url=page_url)
         first = renditions[0] if renditions else None
+        if media_type is MediaType.IMAGE and renditions:
+            first = max(renditions, key=lambda pair: ((pair[0].width or 0) * (pair[0].height or 0), pair[0].bytes or 0))
+        provider_names = {creator, provider_uri, *(v for a in record.aggregations for v in _all_values(a.edmDataProvider))}
+        unusable = None if renditions else NO_DIRECT_FILE
+        if media_type is MediaType.IMAGE and COMMONS_PROVIDER in provider_names:
+            unusable = COMMONS_DUPLICATE
         preview = record.europeanaAggregation.edmPreview if record.europeanaAggregation else None
         clip = Clip(
             source=self.info.id,
             clip_id=clip_id,
-            unusable_reason=None if renditions else NO_DIRECT_FILE,
+            media_type=media_type,
+            unusable_reason=unusable,
             title=title,
-            duration_s=_duration_s(first[1].ebucoreDuration) if first else None,
+            duration_s=_duration_s(first[1].ebucoreDuration) if first and media_type is MediaType.VIDEO else None,
             width=first[0].width if first else None,
             height=first[0].height if first else None,
             thumbnail_url=self._https(preview),
@@ -491,7 +592,7 @@ class EuropeanaProvider:
 
     async def resolve_download(self, clip_id: str, rendition: str) -> DownloadTarget:
         details = await self.details(clip_id)
-        chosen = pick_rendition(details.renditions, rendition, source=self.info.id)
+        chosen = pick_rendition(details.renditions, rendition, source=self.info.id, media_type=details.clip.media_type)
         return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
 
 

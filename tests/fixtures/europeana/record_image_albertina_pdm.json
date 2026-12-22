@@ -1,0 +1,151 @@
+{
+  "apikey": "REDACTED",
+  "success": true,
+  "object": {
+    "about": "/15508/https___id_kulturpool_at_747edaa0_4f06_4538_af28_93ff6b9f2b9d_cho",
+    "type": "IMAGE",
+    "aggregations": [
+      {
+        "about": "/aggregation/provider/15508/https___id_kulturpool_at_747edaa0_4f06_4538_af28_93ff6b9f2b9d_cho",
+        "edmRights": {
+          "def": [
+            "http://creativecommons.org/publicdomain/mark/1.0/"
+          ]
+        },
+        "edmIsShownBy": "https://sammlungenonline.albertina.at/internal/media/dispatcher/474908",
+        "edmIsShownAt": "https://sammlungenonline.albertina.at/objects/607447",
+        "edmObject": "https://sammlungenonline.albertina.at/internal/media/dispatcher/474908",
+        "edmDataProvider": {
+          "def": [
+            "http://data.europeana.eu/organization/4305"
+          ]
+        },
+        "webResources": [
+          {
+            "about": "https://sammlungenonline.albertina.at/objects/607447",
+            "textAttributionSnippet": "(de) The Windmill - https://www.europeana.eu/item/15508/https___id_kulturpool_at_747edaa0_4f06_4538_af28_93ff6b9f2b9d_cho. William Byrne; Thomas Gainsborough. Albertina - https://sammlungenonline.albertina.at/objects/607447. Public Domain Mark - http://creativecommons.org/publicdomain/mark/1.0/",
+            "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='de'><a href='http://data.europeana.eu/item/15508/https___id_kulturpool_at_747edaa0_4f06_4538_af28_93ff6b9f2b9d_cho' target='_blank' rel='noopener'>The Windmill</a></dd><dt>Creator</dt><dd lang=''>William Byrne; Thomas Gainsborough</dd><dt>Date</dt><dd lang=''>1777</dd><dt>Institution</dt><dd lang=''><a href='https://sammlungenonline.albertina.at/objects/607447' target='_blank' rel='noopener'>Albertina</a></dd><dt>Country</dt><dd lang=''>Austria</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/publicdomain/mark/1.0/' target='_blank' rel='noopener'><span class='icon-pd'/>Public Domain Mark</a></dd></dl>",
+            "edmType": "TEXT",
+            "ebucoreHasMimeType": "application/xhtml+xml",
+            "ebucoreFileByteSize": 0
+          },
+          {
+            "webResourceDcRights": {
+              "de": [
+                "Albertina, Wien, Österreich"
+              ]
+            },
+            "webResourceEdmRights": {
+              "def": [
+                "http://creativecommons.org/publicdomain/mark/1.0/"
+              ]
+            },
+            "about": "https://sammlungenonline.albertina.at/internal/media/dispatcher/474908",
+            "textAttributionSnippet": "(de) The Windmill - https://www.europeana.eu/item/15508/https___id_kulturpool_at_747edaa0_4f06_4538_af28_93ff6b9f2b9d_cho. William Byrne; Thomas Gainsborough. Albertina - https://sammlungenonline.albertina.at/objects/607447. Public Domain Mark - http://creativecommons.org/publicdomain/mark/1.0/",
+            "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='de'><a href='http://data.europeana.eu/item/15508/https___id_kulturpool_at_747edaa0_4f06_4538_af28_93ff6b9f2b9d_cho' target='_blank' rel='noopener'>The Windmill</a></dd><dt>Creator</dt><dd lang=''>William Byrne; Thomas Gainsborough</dd><dt>Date</dt><dd lang=''>1777</dd><dt>Institution</dt><dd lang=''><a href='https://sammlungenonline.albertina.at/objects/607447' target='_blank' rel='noopener'>Albertina</a></dd><dt>Country</dt><dd lang=''>Austria</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/publicdomain/mark/1.0/' target='_blank' rel='noopener'><span class='icon-pd'/>Public Domain Mark</a></dd></dl>",
+            "svcsHasService": [
+              "https://sammlungenonline.albertina.at/iiif%2Fimages%2fE_I_24_75.jpg%20%20%20%20%20"
+            ],
+            "dctermsIsReferencedBy": [
+              "https://sammlungenonline.albertina.at/apis/iiif/presentation/v2/1-objects-607447/manifest"
+            ],
+            "edmType": "IMAGE",
+            "ebucoreHasMimeType": "image/jpeg",
+            "ebucoreFileByteSize": 1358711,
+            "ebucoreWidth": 3634,
+            "ebucoreHeight": 4398,
+            "edmHasColorSpace": "sRGB",
+            "edmComponentColor": [
+              "#FFE4C4",
+              "#FAEBD7",
+              "#FFEBCD",
+              "#C0C0C0",
+              "#A9A9A9",
+              "#DCDCDC"
+            ],
+            "ebucoreOrientation": "portrait"
+          }
+        ]
+      }
+    ],
+    "europeanaAggregation": {
+      "edmPreview": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fsammlungenonline.albertina.at%2Finternal%2Fmedia%2Fdispatcher%2F474908&type=IMAGE",
+      "edmLandingPage": "https://www.europeana.eu/item/15508/https___id_kulturpool_at_747edaa0_4f06_4538_af28_93ff6b9f2b9d_cho"
+    },
+    "organizations": [
+      {
+        "about": "http://data.europeana.eu/organization/3053",
+        "prefLabel": {
+          "de": [
+            "Kulturpool"
+          ],
+          "en": [
+            "Kulturpool"
+          ]
+        }
+      },
+      {
+        "about": "http://data.europeana.eu/organization/4305",
+        "prefLabel": {
+          "de": [
+            "Albertina"
+          ],
+          "en": [
+            "The Albertina Museum"
+          ]
+        }
+      }
+    ],
+    "proxies": [
+      {
+        "about": "/proxy/europeana/15508/https___id_kulturpool_at_747edaa0_4f06_4538_af28_93ff6b9f2b9d_cho",
+        "europeanaProxy": true,
+        "lineage": [
+          "/proxy/provider/15508/https___id_kulturpool_at_747edaa0_4f06_4538_af28_93ff6b9f2b9d_cho"
+        ],
+        "dcCreator": {
+          "def": [
+            "http://data.europeana.eu/agent/38803",
+            "http://data.europeana.eu/agent/60289"
+          ]
+        },
+        "dctermsCreated": {
+          "def": [
+            "#1777"
+          ]
+        },
+        "year": {
+          "def": [
+            "1777"
+          ]
+        }
+      },
+      {
+        "about": "/proxy/provider/15508/https___id_kulturpool_at_747edaa0_4f06_4538_af28_93ff6b9f2b9d_cho",
+        "europeanaProxy": false,
+        "dcTitle": {
+          "de": [
+            "The Windmill"
+          ]
+        },
+        "dcCreator": {
+          "def": [
+            "SamuelMiddiman",
+            "https://d-nb.info/gnd/118689185",
+            "https://d-nb.info/gnd/1047400103"
+          ]
+        },
+        "dctermsCreated": {
+          "def": [
+            "1777"
+          ]
+        },
+        "dcRights": {
+          "de": [
+            "Albertina, Wien, Österreich"
+          ]
+        }
+      }
+    ]
+  }
+}
