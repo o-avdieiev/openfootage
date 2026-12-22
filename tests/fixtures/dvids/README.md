@@ -20,3 +20,10 @@ Not yet seen live (no key): the body of an HTTP 403 for an unpublished asset, wh
 
 License goldens for this source live in `tests/fixtures/licenses/dvids/`. Each holds a `note` (documented example or
 synthetic record), the record as `input` and the expected `License`.
+
+## Image lane (v0.3)
+
+| File | Origin | Notes |
+|---|---|---|
+| `search_images.json` | documented example + **synthetic** | Results 1–2 are the two `type=image` results of the Search API page example (copied verbatim); `image:900201`–`900204` are invented: a Lockheed Martin "courtesy" photo, a Royal Australian Navy credit, a `©` notice, a portrait photo. |
+| `asset_image_366678.json` | documented example | The `GET /asset?id=image:366678` response body shown on the Asset API page (2026-12-21), verbatim. It has no `type` field; `dimensions` are strings. |
