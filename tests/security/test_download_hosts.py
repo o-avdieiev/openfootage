@@ -132,3 +132,12 @@ async def test_target_headers_absent_from_errors(tmp_path: Path, respx_mock: res
     with pytest.raises(OpenFootageError) as exc:
         await _download_with_headers(tmp_path)
     assert "h3ader-s3cret" not in str(exc.value)
+
+
+@pytest.mark.parametrize("location", ["https://[broken/x.mp4", "https://media.fake-footage.example:port/x", "https://xn--0.example/x"])
+async def test_malformed_redirect_or_target_is_a_clean_error(tmp_path: Path, respx_mock: respx.MockRouter, location: str) -> None:
+    respx_mock.get(MEDIA_URL).respond(302, headers={"Location": location})
+    for url in (MEDIA_URL, location):
+        with pytest.raises(OpenFootageError) as exc:
+            await dl.download(make_http(), provider(), make_clip(), make_target(url=url), root=tmp_path, max_bytes=10_000)
+        assert exc.value.code in (ErrorCode.DOWNLOAD_FAILED, ErrorCode.HOST_NOT_ALLOWED)

@@ -12,13 +12,12 @@ import re
 from collections.abc import Iterable, Sequence
 from typing import ClassVar, Final
 
-import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, ProviderError, SourceWarning
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, parse_url, split_url, url_allowed
 from openfootage.licenses import AttributionParts
 from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
@@ -205,7 +204,7 @@ def _container(file: _DvidsFile, url: str) -> str | None:
         return _CONTAINERS[mime]
     if mime and not mime.startswith("video/"):
         return None
-    extension = httpx.URL(url).path.rsplit(".", 1)[-1].lower()
+    extension = split_url(url).path.rsplit(".", 1)[-1].lower()
     return extension if extension in _EXTENSIONS else None
 
 
@@ -283,8 +282,8 @@ class DvidsProvider:
 
     def _page_url(self, number: str, url: str | None, media_type: MediaType = MediaType.VIDEO) -> str:
         if url:
-            parsed = httpx.URL(url.strip())
-            if parsed.scheme == "https" and parsed.host == SITE_HOST:
+            parsed = parse_url(url)
+            if parsed is not None and parsed.scheme == "https" and parsed.host == SITE_HOST:
                 return str(parsed)
         return (IMAGE_PAGE_URL if media_type is MediaType.IMAGE else PAGE_URL) + number
 
@@ -445,7 +444,7 @@ class DvidsProvider:
                 continue
             url = _https(file.src)
             container = _container(file, url)
-            if container is None or not host_allowed(httpx.URL(url), self.info.download_host_suffixes):
+            if container is None or not url_allowed(url, self.info.download_host_suffixes):
                 continue
             rendition_id = f"{file.height}p-{file.bitrate}" if file.height and file.bitrate else f"file-{index}"
             if rendition_id in found:
@@ -460,9 +459,9 @@ class DvidsProvider:
         if not item.image:
             return ()
         url = _https(item.image)
-        name = httpx.URL(url).path.rsplit("/", 1)[-1]
+        name = split_url(url).path.rsplit("/", 1)[-1]
         container = _IMAGE_EXTENSIONS.get(name.rsplit(".", 1)[-1].lower()) if "." in name else None
-        if container is None or not host_allowed(httpx.URL(url), self.info.download_host_suffixes):
+        if container is None or not url_allowed(url, self.info.download_host_suffixes):
             return ()
         dims = item.dimensions or _DvidsDimensions()
         return (Rendition(id="original", url=url, container=container, width=_pixels(dims.width), height=_pixels(dims.height)),)

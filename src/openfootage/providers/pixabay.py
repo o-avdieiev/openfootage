@@ -13,13 +13,12 @@ number spaces); video ids stay bare numbers.
 import re
 from typing import ClassVar, Final
 
-import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, parse_url, url_allowed
 from openfootage.licenses import AttributionParts
 from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
@@ -134,8 +133,8 @@ def _scaled(width: int, height: int, longest: int) -> tuple[int, int] | tuple[No
 
 def _image_container(url: str) -> str | None:
     """``jpg``/``png`` from the URL's extension, or None for an HTTPS URL off Pixabay's hosts or another format."""
-    parsed = httpx.URL(url)
-    if parsed.scheme != "https" or parsed.host.lower() not in _IMAGE_HOSTS:
+    parsed = parse_url(url)
+    if parsed is None or parsed.scheme != "https" or parsed.host.lower() not in _IMAGE_HOSTS:
         return None
     return _IMAGE_EXTENSIONS.get(parsed.path.rsplit(".", 1)[-1].lower())
 
@@ -223,7 +222,7 @@ class PixabayProvider:
             file = hit.videos.get(rendition_id)
             if file is None or not file.url or file.size <= 0 or not file.url.startswith("https://"):
                 continue  # "large" is often empty
-            if not host_allowed(httpx.URL(file.url), self.info.download_host_suffixes):
+            if not url_allowed(file.url, self.info.download_host_suffixes):
                 continue
             found.append(
                 Rendition(

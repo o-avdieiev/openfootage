@@ -10,15 +10,14 @@ import html
 import re
 from collections.abc import Sequence
 from typing import ClassVar, Final
-from urllib.parse import quote, urlsplit, urlunsplit
+from urllib.parse import quote, urlunsplit
 
-import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, split_url, url_allowed
 from openfootage.licenses import AttributionParts
 from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
@@ -240,7 +239,7 @@ def _positive_int(value: JsonValue) -> int | None:
 
 def _https(url: str) -> str:
     """Upgrade ``http://`` to ``https://`` and percent-encode the path (asset hrefs carry raw spaces)."""
-    parts = urlsplit(url.strip())
+    parts = split_url(url)
     scheme = "https" if parts.scheme == "http" else parts.scheme
     return urlunsplit((scheme, parts.netloc, quote(parts.path, safe="/~%:@!$&'()*+,;="), parts.query, ""))
 
@@ -373,7 +372,7 @@ class NasaProvider:
             if canonical is not None and canonical.width and canonical.height:
                 width, height = canonical.width, canonical.height
         page_url = self._page_url(clip_id)
-        thumbnail = next((_https(link.href) for link in item.links if link.rel == "preview"), None)
+        thumbnail = next((_https(link.href) for link in item.links if link.rel == "preview"), None) or None
         return Clip(
             source=self.info.id,
             clip_id=clip_id,
@@ -490,7 +489,7 @@ class NasaProvider:
             if not isinstance(location, str):
                 return _Metadata()
             url = _https(location)
-            if not host_allowed(httpx.URL(url), self.info.download_host_suffixes):
+            if not url_allowed(url, self.info.download_host_suffixes):
                 return _Metadata()
             return _Metadata(await self._http.get_json(self.info.id, self._politeness, url))
         except OpenFootageError:
@@ -512,7 +511,7 @@ class NasaProvider:
         for href in hrefs:
             url = _https(href)
             match = pattern.search(url)
-            if match is None or not host_allowed(httpx.URL(url), self.info.download_host_suffixes):
+            if match is None or not url_allowed(url, self.info.download_host_suffixes):
                 continue
             rendition_id, container = match.group(1).lower(), match.group(2).lower()
             if rendition_id in found:

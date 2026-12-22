@@ -10,13 +10,12 @@ import re
 from typing import ClassVar, Final
 from urllib.parse import quote
 
-import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, ProviderError
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, url_allowed
 from openfootage.licenses import AttributionParts
 from openfootage.models import Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
@@ -157,11 +156,7 @@ def _media_url(url: str | None) -> str | None:
         return None
     if url.startswith("//"):
         url = "https:" + url
-    try:
-        allowed = host_allowed(httpx.URL(url), MEDIA_HOSTS)
-    except (httpx.InvalidURL, ValueError):  # ValueError covers IDNA errors from malformed host names
-        return None
-    return url if allowed else None
+    return url if url_allowed(url, MEDIA_HOSTS) else None
 
 
 def _text(value: list[str] | str | None) -> str:

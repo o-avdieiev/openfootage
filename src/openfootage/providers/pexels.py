@@ -10,15 +10,14 @@ photo and video ids are separate number spaces. Video ids stay bare numbers.
 
 import re
 from typing import ClassVar, Final
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote
 
-import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, parse_url, split_url, url_allowed
 from openfootage.licenses import AttributionParts
 from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
@@ -137,7 +136,7 @@ def title_from_url(url: str | None, clip_id: str, *, kind: str = "video") -> str
     """Videos have no title field: ``/<kind>/<slug>-<id>/`` gives ``Slug words``; ``None`` without a usable slug."""
     if not _site_url(url):
         return None
-    match = _PATH_RE[kind].match(urlsplit(url or "").path)
+    match = _PATH_RE[kind].match(split_url(url).path)
     if match is None:
         return None
     slug = unquote(match.group(1)).removesuffix(clip_id).strip("-")
@@ -149,7 +148,7 @@ def _container(file: _PexelsFile) -> str:
     container = _CONTAINERS.get((file.file_type or "").lower())
     if container is not None:
         return container
-    suffix = urlsplit(file.link or "").path.rsplit("/", 1)[-1].rpartition(".")[2].lower()
+    suffix = split_url(file.link).path.rsplit("/", 1)[-1].rpartition(".")[2].lower()
     return suffix if suffix in _CONTAINERS.values() else "mp4"
 
 
@@ -163,8 +162,8 @@ def _photo_frame(width: int | None, height: int | None, box_w: int | None, box_h
 
 def _photo_container(url: str) -> str | None:
     """``jpg``/``png`` for an HTTPS URL on images.pexels.com with that extension; None for anything else."""
-    parsed = httpx.URL(url)
-    if parsed.scheme != "https" or parsed.host.lower() != _PHOTO_HOST:
+    parsed = parse_url(url)
+    if parsed is None or parsed.scheme != "https" or parsed.host.lower() != _PHOTO_HOST:
         return None
     return _PHOTO_CONTAINERS.get(parsed.path.rsplit(".", 1)[-1].lower())
 
@@ -382,7 +381,7 @@ class PexelsProvider:
                 continue
             if file.link is None or not file.link.startswith("https://"):
                 continue
-            if not host_allowed(httpx.URL(file.link), self.info.download_host_suffixes):
+            if not url_allowed(file.link, self.info.download_host_suffixes):
                 continue
             width, height = _positive_int(file.width), _positive_int(file.height)
             if file.id is not None:

@@ -10,10 +10,13 @@ video when it supports video and image otherwise. A provider that supports both 
 endpoint); the image checks then run on those.
 """
 
+import json
 import logging
+import re
 import time
 from abc import ABC, abstractmethod
-from typing import ClassVar, Final
+from collections.abc import Awaitable, Callable
+from typing import Any, ClassVar, Final
 
 import httpx
 import pytest
@@ -42,6 +45,43 @@ from openfootage.redact import redact_url
 
 TRAVERSAL_SAMPLES: Final = (".", "..", "../x", "a/b", "\\x", "%2e%2e", "a\x00b", "x" * 1024)
 _DOWNGRADE: Final = frozenset({Caveat.THIRD_PARTY_CONTENT, Caveat.CONTRACTOR_MADE})
+
+
+_URL_RE: Final = re.compile(r"((?:https?:)?//)([^/\s]+)(\S*)")
+#: How a media URL can be malformed: an unclosed IPv6 bracket, a non-numeric port, an invalid IDNA label.
+_BROKEN_URLS: Final = (r"\1[\2\3", r"\1\2:port\3", r"\1xn--0.\2\3")
+
+
+def _break_urls(value: JsonValue, broken: str) -> JsonValue:
+    if isinstance(value, dict):
+        return {key: _break_urls(item, broken) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_break_urls(item, broken) for item in value]
+    if isinstance(value, str) and _URL_RE.fullmatch(value.strip()):
+        return _URL_RE.sub(broken, value.strip(), count=1)
+    return value
+
+
+def _count_urls(value: JsonValue) -> int:
+    if isinstance(value, dict):
+        return sum(map(_count_urls, value.values()))
+    if isinstance(value, list):
+        return sum(map(_count_urls, value))
+    return int(isinstance(value, str) and _URL_RE.fullmatch(value.strip()) is not None)
+
+
+def _lists(value: JsonValue) -> list[list[JsonValue]]:
+    children = value.values() if isinstance(value, dict) else value if isinstance(value, list) else ()
+    own = [value] if isinstance(value, list) else []
+    return own + [found for child in children for found in _lists(child)]
+
+
+def _break_first_item(body: JsonValue, broken: str) -> JsonValue:
+    """A copy of a search body whose first record (of the list holding the most URLs) has only malformed URLs."""
+    copied: JsonValue = json.loads(json.dumps(body))
+    records = max(_lists(copied), key=lambda items: sum(map(_count_urls, items)))
+    records[0] = _break_urls(records[0], broken)
+    return copied
 
 
 async def _no_sleep(_seconds: float) -> None:
@@ -209,6 +249,49 @@ class ProviderContract(ABC):
             assert lic.commercial_use in (commercial, None)
 
     # --- contract ------------------------------------------------------------------------------------------------
+
+    @pytest.mark.parametrize("media_type", MediaType)
+    @pytest.mark.parametrize("broken", _BROKEN_URLS)
+    async def test_malformed_urls_affect_only_their_item(
+        self, provider: Provider, respx_mock: respx.MockRouter, media_type: MediaType, broken: str
+    ) -> None:
+        if media_type not in self.media_types(provider.info):
+            pytest.skip(f"source has no {media_type.value} lane")
+        search: Callable[[Provider, respx.MockRouter, JsonValue], Awaitable[ProviderPage]]
+        if media_type is self.primary_media_type(provider.info):
+            body, search = self.search_fixture(), self.search_with
+        else:
+            body, search = self._image_search_body(provider.info), self.image_search_with
+        expected = await search(provider, respx_mock, body)
+        fresh = self.make_provider(HttpClient(create_client(self.settings()), sleep=_no_sleep), self.settings())
+        page = await search(fresh, respx_mock, _break_first_item(body, broken))
+        assert len(page.clips) == len(expected.clips)
+        # Sources may order records themselves, so the broken one is not always first.
+        assert sum(clip != other for clip, other in zip(page.clips, expected.clips, strict=True)) <= 1
+        page = await search(fresh, respx_mock, _break_urls(body, broken))
+        assert len(page.clips) == len(expected.clips)
+
+    @pytest.mark.parametrize("media_type", MediaType)
+    @pytest.mark.parametrize("broken", _BROKEN_URLS)
+    async def test_malformed_urls_in_details_are_never_offered(
+        self, provider: Provider, respx_mock: respx.MockRouter, monkeypatch: pytest.MonkeyPatch, media_type: MediaType, broken: str
+    ) -> None:
+        if media_type not in self.media_types(provider.info):
+            pytest.skip(f"source has no {media_type.value} lane")
+        primary = media_type is self.primary_media_type(provider.info)
+        clip_id = self.details_fixture(respx_mock) if primary else self._image_details_id(provider.info, respx_mock)
+        original = HttpClient._request
+
+        async def request(http: HttpClient, *args: Any, **kwargs: Any) -> JsonValue:  # noqa: ANN401 - forwards every argument
+            return _break_urls(await original(http, *args, **kwargs), broken)
+
+        monkeypatch.setattr(HttpClient, "_request", request)
+        try:
+            details = await provider.details(clip_id)
+        except OpenFootageError:
+            return  # a clean error is fine; any other exception is not
+        for rendition in details.renditions:
+            assert host_allowed(httpx.URL(rendition.url), provider.info.download_host_suffixes)
 
     def test_info_is_valid_and_protocol_v1(self, provider: Provider) -> None:
         info = provider.info

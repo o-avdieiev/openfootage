@@ -8,13 +8,12 @@ import re
 from typing import ClassVar, Final
 from urllib.parse import quote
 
-import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, host_allowed, parse_url
 from openfootage.licenses import AttributionParts
 from openfootage.models import Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
@@ -198,7 +197,9 @@ class WellcomeProvider:
         for location in locations:
             if (location.locationType or _Ref()).id != "iiif-image" or not location.url:
                 continue
-            url = httpx.URL(location.url)
+            url = parse_url(location.url)
+            if url is None:
+                continue
             match = _IIIF_PATH_RE.match(url.path)
             if match is not None and not url.query and host_allowed(url, self.info.download_host_suffixes):
                 return f"https://{IIIF_HOST}/image/{match.group(1)}"

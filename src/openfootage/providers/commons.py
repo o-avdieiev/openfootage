@@ -9,14 +9,14 @@ out of the cache and retries them like a 503.
 
 import re
 from typing import ClassVar, Final
-from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, quote, urlencode, urlunsplit
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.http import HttpClient
+from openfootage.http import HttpClient, split_url
 from openfootage.licenses import AttributionParts, strip_html
 from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
@@ -119,10 +119,12 @@ def clean_query(query: str) -> str:
 
 
 def strip_tracking(url: str) -> str:
-    """Drop ``utm_*`` parameters and force ``https``; Commons adds tracking parameters to file URLs."""
+    """Drop ``utm_*`` parameters and force ``https``; Commons adds tracking parameters to file URLs. "" when malformed."""
     if url.startswith("//"):
         url = "https:" + url
-    parts = urlsplit(url)
+    parts = split_url(url)
+    if not parts.netloc:
+        return ""
     query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not k.startswith("utm_")]
     return urlunsplit(("https", parts.netloc, parts.path, urlencode(query), parts.fragment))
 
@@ -369,17 +371,18 @@ class CommonsProvider:
         described = info.descriptionurl
         page_url = described if described and described.startswith("https://") else fallback_url
         creator = strip_html(info.meta("Artist")) or strip_html(info.meta("Credit"), max_len=120) or None
-        thumbnail = strip_tracking(info.thumburl) if info.thumburl else None
+        thumbnail = strip_tracking(info.thumburl or "") or None
         if thumbnail and thumb_width is not None:
             thumbnail = thumb_at(thumbnail, thumb_width) or thumbnail
         mediatype = (info.mediatype or "").upper()
+        unusable = None if strip_tracking(info.url) else "malformed file URL"
         kind = "an image" if lane is MediaType.IMAGE else "a video"
         parts = AttributionParts(title=title, author=creator, source_name=SOURCE_NAME, page_url=page_url)
         return Clip(
             source=self.info.id,
             clip_id=clip_id,
             media_type=lane,
-            unusable_reason=None if media_type_of(mediatype) is lane else f"not {kind} ({mediatype or 'unknown'})",
+            unusable_reason=unusable if media_type_of(mediatype) is lane else f"not {kind} ({mediatype or 'unknown'})",
             title=title,
             description=strip_html(info.meta("ImageDescription"), max_len=DESCRIPTION_MAX) or None,
             duration_s=None if lane is MediaType.IMAGE else info.duration,
@@ -396,9 +399,12 @@ class CommonsProvider:
         if not page.imageinfo:
             return ()
         info = page.imageinfo[0]
+        original_url = strip_tracking(info.url)
+        if not original_url:
+            return ()
         original = Rendition(
             id="original",
-            url=strip_tracking(info.url),
+            url=original_url,
             container=_container(info.mime),
             width=info.width,
             height=info.height,
@@ -416,7 +422,8 @@ class CommonsProvider:
                 width=derivative.width,
                 height=derivative.height,
             )
-            renditions.setdefault(rendition.id, rendition)  # older files can carry two codecs at one height
+            if rendition.url:
+                renditions.setdefault(rendition.id, rendition)  # older files can carry two codecs at one height
         return tuple(renditions.values())
 
     def _image_renditions(self, page: _Page) -> tuple[Rendition, ...]:
@@ -424,18 +431,21 @@ class CommonsProvider:
         info = page.imageinfo[0]
         renditions: list[Rendition] = []
         container = _container(info.mime)
+        original_url = strip_tracking(info.url)
+        if not original_url:
+            return ()
         if container in IMAGE_CONTAINERS:
             renditions.append(
                 Rendition(
                     id="original",
-                    url=strip_tracking(info.url),
+                    url=original_url,
                     container=container,
                     width=info.width,
                     height=info.height,
                     bytes=info.size,
                 )
             )
-        thumb = strip_tracking(info.thumburl) if info.thumburl else None
+        thumb = strip_tracking(info.thumburl or "") or None
         for width in IMAGE_THUMB_WIDTHS:
             url = thumb_at(thumb, width) if thumb else None
             if url is None or info.width is None:
@@ -452,7 +462,7 @@ class CommonsProvider:
 
 def _clean_license_url(url: str) -> str | None:
     """Return a CC URL without ``deed.*``/``legalcode`` and with a trailing slash; ``None`` for other hosts."""
-    parts = urlsplit(url.strip())
+    parts = split_url(url)
     if parts.netloc not in ("creativecommons.org", "www.creativecommons.org"):
         return None
     segments = [s for s in parts.path.split("/") if s and s != "legalcode" and not s.startswith("deed")]

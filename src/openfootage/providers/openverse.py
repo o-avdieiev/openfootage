@@ -11,15 +11,13 @@ import asyncio
 import time
 from collections.abc import Callable
 from typing import ClassVar, Final
-from urllib.parse import urlsplit
 
-import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, split_url, url_allowed
 from openfootage.licenses import AttributionParts
 from openfootage.models import Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
@@ -155,7 +153,7 @@ def _container(image: _Image) -> str | None:
     container = _CONTAINERS.get((image.filetype or "").strip().lower())
     if container is not None:
         return container
-    suffix = urlsplit(image.url or "").path.rsplit("/", 1)[-1].rpartition(".")
+    suffix = split_url(image.url).path.rsplit("/", 1)[-1].rpartition(".")
     return _CONTAINERS.get(suffix[2].lower()) if suffix[1] else None
 
 
@@ -299,7 +297,7 @@ class OpenverseProvider:
         url = image.url
         if url is None or not url.startswith("https://"):
             return None
-        return url if host_allowed(httpx.URL(url), self.info.download_host_suffixes) else None
+        return url if url_allowed(url, self.info.download_host_suffixes) else None
 
     def _search_clip(self, raw: JsonValue, position: int) -> Clip:
         try:

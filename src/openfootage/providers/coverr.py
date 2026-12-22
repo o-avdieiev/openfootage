@@ -9,13 +9,12 @@ import re
 from typing import ClassVar, Final
 from urllib.parse import quote
 
-import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, url_allowed
 from openfootage.licenses import AttributionParts
 from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
@@ -144,7 +143,7 @@ class CoverrProvider:
     # --- mapping -------------------------------------------------------------------------------------------------
 
     def _https(self, url: str | None) -> str | None:
-        return url if url and host_allowed(httpx.URL(url), self.info.download_host_suffixes) else None
+        return url if url and url_allowed(url, self.info.download_host_suffixes) else None
 
     def _license(self, video: _Video, parts: AttributionParts) -> License:
         caveats = set(_CAVEATS)

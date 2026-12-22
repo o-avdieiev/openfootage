@@ -17,15 +17,14 @@ never reads those fields.
 import re
 from collections.abc import Iterable, Mapping, Sequence
 from typing import ClassVar, Final
-from urllib.parse import quote, urlsplit, urlunsplit
+from urllib.parse import quote, urlunsplit
 
-import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, ProviderError
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, split_url, url_allowed
 from openfootage.licenses import AttributionParts
 from openfootage.models import Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
@@ -364,15 +363,15 @@ class EuropeanaProvider:
         """An HTTPS URL of a file on an allowlisted host (``http://`` is upgraded only for those hosts), else ``None``."""
         if not url:
             return None
-        parts = urlsplit(url.strip())
+        parts = split_url(url)
         if parts.scheme not in ("http", "https") or not parts.netloc:
             return None
         candidate = urlunsplit(("https", parts.netloc, quote(parts.path, safe="/%:@!$&'()*+,;=~"), parts.query, ""))
-        return candidate if host_allowed(httpx.URL(candidate), self.info.download_host_suffixes) else None
+        return candidate if url_allowed(candidate, self.info.download_host_suffixes) else None
 
     @staticmethod
     def _raw_extension(url: str) -> str | None:
-        name = urlsplit(url).path.rsplit("/", 1)[-1]
+        name = split_url(url).path.rsplit("/", 1)[-1]
         return name.rsplit(".", 1)[-1].lower() if "." in name else None
 
     @classmethod

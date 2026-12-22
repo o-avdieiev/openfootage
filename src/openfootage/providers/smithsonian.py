@@ -9,13 +9,12 @@ that, its first image) with that image's resources as renditions.
 import re
 from typing import ClassVar, Final
 
-import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError, SourceWarning
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, url_allowed
 from openfootage.licenses import AttributionParts
 from openfootage.models import Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
@@ -152,7 +151,7 @@ def _is_cc0(usage: _Usage | None) -> bool:
 
 
 def _ids_url(url: str | None) -> bool:
-    return url is not None and url.startswith("https://") and host_allowed(httpx.URL(url), (IMAGE_HOST,))
+    return url is not None and url.startswith("https://") and url_allowed(url, (IMAGE_HOST,))
 
 
 def search_query(query: str) -> str:

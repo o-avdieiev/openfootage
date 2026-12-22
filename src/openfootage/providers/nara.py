@@ -12,15 +12,14 @@ copyright evidence maps to "no known restrictions", at ``inferred`` confidence; 
 
 import re
 from typing import ClassVar, Final
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urlunsplit
 
-import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, split_url, url_allowed
 from openfootage.licenses import AttributionParts
 from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
@@ -151,13 +150,13 @@ def _clean(value: str | None) -> str | None:
 
 
 def _https(url: str) -> str:
-    parts = urlsplit(url.strip())
+    parts = split_url(url)
     scheme = "https" if parts.scheme == "http" else parts.scheme
     return urlunsplit((scheme, parts.netloc, parts.path, parts.query, ""))
 
 
 def _extension(obj: _DigitalObject, media_type: MediaType = MediaType.VIDEO) -> str | None:
-    for name in (obj.objectFilename, urlsplit(obj.objectUrl or "").path):
+    for name in (obj.objectFilename, split_url(obj.objectUrl).path):
         if name and "." in name:
             ext = name.rsplit(".", 1)[1].lower()
             if ext in _EXTENSIONS[media_type]:
@@ -304,7 +303,7 @@ class NaraProvider:
             if ext is None or not obj.objectUrl:
                 continue
             url = _https(obj.objectUrl)
-            if url in seen or not url.startswith("https://") or not host_allowed(httpx.URL(url), self.info.download_host_suffixes):
+            if url in seen or not url.startswith("https://") or not url_allowed(url, self.info.download_host_suffixes):
                 continue
             seen.add(url)
             size = obj.objectFileSize if obj.objectFileSize and obj.objectFileSize > 0 else None
@@ -316,7 +315,7 @@ class NaraProvider:
         for obj in record.digitalObjects:
             if _extension(obj, media_type) is not None and obj.thumbnailUrl:
                 url = _https(obj.thumbnailUrl)
-                if host_allowed(httpx.URL(url), self.info.download_host_suffixes):
+                if url_allowed(url, self.info.download_host_suffixes):
                     return url
         return None
 

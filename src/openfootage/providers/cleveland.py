@@ -7,13 +7,12 @@ Search asks for CC0 works with images only (``cc0=1&has_image=1``). Rights are r
 import re
 from typing import ClassVar, Final
 
-import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, url_allowed
 from openfootage.licenses import AttributionParts
 from openfootage.models import Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
@@ -130,7 +129,7 @@ class ClevelandProvider:
                 image = _Image.model_validate((artwork.images or {}).get(kind))
             except ValidationError:
                 continue
-            if not image.url or not host_allowed(httpx.URL(image.url), self.info.download_host_suffixes):
+            if not image.url or not url_allowed(image.url, self.info.download_host_suffixes):
                 continue
             match = _EXTENSION_RE.search(image.filename or image.url.split("?", 1)[0])
             container = match.group(1).lower() if match else ""

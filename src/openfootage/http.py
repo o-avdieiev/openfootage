@@ -11,6 +11,7 @@ from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Final
+from urllib.parse import SplitResult, urlsplit
 
 import httpx
 from pydantic import JsonValue
@@ -54,6 +55,38 @@ def host_allowed(url: httpx.URL, suffixes: Sequence[str]) -> bool:
         return False
     host = url.host.lower()
     return any(host == suffix or host.endswith("." + suffix) for suffix in (s.lower() for s in suffixes))
+
+
+def parse_url(url: str | None) -> httpx.URL | None:
+    """``url`` parsed, or ``None`` when it is empty or malformed.
+
+    Media URLs come from item metadata, so one bad link must cost one item, not the whole search. ``host`` is read here
+    because httpx decodes IDNA labels lazily.
+    """
+    if not url:
+        return None
+    try:
+        parsed = httpx.URL(url.strip())
+        _ = parsed.host
+    except (httpx.InvalidURL, ValueError):  # ValueError covers IDNA errors
+        return None
+    return parsed
+
+
+def split_url(url: str | None) -> SplitResult:
+    """``urlsplit`` for untrusted URLs: every part is empty when the URL is malformed."""
+    if url is None or parse_url(url) is None:
+        return SplitResult("", "", "", "", "")
+    try:
+        return urlsplit(url.strip())
+    except ValueError:
+        return SplitResult("", "", "", "", "")
+
+
+def url_allowed(url: str | None, suffixes: Sequence[str]) -> bool:
+    """:func:`host_allowed` for a URL string; a malformed URL is never allowed."""
+    parsed = parse_url(url)
+    return parsed is not None and host_allowed(parsed, suffixes)
 
 
 @dataclass(frozen=True)
@@ -344,7 +377,9 @@ class HttpClient:
         headers: Mapping[str, str] | None,
         max_redirects: int,
     ) -> AsyncIterator[httpx.Response]:
-        current = httpx.URL(url)
+        current = parse_url(url)
+        if current is None:
+            raise ProviderError(ErrorCode.DOWNLOAD_FAILED, source=provider_id, detail="malformed URL")
         origin = (current.host, current.port)
         for _hop in range(max_redirects + 1):
             if not host_allowed(current, allowed_suffixes):
@@ -355,14 +390,21 @@ class HttpClient:
             logger.debug("GET (stream) %s", redact_url(str(current)))
             try:
                 response = await self.client.send(self.client.build_request("GET", current, headers=headers), stream=True)
-            except httpx.HTTPError as exc:
+            except (httpx.HTTPError, httpx.InvalidURL, UnicodeError) as exc:
+                # httpx parses a redirect's Location itself, so a malformed host (IDNAError is a UnicodeError) lands here.
                 raise ProviderError(ErrorCode.DOWNLOAD_FAILED, source=provider_id, detail=type(exc).__name__) from None
             if response.status_code in REDIRECT_STATUSES:
                 location = response.headers.get("Location")
                 await response.aclose()
                 if not location:
                     raise ProviderError(ErrorCode.DOWNLOAD_FAILED, source=provider_id, detail="redirect without a Location header")
-                current = current.join(location)
+                try:
+                    target = parse_url(str(current.join(location)))
+                except (httpx.InvalidURL, ValueError):
+                    target = None
+                if target is None:
+                    raise ProviderError(ErrorCode.DOWNLOAD_FAILED, source=provider_id, detail="redirect to a malformed URL")
+                current = target
                 continue
             if response.status_code >= 400:
                 await response.aclose()

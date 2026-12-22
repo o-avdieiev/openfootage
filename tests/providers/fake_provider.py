@@ -16,7 +16,7 @@ from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.http import HttpClient, HttpStatusError
+from openfootage.http import HttpClient, HttpStatusError, url_allowed
 from openfootage.licenses import AttributionParts
 from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
@@ -177,6 +177,7 @@ class FakeProvider:
         renditions = tuple(
             Rendition(id=f.name, url=f.url, container=f.name.rsplit(".", 1)[-1], width=f.width, height=f.height, bytes=f.bytes)
             for f in item.files
+            if url_allowed(f.url, self.info.download_host_suffixes)
         )
         return ClipDetails(clip=self._clip(item), renditions=renditions)
 

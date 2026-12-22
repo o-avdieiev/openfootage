@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, url_allowed
 from openfootage.licenses import AttributionParts
 from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
@@ -111,7 +111,7 @@ def _clean(text: str | None) -> str | None:
 
 
 def _on_image_host(url: str | None) -> bool:
-    return url is not None and url.startswith("https://") and host_allowed(httpx.URL(url), (IMAGE_HOST,))
+    return url is not None and url.startswith("https://") and url_allowed(url, (IMAGE_HOST,))
 
 
 def sized_url(raw: str, width: int | None) -> str:
