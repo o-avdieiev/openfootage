@@ -1,7 +1,8 @@
 """Library of Congress provider (``loc``), off by default.
 
-Searches the loc.gov JSON API ``film-and-videos`` format. Search results carry no rights field, so every search hit
-has an unknown license; the item endpoint used by ``details`` adds the Library's rights text and the video files.
+Searches the loc.gov JSON API in two lanes: the ``film-and-videos`` format for video and ``photos`` (prints and
+photographs, faceted to ``online-format:image``) for still images. Search results carry no rights field, so every
+search hit has an unknown license; the item endpoint used by ``details`` adds the Library's rights text and the files.
 See ``docs/sources/loc.md`` for terms, rate limits and the mapping rules.
 """
 
@@ -33,15 +34,28 @@ from openfootage.providers.base import (
 )
 
 SEARCH_URL: Final = "https://www.loc.gov/film-and-videos/"
+IMAGE_SEARCH_URL: Final = "https://www.loc.gov/photos/"
+IMAGE_FACET: Final = "online-format:image"
+PHOTO_FORMAT: Final = "photo, print, drawing"
 ITEM_URL: Final = "https://www.loc.gov/item/{clip_id}/"
 MEDIA_HOSTS: Final = ("tile.loc.gov",)
 NKR_NOTE: Final = "Assessed by the Library of Congress for the United States; status elsewhere may differ."
 
 _ITEM_PATH_RE: Final = re.compile(r"^https?://www\.loc\.gov/item/([^/?#]+)/?$")
 # Anchored: only a statement that *is* the determination counts, never collection prose that mentions the phrase.
-_NKR_RE: Final = re.compile(r"\s*no known restrictions on publication\b", re.IGNORECASE)
+# Live variants: "No known restrictions on publication.", "No known restrictions on use or reproduction." and
+# "No known restrictions. For information, see ...". The phrase must end the sentence, so a qualified statement such
+# as "No known restrictions on images made by the U.S. Government; images copied from other sources may be
+# restricted." never counts.
+_NKR_RE: Final = re.compile(r"\s*no known restrictions(?: on (?:publication|use or reproduction))?\s*(?:\.|$)", re.IGNORECASE)
 _CREDIT_RE: Final = re.compile(r"Credit Line:\s*([^.]+)")
 _CONTAINERS: Final = {"video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm", "video/mpeg": "mpg"}
+# JPEG 2000 masters are left out: browsers do not render them and the IIIF service serves the same image as JPEG.
+_IMAGE_CONTAINERS: Final = {"image/jpeg": "jpg", "image/jpg": "jpg", "image/png": "png", "image/gif": "gif", "image/tiff": "tif"}
+_SIZE_FRAGMENT_RE: Final = re.compile(r"#h=(\d+)&w=(\d+)$")
+_IIIF_RE: Final = re.compile(r"^(https://tile\.loc\.gov/image-services/iiif/[^/?#]+)/(?:full/pct:([\d.]+)/0/default\.jpg|info\.json)$")
+# IIIF scales offered for images: ``max`` is the full size.
+_IIIF_SCALES: Final = (("max", 100), ("pct50", 50), ("pct25", 25))
 _DESCRIPTION_MAX: Final = 500
 
 
@@ -62,6 +76,7 @@ class _Result(BaseModel):
     contributor: list[str] = []
     description: list[str] = []
     online_format: list[str] = []
+    original_format: list[str] = []
     image_url: list[str] = []
     resources: list[_Resource] = []
 
@@ -90,6 +105,8 @@ class _Item(BaseModel):
     rights: list[str] | str | None = None
     rights_advisory: list[str] | str | None = None
     image_url: list[str] = []
+    online_format: list[str] = []
+    original_format: list[str] = []
 
 
 class _ItemBody(BaseModel):
@@ -188,6 +205,96 @@ def _renditions(resources: list[_Resource]) -> tuple[tuple[Rendition, ...], bool
     return tuple(renditions), view_only
 
 
+def _int(value: JsonValue) -> int | None:
+    """A positive pixel size from an int or a digit string (loc.gov uses both); 0 means unknown."""
+    if isinstance(value, str) and value.isdigit():
+        value = int(value)
+    return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else None
+
+
+def _largest_size(image_urls: list[str]) -> tuple[int | None, int | None]:
+    """Width and height of the largest ``#h=<h>&w=<w>`` image URL (search results carry no other size)."""
+    sizes = [(int(m[2]), int(m[1])) for m in (_SIZE_FRAGMENT_RE.search(u) for u in image_urls) if m]
+    return max(sizes) if sizes else (None, None)
+
+
+def _iiif_renditions(base: str, width: int, height: int) -> list[Rendition]:
+    return [
+        Rendition(
+            id=rendition_id,
+            url=f"{base}/full/pct:{pct}/0/default.jpg",
+            container="jpg",
+            width=max(1, round(width * pct / 100)),
+            height=max(1, round(height * pct / 100)),
+        )
+        for rendition_id, pct in _IIIF_SCALES
+    ]
+
+
+def _image_renditions(resources: list[_Resource]) -> tuple[tuple[Rendition, ...], bool]:
+    """Image files of downloadable resources, and whether any resource is marked view-only.
+
+    Files served through the IIIF image service become ``max``/``pct50``/``pct25`` JPEGs (built from the service URL
+    and the full size); other files (``storage-services`` JPEG/GIF derivatives, TIFF masters) keep their file name as
+    id. Only the first resource that has images is used: one item, one picture.
+    """
+    view_only = False
+    for resource in resources:
+        if resource.download_restricted:
+            view_only = True
+            continue
+        renditions: list[Rendition] = []
+        taken: set[str] = set()
+        iiif_base: str | None = None
+        full: tuple[int, int] | None = None
+        for record in _file_records(resource):
+            mimetype, url = record.get("mimetype"), record.get("url")
+            width, height = _int(record.get("width")), _int(record.get("height"))
+            info = record.get("info")
+            for candidate in (url, info):
+                match = _IIIF_RE.match(candidate) if isinstance(candidate, str) else None
+                if match is None:
+                    continue
+                iiif_base = iiif_base or match[1]
+                if width and height and (match[2] is None or float(match[2]) == 100):
+                    full = full or (width, height)  # the info.json master or the pct:100 file
+            if not isinstance(url, str) or not isinstance(mimetype, str) or mimetype not in _IMAGE_CONTAINERS:
+                continue
+            if _IIIF_RE.match(url) or _media_url(url) != url:
+                continue
+            rendition_id = _rendition_id(url, taken)
+            taken.add(rendition_id)
+            size = record.get("size")
+            renditions.append(
+                Rendition(
+                    id=rendition_id,
+                    url=url,
+                    container=_IMAGE_CONTAINERS[mimetype],
+                    width=width,
+                    height=height,
+                    bytes=size if isinstance(size, int) and not isinstance(size, bool) else None,
+                )
+            )
+        if iiif_base is not None and full is not None and _media_url(iiif_base + "/") is not None:
+            renditions = _iiif_renditions(iiif_base, *full) + renditions
+        if renditions:
+            return tuple(renditions), view_only
+    return (), view_only
+
+
+def _item_media_type(item: _Item, resources: list[_Resource]) -> MediaType:
+    """Video when the item has video files or a video online format; image for prints and photographs."""
+    if any(
+        isinstance(r.get("mimetype"), str) and str(r.get("mimetype")).startswith("video/") for res in resources for r in _file_records(res)
+    ):
+        return MediaType.VIDEO
+    online = {f.lower() for f in item.online_format}
+    original = {f.lower() for f in item.original_format}
+    if "video" in online or "film, video" in original:
+        return MediaType.VIDEO
+    return MediaType.IMAGE if "image" in online or PHOTO_FORMAT in original else MediaType.VIDEO
+
+
 class LocProvider:
     info: ClassVar[ProviderInfo] = ProviderInfo(
         id="loc",
@@ -207,7 +314,7 @@ class LocProvider:
         timeout_s=10.0,
         download_host_suffixes=MEDIA_HOSTS,
         clip_id_pattern=r"[a-z0-9][a-z0-9._-]{0,63}",
-        media_types=frozenset({MediaType.VIDEO}),
+        media_types=frozenset({MediaType.VIDEO, MediaType.IMAGE}),
     )
 
     def __init__(self, http: HttpClient, settings: Settings) -> None:
@@ -217,22 +324,27 @@ class LocProvider:
     def _parts(self, title: str, creator: str | None, clip_id: str) -> AttributionParts:
         return AttributionParts(title=title, author=creator, source_name=self.info.name, page_url=ITEM_URL.format(clip_id=clip_id))
 
-    def _clip(self, result: _Result) -> Clip | None:
+    def _clip(self, result: _Result, lane: MediaType) -> Clip | None:
         clip_id = clip_id_from_url(result.id)
         if clip_id is None or re.fullmatch(self.info.clip_id_pattern, clip_id) is None:
             return None
         title = (result.title or "").strip() or clip_id
         creator = result.contributor[0] if result.contributor else None
         formats = [f.lower() for f in result.online_format]
-        unusable = None if "video" in formats else f"not a video ({', '.join(formats) or 'no online format'})"
+        wanted, kind = ("image", "an image") if lane is MediaType.IMAGE else ("video", "a video")
+        unusable = None if wanted in formats else f"not {kind} ({', '.join(formats) or 'no online format'})"
         description = licenses.strip_html(result.description[0], max_len=_DESCRIPTION_MAX) if result.description else ""
+        width, height = _largest_size(result.image_url) if lane is MediaType.IMAGE else (None, None)
         return Clip(
             source=self.info.id,
             clip_id=clip_id,
+            media_type=lane,
             unusable_reason=unusable,
             title=title,
             description=description or None,
-            duration_s=_single_duration(result.resources),
+            duration_s=None if lane is MediaType.IMAGE else _single_duration(result.resources),
+            width=width,
+            height=height,
             thumbnail_url=_media_url(result.image_url[0] if result.image_url else None),
             page_url=ITEM_URL.format(clip_id=clip_id),
             creator=creator,
@@ -241,9 +353,13 @@ class LocProvider:
             license=licenses.unknown_license(self._parts(title, creator, clip_id)),
         )
 
-    async def _fetch_page(self, query: str, page: int, size: int, deadline: float) -> ProviderPage:
+    async def _fetch_page(self, query: str, page: int, size: int, deadline: float, lane: MediaType) -> ProviderPage:
         params: dict[str, str | int] = {"q": query, "fo": "json", "c": size, "sp": page, "at": "results,pagination"}
-        body = await self._http.get_json(self.info.id, self._politeness, SEARCH_URL, params=params, deadline=deadline, accept=_is_ok)
+        url = SEARCH_URL
+        if lane is MediaType.IMAGE:
+            url = IMAGE_SEARCH_URL
+            params["fa"] = IMAGE_FACET  # without the facet, books and manuscripts appear among the photos
+        body = await self._http.get_json(self.info.id, self._politeness, url, params=params, deadline=deadline, accept=_is_ok)
         try:
             parsed = _SearchBody.model_validate(body)
         except ValidationError:
@@ -251,7 +367,7 @@ class LocProvider:
         clips: list[Clip] = []
         for position, raw in enumerate(parsed.results):
             try:
-                clip = self._clip(_Result.model_validate(raw))
+                clip = self._clip(_Result.model_validate(raw), lane)
             except ValidationError:
                 clip = None
             # Records that are not items become unusable placeholders, so positions match native positions.
@@ -265,7 +381,7 @@ class LocProvider:
 
     async def search(self, request: ProviderSearch) -> ProviderPage:
         async def fetch(page: int, size: int) -> ProviderPage:
-            return await self._fetch_page(request.query, page, size, request.deadline)
+            return await self._fetch_page(request.query, page, size, request.deadline, request.media_type)
 
         return await fetch_page_window(request.offset, request.size, fetch)
 
@@ -303,14 +419,23 @@ class LocProvider:
         item = parsed.item
         title = (item.title or "").strip() or clip_id
         creator = item.contributor_names[0] if item.contributor_names else None
-        renditions, view_only = _renditions(parsed.resources)
+        media_type = _item_media_type(item, parsed.resources)
+        if media_type is MediaType.IMAGE:
+            renditions, view_only = _image_renditions(parsed.resources)
+            width, height = max(((r.width or 0, r.height or 0) for r in renditions), default=(0, 0))
+        else:
+            renditions, view_only = _renditions(parsed.resources)
+            width = height = 0
         description = licenses.strip_html(item.summary[0], max_len=_DESCRIPTION_MAX) if item.summary else ""
         clip = Clip(
             source=self.info.id,
             clip_id=clip_id,
+            media_type=media_type,
             title=title,
             description=description or None,
-            duration_s=_single_duration(parsed.resources),
+            duration_s=None if media_type is MediaType.IMAGE else _single_duration(parsed.resources),
+            width=width or None,
+            height=height or None,
             thumbnail_url=_media_url(item.image_url[0] if item.image_url else None),
             page_url=ITEM_URL.format(clip_id=clip_id),
             creator=creator,
@@ -328,7 +453,7 @@ class LocProvider:
         if not details.renditions and view_only:
             # The error template has no detail slot, so the reason travels with the rendition name.
             raise ProviderError(ErrorCode.RENDITION_NOT_FOUND, source=self.info.id, rendition=f"{rendition} (view-only item)")
-        chosen = pick_rendition(details.renditions, rendition, source=self.info.id)
+        chosen = pick_rendition(details.renditions, rendition, source=self.info.id, media_type=details.clip.media_type)
         return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
 
 

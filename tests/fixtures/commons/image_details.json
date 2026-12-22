@@ -1,0 +1,80 @@
+{
+ "continue": {
+  "iistart": "2015-08-06T11:34:30Z",
+  "vistart": "2015-08-06T11:34:30Z",
+  "continue": "||"
+ },
+ "query": {
+  "pages": [
+   {
+    "pageid": 42048641,
+    "ns": 6,
+    "title": "File:Port and lighthouse overnight storm with lightning in Port-la-Nouvelle.jpg",
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "size": 12455230,
+      "width": 5681,
+      "height": 3196,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg/3840px-Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg",
+      "extmetadata": {
+       "ObjectName": {
+        "value": "Port and lighthouse overnight storm with lightning in Port-la-Nouvelle",
+        "source": "mediawiki-metadata"
+       },
+       "ImageDescription": {
+        "value": "Lightning during an overnight storm at the port and lighthouse in <a href=\"https://en.wikipedia.org/wiki/Port-la-Nouvelle\" class=\"extiw\" title=\"w:Port-la-Nouvelle\">Port-la-Nouvelle</a> in the <a href=\"https://en.wikipedia.org/wiki/Aude\" cla",
+        "source": "commons-desc-page"
+       },
+       "DateTimeOriginal": {
+        "value": "2014-11-28 02:53",
+        "source": "commons-desc-page"
+       },
+       "Credit": {
+        "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/photos/108892623@N02/15869524586/\">Orage PLN</a>",
+        "source": "commons-desc-page"
+       },
+       "Artist": {
+        "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/108892623@N02\">Maxime Raynal</a> from France",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "CC BY 2.0",
+        "source": "commons-desc-page"
+       },
+       "AttributionRequired": {
+        "value": "true",
+        "source": "commons-desc-page"
+       },
+       "LicenseUrl": {
+        "value": "https://creativecommons.org/licenses/by/2.0",
+        "source": "commons-desc-page"
+       },
+       "Copyrighted": {
+        "value": "True",
+        "source": "commons-desc-page"
+       },
+       "Restrictions": {
+        "value": "",
+        "source": "commons-desc-page"
+       },
+       "License": {
+        "value": "cc-by-2.0",
+        "source": "commons-templates"
+       }
+      },
+      "mime": "image/jpeg",
+      "mediatype": "BITMAP"
+     }
+    ],
+    "videoinfo": [
+     {
+      "derivatives": []
+     }
+    ]
+   }
+  ]
+ }
+}

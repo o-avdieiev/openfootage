@@ -1,0 +1,83 @@
+{
+  "page": {
+    "pageid": 46794124,
+    "ns": 6,
+    "title": "File:Leuchtturm in Westerheversand crop.jpg",
+    "index": 1,
+    "imagerepository": "local",
+    "imageinfo": [
+      {
+        "size": 8770678,
+        "width": 3606,
+        "height": 2894,
+        "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Leuchtturm_in_Westerheversand_crop.jpg/330px-Leuchtturm_in_Westerheversand_crop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/02/Leuchtturm_in_Westerheversand_crop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "descriptionurl": "https://commons.wikimedia.org/wiki/File:Leuchtturm_in_Westerheversand_crop.jpg",
+        "extmetadata": {
+          "ObjectName": {
+            "value": "Leuchtturm in Westerheversand crop",
+            "source": "mediawiki-metadata"
+          },
+          "ImageDescription": {
+            "value": "Aerial photograph of <a href=\"https://en.wikipedia.org/wiki/Leuchtturm_Westerheversand\" class=\"extiw\" title=\"en:Leuchtturm Westerheversand\">Westerheversand Lighthouse</a>.",
+            "source": "commons-desc-page"
+          },
+          "DateTimeOriginal": {
+            "value": "2015-08-28 18:00:42",
+            "source": "commons-desc-page"
+          },
+          "Credit": {
+            "value": "This file was derived from:  <a href=\"//commons.wikimedia.org/wiki/File:Leuchtturm_in_Westerheversand.jpg\" title=\"File:Leuchtturm in Westerheversand.jpg\">Leuchtturm in Westerheversand.jpg</a><br>",
+            "source": "commons-desc-page"
+          },
+          "Artist": {
+            "value": "<a href=\"//commons.wikimedia.org/wiki/User:Phantom3Pix\" title=\"User:Phantom3Pix\">Marco Leiter</a>",
+            "source": "commons-desc-page"
+          },
+          "LicenseShortName": {
+            "value": "CC BY-SA 4.0",
+            "source": "commons-desc-page"
+          },
+          "AttributionRequired": {
+            "value": "true",
+            "source": "commons-desc-page"
+          },
+          "LicenseUrl": {
+            "value": "https://creativecommons.org/licenses/by-sa/4.0",
+            "source": "commons-desc-page"
+          },
+          "Copyrighted": {
+            "value": "True",
+            "source": "commons-desc-page"
+          },
+          "Restrictions": {
+            "value": "",
+            "source": "commons-desc-page"
+          },
+          "License": {
+            "value": "cc-by-sa-4.0",
+            "source": "commons-templates"
+          }
+        },
+        "mime": "image/jpeg",
+        "mediatype": "BITMAP"
+      }
+    ]
+  },
+  "expected": {
+    "id": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "version": "4.0",
+    "basis": "cc-license",
+    "confidence": "explicit-per-item",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": true,
+    "share_alike": true,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Leuchtturm in Westerheversand crop\" by Marco Leiter is licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Source: https://commons.wikimedia.org/wiki/File:Leuchtturm_in_Westerheversand_crop.jpg",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

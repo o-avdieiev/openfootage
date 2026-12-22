@@ -1,0 +1,81 @@
+{
+  "page": {
+    "pageid": 9426053,
+    "ns": 6,
+    "title": "File:Lisbon Lighthouses.svg",
+    "index": 4,
+    "imagerepository": "local",
+    "imageinfo": [
+      {
+        "size": 5553,
+        "width": 934,
+        "height": 591,
+        "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Lisbon_Lighthouses.svg/330px-Lisbon_Lighthouses.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Lisbon_Lighthouses.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "descriptionurl": "https://commons.wikimedia.org/wiki/File:Lisbon_Lighthouses.svg",
+        "extmetadata": {
+          "ObjectName": {
+            "value": "Lisbon Lighthouses",
+            "source": "mediawiki-metadata"
+          },
+          "ImageDescription": {
+            "value": "Map with Lisbon lighthouses locations",
+            "source": "commons-desc-page"
+          },
+          "DateTimeOriginal": {
+            "value": "2010-02-08 03:39",
+            "source": "commons-desc-page"
+          },
+          "Credit": {
+            "value": "<ul><li><a href=\"//commons.wikimedia.org/wiki/File:Lisbon_Lighthouses.png\" title=\"File:Lisbon Lighthouses.png\">Lisbon_Lighthouses.png</a></li></ul>",
+            "source": "commons-desc-page"
+          },
+          "Artist": {
+            "value": "<ul><li><a href=\"//commons.wikimedia.org/wiki/File:Lisbon_Lighthouses.png\" title=\"File:Lisbon Lighthouses.png\">Lisbon_Lighthouses.png</a>: <a href=\"//commons.wikimedia.org/wiki/User:JotaCartas\" title=\"User:JotaCartas\">JotaCartas</a></li>\n<li>derivative work: <a href=\"//commons.wikimedia.org/wiki/User:McSush\" title=\"User:McSush\">McSush</a> (<a href=\"//commons.wikimedia.org/wiki/User_talk:McSush\" title=\"User talk:McSush\"><span class=\"signature-talk\">talk</span></a>)</li></ul>",
+            "source": "commons-desc-page"
+          },
+          "LicenseShortName": {
+            "value": "Public domain",
+            "source": "commons-desc-page"
+          },
+          "AttributionRequired": {
+            "value": "false",
+            "source": "commons-desc-page"
+          },
+          "Copyrighted": {
+            "value": "False",
+            "source": "commons-desc-page"
+          },
+          "Restrictions": {
+            "value": "",
+            "source": "commons-desc-page"
+          },
+          "License": {
+            "value": "pd-algorithm",
+            "source": "commons-desc-page"
+          }
+        },
+        "mime": "image/svg+xml",
+        "mediatype": "DRAWING"
+      }
+    ]
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-pd-unspecified",
+    "url": null,
+    "version": null,
+    "basis": "pd-unspecified",
+    "confidence": "explicit-per-item",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [
+      "ai_generated"
+    ],
+    "attribution_text": "\"Lisbon Lighthouses\" — courtesy Lisbon_Lighthouses.png: JotaCartas derivative work: McSush (talk), via Wikimedia Commons (public domain). Source: https://commons.wikimedia.org/wiki/File:Lisbon_Lighthouses.svg",
+    "alternatives": [],
+    "source_statement": null
+  }
+}
