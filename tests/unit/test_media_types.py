@@ -251,6 +251,20 @@ def test_dedupe_keeps_images_without_a_shared_identity(clips: list[tuple[str, st
     assert (len(kept), duplicates) == (len(clips), [])
 
 
+def test_dedupe_parses_each_landing_page_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+    original = R.page_identity
+
+    def counted(clip: Clip) -> str | None:
+        calls.append(clip.clip_id)
+        return original(clip)
+
+    monkeypatch.setattr(R, "page_identity", counted)
+    photos = [image(f"c{i}", f"s{i % 5}", f"https://m.example/{i}", width=100, height=100) for i in range(50)]
+    R.dedupe(visible(*photos))
+    assert len(calls) == 50
+
+
 def test_dedupe_same_source_id() -> None:
     kept, duplicates = R.dedupe(visible(clip("a"), clip("a")))
     assert (len(kept), len(duplicates)) == (1, 1)

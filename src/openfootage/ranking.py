@@ -3,8 +3,8 @@
 import math
 import re
 import unicodedata
-from collections import Counter, defaultdict
-from collections.abc import Iterable, Sequence
+from collections import Counter
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Final
@@ -133,14 +133,15 @@ def page_identity(clip: Clip) -> str | None:
     return f"{parts.netloc.lower().removeprefix('www.')}{path}?{parts.query}"
 
 
-def _ambiguous_pages(clips: Iterable[Clip]) -> frozenset[str]:
-    """Landing pages that one source gives for several images; such a page does not identify an image."""
-    ids: defaultdict[tuple[str, str], set[str]] = defaultdict(set)
-    for clip in clips:
-        page = page_identity(clip) if clip.media_type is MediaType.IMAGE else None
-        if page is not None:
-            ids[clip.source, page].add(clip.clip_id)
-    return frozenset(page for (_source, page), clip_ids in ids.items() if len(clip_ids) > 1)
+def _image_pages(clips: Iterable[Clip]) -> dict[tuple[str, str], str]:
+    """The landing page that identifies each image, by ``(source, clip_id)``; parsed once per clip.
+
+    A page that one source gives for several images identifies none of them and is left out.
+    """
+    pages = {(c.source, c.clip_id): page for c in clips if c.media_type is MediaType.IMAGE and (page := page_identity(c)) is not None}
+    uses = Counter((source, page) for (source, _clip_id), page in pages.items())
+    ambiguous = {page for (_source, page), count in uses.items() if count > 1}
+    return {key: page for key, page in pages.items() if page not in ambiguous}
 
 
 def _same_shape(a: Clip, b: Clip) -> bool:
@@ -150,14 +151,14 @@ def _same_shape(a: Clip, b: Clip) -> bool:
     return math.isclose(a.width / a.height, b.width / b.height, rel_tol=ASPECT_TOLERANCE)
 
 
-def _same_item(kept: Clip, candidate: Clip, ambiguous: frozenset[str]) -> bool:
+def _same_item(kept: Clip, candidate: Clip, pages: Mapping[tuple[str, str], str]) -> bool:
     if kept.media_type is not candidate.media_type:
         return False
     if candidate.media_type is MediaType.IMAGE:
         if kept.source == candidate.source:
             return kept.clip_id == candidate.clip_id
-        page = page_identity(candidate)
-        return page is not None and page not in ambiguous and page == page_identity(kept) and _same_shape(kept, candidate)
+        page = pages.get((candidate.source, candidate.clip_id))
+        return page is not None and page == pages.get((kept.source, kept.clip_id)) and _same_shape(kept, candidate)
     key, other = dedupe_key(candidate), dedupe_key(kept)
     if key is None or other is None or key[1] != other[1]:
         return False
@@ -177,11 +178,11 @@ def dedupe(candidates: Sequence[Candidate]) -> tuple[list[Candidate], list[Candi
     Only visible candidates take part, so a hidden duplicate can never displace a visible one. The survivor has the
     higher license confidence, then the lower provider rank, then the smaller ``(source, clip_id)``.
     """
-    ambiguous = _ambiguous_pages(c.clip for c in candidates)
+    pages = _image_pages(c.clip for c in candidates)
     survivors: list[Candidate] = []
     duplicates: list[Candidate] = []
     for candidate in sorted((c for c in candidates if c.verdict is Verdict.VISIBLE), key=_keep_order):
-        is_duplicate = any(_same_item(kept.clip, candidate.clip, ambiguous) for kept in survivors)
+        is_duplicate = any(_same_item(kept.clip, candidate.clip, pages) for kept in survivors)
         (duplicates if is_duplicate else survivors).append(candidate)
     dropped = {id(c) for c in duplicates}
     return [c for c in candidates if id(c) not in dropped], [c for c in candidates if id(c) in dropped]
