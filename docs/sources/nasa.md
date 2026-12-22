@@ -62,6 +62,9 @@ Status: implemented (v0.1); still images since v0.3. Enabled by default. No API 
 - A copyright notice (`©`, `(c) <year>`, "copyright" not negated as in "not protected by copyright") in the
   description or in any metadata rights field (`XMP:Rights`, `EXIF:Copyright`, `IPTC:CopyrightNotice`,
   `AVAIL:Copyright`; never `ICC_Profile:ProfileCopyright`, which is the colour profile's) adds `third_party_content`.
+- Rights fields are `XMP:Rights`, `EXIF:Copyright`, `IPTC:CopyrightNotice`, `AVAIL:Copyright`, `XMP:UsageTerms`,
+  `XMP:Instructions` and `IPTC:SpecialInstructions`. A list counts element by element; any other non-string value is
+  unrecognised. `Released to Public` and `MANDATORY CREDIT: (NASA/…)` were seen live (`NHQ202202070002`).
 - Each metadata rights field is read **in full** and must be recognised, otherwise it adds `third_party_content`.
   Neutral values are:
   - NASA's own pointer `For copyright and restrictions refer to <URL>` where the URL is exactly
@@ -69,7 +72,7 @@ Status: implemented (v0.1); still images since v0.3. Enabled by default. No API 
     photos, verified live on `NHQ202409270001`). Text joined to the URL, another path or another host is not the pointer;
   - a NASA credit in which every party is NASA, a NASA centre, JPL (which adds `contractor_made`) or a staff member's
     name next to NASA (`NASA/Keegan Barber`); a name on its own is not enough;
-  - `public domain`, `no copyright`, `not copyrighted`, `none`, `n/a`.
+  - `public domain`, `released to public`, `no copyright`, `not copyrighted`, `none`, `n/a`.
   A photo's field may combine the pointer with a NASA credit. A **video's** may not: any text besides the pointer
   downgrades it, as in v0.2.
 - `all rights reserved`, `not for commercial use`, `permission required`, `used with permission` and `editorial use` in

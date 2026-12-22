@@ -790,3 +790,64 @@ def test_restrictive_field_is_the_statement_shown() -> None:
 @pytest.mark.parametrize("text", ["All rights reserved.", "Not for commercial use.", "Editorial use only, permission required."])
 def test_restrictive_phrase_in_description_is_third_party(text: str) -> None:
     assert _license_for(center="KSC", description=f"Launch. {text}").commercial_use is None
+
+
+def _license_with(fields: dict[str, JsonValue], media_type: str = "image") -> License:
+    provider = NasaProvider.__new__(NasaProvider)
+    item = nasa._NasaItem.model_validate({"data": [{"nasa_id": "review-r1", "title": "T", "media_type": media_type}]})
+    clip = provider._clip(item, nasa._Metadata(fields))
+    assert clip is not None
+    return clip.license
+
+
+@pytest.mark.parametrize("media_type", ["video", "image"])
+@pytest.mark.parametrize("field", ["XMP:UsageTerms", "XMP:Instructions", "IPTC:SpecialInstructions", "XMP:Rights", "AVAIL:UseRestrictions"])
+@pytest.mark.parametrize(
+    "value",
+    [
+        "Not for commercial use",
+        "Editorial use only",
+        "Contact ESA before use",
+        "MANDATORY CREDIT: (ESA/Hubble)",
+        ["(c) 2019 ESA"],
+        ["No commercial use"],
+        ["Public domain", "No commercial use"],
+        [["Not for commercial use"]],
+        {"en": "All rights reserved"},
+        {"en": "public domain"},
+        [{"en": "public domain"}],
+        2019,
+        0,
+        True,
+        False,
+    ],
+)
+def test_every_rights_field_and_value_type_counts(field: str, value: JsonValue, media_type: str) -> None:
+    lic = _license_with({field: value}, media_type)
+    assert lic.commercial_use is None
+    assert lic.confidence is Confidence.INFERRED
+
+
+@pytest.mark.parametrize("media_type", ["video", "image"])
+@pytest.mark.parametrize(
+    "fields",
+    [
+        # as recorded live on NHQ202202070002
+        {"XMP:UsageTerms": "Released to Public", "XMP:Instructions": "MANDATORY CREDIT: (NASA/Bill Ingalls)\n"},
+        {"IPTC:SpecialInstructions": "MANDATORY CREDIT: (NASA/Bill Ingalls)\r"},
+        {"XMP:Rights": [POINTER, "NASA"], "XMP:UsageTerms": []},
+        {"XMP:Rights": None, "AVAIL:UseRestrictions": ["none", ""]},
+    ],
+)
+def test_recorded_harmless_usage_fields_are_neutral(fields: dict[str, JsonValue], media_type: str) -> None:
+    lic = _license_with(fields, media_type)
+    assert (lic.id, lic.commercial_use, lic.confidence) == (licenses.US_GOV_PD, True, Confidence.SOURCE_DEFAULT)
+
+
+def test_credit_lists_are_read() -> None:
+    assert _license_with({"XMP:Credit": ["NASA", "ESA"]}).commercial_use is None
+
+
+@pytest.mark.parametrize("credit", ["NASA/Red Bull", "NASA/Virgin Orbit", "NASA/Rolls Royce", "NASA/Rolls-Royce"])
+def test_two_word_companies_are_not_staff(credit: str) -> None:
+    assert _license_with({"XMP:Rights": credit}).commercial_use is None

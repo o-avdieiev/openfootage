@@ -7,6 +7,7 @@ refined by the free-text credits and the copyright fields NASA attaches to each 
 
 import asyncio
 import html
+import json
 import re
 from collections.abc import Sequence
 from typing import ClassVar, Final
@@ -68,8 +69,8 @@ _GUIDELINES_POINTER_RE: Final = re.compile(
     re.IGNORECASE,
 )
 # A rights field is accepted only when it is recognised in full. These words turn a name into an organisation.
-_NEUTRAL_RIGHTS: Final = frozenset({"public domain", "no copyright", "not copyrighted", "none", "n/a", "na"})
-_CREDIT_LABEL_RE: Final = re.compile(r"^(?:(?:photo|image|video)\s*)?(?:credits?|courtesy(?:\s+of)?)?\s*:?\s*", re.IGNORECASE)
+_NEUTRAL_RIGHTS: Final = frozenset({"public domain", "released to public", "no copyright", "not copyrighted", "none", "n/a", "na"})
+_CREDIT_LABEL_RE: Final = re.compile(r"^(?:(?:photo|image|video|mandatory)\s*)?(?:credits?|courtesy(?:\s+of)?)?\s*:?\s*", re.IGNORECASE)
 _NASA_PARTY_RE: Final = re.compile(
     r"NASA(?:['\u2019]s)?(?:[ -](?:HQ|Headquarters|JSC|KSC|GSFC|MSFC|LaRC|ARC|AFRC|GRC|SSC|WFF"
     r"|(?:Johnson|Kennedy|Goddard|Marshall|Langley|Ames|Armstrong|Dryden|Glenn|Stennis|Wallops)"
@@ -86,7 +87,15 @@ _ORG_WORD_RE: Final = re.compile(
 _AUTHOR_MAX: Final = 80
 UNCHECKED_STATEMENT: Final = "NASA's metadata file could not be read, so its copyright and use-restriction fields were not checked."
 # Metadata fields that may carry a rights statement or a credit (exiftool names; never the ICC profile's copyright).
-_RIGHTS_FIELDS: Final = ("XMP:Rights", "EXIF:Copyright", "IPTC:CopyrightNotice", "AVAIL:Copyright")
+_RIGHTS_FIELDS: Final = (
+    "XMP:Rights",
+    "EXIF:Copyright",
+    "IPTC:CopyrightNotice",
+    "AVAIL:Copyright",
+    "XMP:UsageTerms",
+    "XMP:Instructions",
+    "IPTC:SpecialInstructions",
+)
 _CREDIT_FIELDS: Final = ("XMP:Credit", "IPTC:Credit")
 _NO_RESTRICTIONS: Final = frozenset({"", "none", "n/a", "na"})
 _DISPLAY_CREDIT_END: Final = re.compile(r"<|\s{2,}")
@@ -164,7 +173,7 @@ def display_credit(description: str | None) -> str | None:
 
 def _is_nasa_credit(text: str) -> bool:
     """NASA itself, alone or with staff names or JPL ("NASA/Bill Ingalls"); every party must be recognised."""
-    parties = licenses.credit_parties(_CREDIT_LABEL_RE.sub("", text.strip(" ().|-")))
+    parties = licenses.credit_parties(_CREDIT_LABEL_RE.sub("", text.strip(" ().|-")).strip(" ()"))
     if not any(_NASA_PARTY_RE.fullmatch(p) for p in parties) or licenses.has_copyright_notice(text):
         return False
     return all(
@@ -249,6 +258,18 @@ def _text(value: JsonValue) -> str | None:
     return " ".join(value.split()) if isinstance(value, str) and value.strip() else None
 
 
+def _texts(value: JsonValue) -> tuple[str, ...]:
+    """Every statement of a metadata field. A list is read element by element; any other non-string value is kept as
+    JSON, which no rule recognises, so it counts against the item instead of being ignored."""
+    if value is None:
+        return ()
+    if isinstance(value, list):
+        return tuple(text for item in value for text in _texts(item))
+    if isinstance(value, str):
+        return (text,) if (text := _text(value)) else ()
+    return (json.dumps(value),)
+
+
 def _first_int(fields: dict[str, JsonValue], *keys: str) -> int | None:
     return next((n for key in keys if (n := _positive_int(fields.get(key))) is not None), None)
 
@@ -263,10 +284,9 @@ class _Metadata:
         self.width = _first_int(fields, "QuickTime:ImageWidth", "File:ImageWidth", "EXIF:ExifImageWidth")
         self.height = _first_int(fields, "QuickTime:ImageHeight", "File:ImageHeight", "EXIF:ExifImageHeight")
         self.bytes = parse_size(fields.get("File:FileSize"))
-        self.rights = tuple(text for key in _RIGHTS_FIELDS if (text := _text(fields.get(key))))
-        restrictions = _text(fields.get("AVAIL:UseRestrictions"))
-        self.restrictions = None if restrictions is None or restrictions.lower() in _NO_RESTRICTIONS else restrictions
-        self.credits = tuple(text for key in _CREDIT_FIELDS if (text := _text(fields.get(key))))
+        self.rights = tuple(text for key in _RIGHTS_FIELDS for text in _texts(fields.get(key)))
+        self.restrictions = "; ".join(t for t in _texts(fields.get("AVAIL:UseRestrictions")) if t.lower() not in _NO_RESTRICTIONS) or None
+        self.credits = tuple(text for key in _CREDIT_FIELDS for text in _texts(fields.get(key)))
 
     def restrictive_rights(self, media_type: MediaType) -> tuple[str, ...]:
         """Rights fields that are not neutral; evidence in any field counts, not only in the first."""
