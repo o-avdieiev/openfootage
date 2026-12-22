@@ -4,7 +4,7 @@ Status: accepted (v0.3)
 
 ## Context
 
-Episodes need still images as much as footage: Ken Burns stills, backgrounds, diagrams, maps, portraits and thumbnail material. Many sources already searched for video (NASA, Commons, Pexels, Pixabay, Europeana, NARA, DVIDS, …) also serve images under the same licence rules, and several open-access museums and libraries serve only images. The core had to carry images without breaking v0.2 callers, cursors, sidecars or the four MCP tool names, and without making every new source edit shared files.
+Video projects need still images as much as footage: photographs to pan across, backgrounds, diagrams, maps, portraits and thumbnail material. Many sources already searched for video (NASA, Commons, Pexels, Pixabay, Europeana, NARA, DVIDS, …) also serve images under the same licence rules, and several open-access museums and libraries serve only images. The core had to carry images without breaking v0.2 callers, cursors, sidecars or the four MCP tool names, and without making every new source edit shared files.
 
 ## Decision
 

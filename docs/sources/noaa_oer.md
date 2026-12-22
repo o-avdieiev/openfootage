@@ -61,7 +61,7 @@ facet on 2026-12-19.
     is kept whole.
   - a copyright notice (`©`, `(c) <year>`, "copyright" not negated) in the title or description → unknown licence,
     per the media kit.
-- The plan named `internalParentIdentifier` as well, but live it is always an internal UUID, so only
+- Granules also carry `internalParentIdentifier`, but live it is always an internal UUID, so only
   `parentIdentifier` is checked. Every granule sampled live (octopus, Nautilus, an offset-5000 page of the whole
   project; about 300 records) has an OER cruise parent and no courtesy or copyright text, so in practice nearly every
   clip maps to the default; the downgrade rules are covered by synthetic goldens.
