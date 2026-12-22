@@ -177,7 +177,7 @@ class TestWellcomeContract(ProviderContract):
             "access not open (restricted)",
             "access not open (unknown)",
             "unusable record",
-            None,
+            "access not open (unknown)",  # an unreadable location proves nothing
         ]
         assert page.clips[5].title == "Wellcome image aaaaaaa6"
         assert page.clips[5].creator == "Wellcome Collection"
@@ -294,3 +294,16 @@ def test_golden_flags() -> None:
     assert golden("cc_by_nc").commercial_use is False
     for name in ("in_copyright", "conflicting_locations", "cc_by_url_mismatch"):
         assert golden(name).id == UNKNOWN
+
+
+@pytest.mark.parametrize("bad", ["odd", {"license": "in-copyright"}, {"license": {"id": ["inc"]}}])
+def test_unreadable_location_makes_the_licence_unknown(bad: JsonValue) -> None:
+    provider = WellcomeProvider.__new__(WellcomeProvider)
+    case = json.loads(sorted(GOLDENS.glob("*by*.json"))[0].read_text(encoding="utf-8"))["input"]
+    before = provider._clip(wellcome._Image.model_validate(case))
+    assert before is not None
+    case["locations"].append(bad)
+    after = provider._clip(wellcome._Image.model_validate(case))
+    assert after is not None
+    assert after.license.id == UNKNOWN
+    assert after.license.commercial_use is None

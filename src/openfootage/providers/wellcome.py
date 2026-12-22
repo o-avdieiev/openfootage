@@ -122,12 +122,13 @@ def _positive(value: int | None) -> int | None:
 
 
 def _locations(image: _Image) -> list[_Location]:
+    """The image's locations. An unreadable one becomes an empty location: it has no licence, so the image is unknown."""
     found: list[_Location] = []
     for raw in image.locations:
         try:
             found.append(_Location.model_validate(raw))
         except ValidationError:
-            continue
+            found.append(_Location())
     return found
 
 
