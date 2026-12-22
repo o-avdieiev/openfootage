@@ -1,0 +1,46 @@
+{
+  "note": "synthetic (constructed from the documented Photo shape; not recorded): search_photos.json first photo",
+  "media_type": "image",
+  "input": {
+    "id": 2014422,
+    "width": 3024,
+    "height": 3024,
+    "url": "https://www.pexels.com/photo/brown-rocks-during-golden-hour-2014422/",
+    "photographer": "Joey Farina",
+    "photographer_url": "https://www.pexels.com/@joey",
+    "photographer_id": 680589,
+    "avg_color": "#978E82",
+    "src": {
+      "original": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg",
+      "large2x": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "large": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&h=650&w=940",
+      "medium": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&h=350",
+      "small": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&h=130",
+      "portrait": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=1200&w=800",
+      "landscape": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200",
+      "tiny": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&dpr=1&fit=crop&h=200&w=280"
+    },
+    "liked": false,
+    "alt": "Brown Rocks During Golden Hour"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-pexels-license",
+    "url": "https://www.pexels.com/license/",
+    "version": null,
+    "basis": "platform-license",
+    "confidence": "source-default",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [
+      "no_endorsement",
+      "publicity_likeness",
+      "trademark_insignia"
+    ],
+    "attribution_text": "\"Brown Rocks During Golden Hour\" — courtesy Joey Farina, via Pexels (Pexels License). Source: https://www.pexels.com/photo/brown-rocks-during-golden-hour-2014422/",
+    "alternatives": [],
+    "source_statement": "Pexels License: free to use; no sale of unaltered copies, no use of identifiable people in a bad light, no implied endorsement."
+  }
+}
