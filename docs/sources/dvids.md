@@ -102,7 +102,32 @@ asset JSON carries any rights field; if so, add it as per-item evidence.
   never allowed). Id `"<height>p-<bitrate>"` (e.g. `720p-9173`), else `file-<index>`; duplicates are dropped. `hls_url`
   is ignored. `best` = largest frame then bytes (the original upload), `smallest` = fewest bytes.
 
+## Images (v0.3)
+
+Lanes: video and image, one lane per request (shared politeness bucket and deep-paging cap).
+
+- Search: the same `GET /search` with `type=image`; `hd`, `from_duration` and `to_duration` are sent only in the video
+  lane. `orientation` is passed upstream in both lanes as the documented `aspect_ratio=landscape|portrait|square`
+  (`server_side_filters` now lists `orientation`; the service re-checks it).
+- Clip ids: `image-<n>` for `image:<n>` assets; video ids stay the bare number, so v0.2 ids and sidecars remain valid.
+  `get_clip_details` reads the prefix and asks `GET /asset?id=image:<n>`; the answer must carry exactly that id.
+  A result of another type in a lane (`video:` in the image lane, `graphics:` …) is unusable (`not an image (video)`).
+- Fields (documented, Search API and Asset API pages, read 2026-12-21): search results carry `width`/`height` (ints)
+  and `aspect_ratio`; the asset carries `image` (full-resolution URL, documented example on
+  `d34w7g4gy10iej.cloudfront.net/photos/…`, the same exact host as the video files) and `dimensions` (`width`/`height`
+  as strings). Page URL `https://www.dvidshub.net/image/<n>/…`.
+- Rendition: one, id `original`, from `image` (`http://` upgraded), container from the extension (`jpg`, `png`, `gif`,
+  `webp`, `tif`), width/height from `dimensions`. No file on the allowlisted host: `no image file on an allowlisted
+  host`. Thumbnails (`d1ldvf68ux039x.cloudfront.net`) are never download targets.
+- Licence: identical to video: US government work inferred; contractor, allied/foreign, courtesy or other third-party
+  credits downgrade it; a copyright notice gives unknown; DoW non-endorsement statement as `source_statement`.
+  Golden: `tests/fixtures/licenses/dvids/image_plain_pd.json` (the documented `image:366678` example).
+
 ## Open verification items ([verify with key])
+
+- Image lane: whether the full-size `image` URL is always on `d34w7g4gy10iej.cloudfront.net` (only the documented
+  example shows it), whether search results ever omit `width`/`height`, and whether `aspect_ratio` filtering matches
+  the docs. `search_images.json` is partly synthetic (see the fixture README).
 
 | Item | Status |
 |---|---|

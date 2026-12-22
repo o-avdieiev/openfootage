@@ -1,4 +1,4 @@
-"""Internet Archive provider: allowlisted film collections through the advanced search and metadata APIs."""
+"""Internet Archive provider: allowlisted film collections and NASA photos through the advanced search and metadata APIs."""
 
 import re
 from collections.abc import Sequence
@@ -13,11 +13,13 @@ from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
 from openfootage.http import HttpClient, HttpStatusError
 from openfootage.licenses import AttributionParts
-from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, Rendition, RightsBasis
+from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
+    IMAGE_CONTAINERS,
     PROTOCOL_VERSION,
     DownloadTarget,
     Paging,
+    ProviderFactory,
     ProviderInfo,
     ProviderPage,
     ProviderSearch,
@@ -34,6 +36,8 @@ DOWNLOAD_URL: Final = "https://archive.org/download"
 # Only these collections are queried. Their uploads are curated well enough for uploader-asserted rights to be
 # useful; open upload collections such as opensource_movies are not.
 TRUSTED_COLLECTIONS: Final = ("prelinger", "FedFlix", "usgovfilms", "nasa")
+# Still images come from the NASA collection only: other image collections are uploader-asserted at best.
+TRUSTED_IMAGE_COLLECTIONS: Final = ("nasa",)
 GOV_COLLECTIONS: Final = frozenset({"FedFlix", "usgovfilms"})
 GOV_ID_PREFIXES: Final = ("gov.", "govntis.")
 # C-SPAN programming is C-SPAN's copyright, whatever licence URL the uploader attached.
@@ -83,18 +87,25 @@ NASA_PARTNER_NOTE: Final = (
 )
 RS_NOC_US_NOTE: Final = "No copyright in the United States; status elsewhere may differ."
 
-FIELDS: Final = "identifier,title,description,creator,date,year,licenseurl,possible-copyright-status,rights,collection,runtime"
+FIELDS: Final = "identifier,title,description,creator,date,year,licenseurl,possible-copyright-status,rights,collection,runtime,mediatype"
 # The identifier tiebreak keeps the order stable across pages while download counts change.
 SORT: Final = "downloads desc,identifier asc"
 VIDEO_FORMATS: Final = frozenset(
     {"h.264", "h.264 HD", "MPEG4", "512Kb MPEG4", "HiRes MPEG4", "MPEG2", "Ogg Video", "Matroska", "QuickTime", "Cinepack", "WebM"}
 )
+# Image files that are not renditions: the item tile and the tiny "JPEG Thumb" derivative.
+NON_RENDITION_IMAGE_FORMATS: Final = frozenset({"Item Tile", "JPEG Thumb"})
 DESCRIPTION_MAX: Final = 500
 UNTRUSTED_REASON: Final = "not in an allowlisted Internet Archive collection"
+UNTRUSTED_IMAGE_REASON: Final = "not in an allowlisted Internet Archive image collection"
+_NATIVE_TYPES: Final = {"movies": MediaType.VIDEO, "image": MediaType.IMAGE}
 
 _LUCENE_SPECIAL: Final = re.compile(r'([+\-&|!(){}\[\]^"~*?:\\/])')
 _BOOLEAN_WORD: Final = re.compile(r"\b(AND|OR|NOT)\b")
-_COLLECTION_FILTER: Final = "mediatype:movies AND collection:(" + " OR ".join(TRUSTED_COLLECTIONS) + ")"
+_COLLECTION_FILTERS: Final = {
+    MediaType.VIDEO: "mediatype:movies AND collection:(" + " OR ".join(TRUSTED_COLLECTIONS) + ")",
+    MediaType.IMAGE: "mediatype:image AND collection:(" + " OR ".join(TRUSTED_IMAGE_COLLECTIONS) + ")",
+}
 _CLOCK: Final = re.compile(r"^(?:(\d+):)?(\d{1,2}):(\d{2})$")
 _FEET_INCHES: Final = re.compile(r"""^(?:(\d+)\s*h\s*)?(\d+)\s*'\s*(\d+)\s*"?$""")
 _SECONDS: Final = re.compile(r"^\d+(?:\.\d+)?$")
@@ -160,6 +171,7 @@ class _IaDoc(BaseModel):
     rights: str | list[str] | None = None
     collection: str | list[str] = []
     runtime: str | None = None
+    mediatype: str | None = None
 
 
 class _IaFile(BaseModel):
@@ -273,13 +285,19 @@ def _page_url(identifier: str) -> str:
     return f"https://archive.org/details/{identifier}"
 
 
+def _trusted(media_type: MediaType) -> frozenset[str]:
+    return frozenset(TRUSTED_IMAGE_COLLECTIONS if media_type is MediaType.IMAGE else TRUSTED_COLLECTIONS)
+
+
 class InternetArchiveProvider:
     info: ClassVar[ProviderInfo] = ProviderInfo(
         id="internet_archive",
         name="Internet Archive",
         homepage="https://archive.org",
         terms_url="https://archive.org/about/terms.php",
-        license_summary="Selected film collections (Prelinger, FedFlix, US government films, NASA); rights are as asserted by uploaders",
+        license_summary=(
+            "Selected film collections (Prelinger, FedFlix, US government films, NASA) and NASA photos; rights are as asserted by uploaders"
+        ),
         protocol_version=PROTOCOL_VERSION,
         default_enabled=True,
         paging=Paging.PAGE,
@@ -290,6 +308,7 @@ class InternetArchiveProvider:
         timeout_s=None,
         download_host_suffixes=("archive.org",),
         clip_id_pattern=r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}",
+        media_types=frozenset({MediaType.VIDEO, MediaType.IMAGE}),
     )
 
     def __init__(self, http: HttpClient, settings: Settings) -> None:
@@ -298,11 +317,11 @@ class InternetArchiveProvider:
 
     # --- mapping -------------------------------------------------------------------------------------------------
 
-    def _license(self, doc: _IaDoc, title: str, creator: str | None) -> License:
+    def _license(self, doc: _IaDoc, title: str, creator: str | None, media_type: MediaType = MediaType.VIDEO) -> License:
         parts = AttributionParts(title=title, author=creator, source_name=self.info.name, page_url=_page_url(doc.identifier))
         statement = " / ".join([*_as_list(doc.rights), *_as_list(doc.possible_copyright_status)]) or None
         collections = _collections(doc)
-        if not collections & set(TRUSTED_COLLECTIONS):
+        if not collections & _trusted(media_type):
             return licenses.unknown_license(parts, source_statement=statement)
         caveats: set[Caveat] = set()
         if "prelinger" in collections:
@@ -353,27 +372,53 @@ class InternetArchiveProvider:
             source_statement=statement,
         )
 
-    def _clip(self, doc: _IaDoc, *, duration_s: float | None = None, width: int | None = None, height: int | None = None) -> Clip:
+    @staticmethod
+    def _media_type(doc: _IaDoc, lane: MediaType | None) -> tuple[MediaType, str | None]:
+        """The clip's media type and, for a record of another type than the lane (or neither type), the reason."""
+        native = (doc.mediatype or "").strip()
+        found = _NATIVE_TYPES.get(native) if native else (lane or MediaType.VIDEO)
+        if lane is not None:
+            if found is lane:
+                return lane, None
+            return lane, f"not {'a video' if lane is MediaType.VIDEO else 'an image'} ({native})"
+        if found is None:
+            return MediaType.VIDEO, f"not a video or image ({native})"
+        return found, None
+
+    def _clip(
+        self,
+        doc: _IaDoc,
+        *,
+        lane: MediaType | None = None,
+        duration_s: float | None = None,
+        width: int | None = None,
+        height: int | None = None,
+    ) -> Clip:
+        """Map one record. ``lane`` is the media type searched for; without it (details) the record's ``mediatype`` decides."""
+        media_type, wrong_type = self._media_type(doc, lane)
         titles = [t.strip() for t in _as_list(doc.title) if t.strip()]
         title = titles[0] if titles else doc.identifier
         creator = "; ".join(_creators(doc)) or None
         description = licenses.strip_html(" ".join(_as_list(doc.description)), max_len=DESCRIPTION_MAX) or None
         date = doc.date[:10] if doc.date else (str(doc.year) if doc.year is not None else None)
-        trusted = bool(_collections(doc) & set(TRUSTED_COLLECTIONS))
+        trusted = bool(_collections(doc) & _trusted(media_type))
+        untrusted = UNTRUSTED_IMAGE_REASON if media_type is MediaType.IMAGE else UNTRUSTED_REASON
+        is_video = media_type is MediaType.VIDEO
         return Clip(
             source=self.info.id,
             clip_id=doc.identifier,
-            unusable_reason=None if trusted else UNTRUSTED_REASON,
+            media_type=media_type,
+            unusable_reason=wrong_type or (None if trusted else untrusted),
             title=title,
             description=description,
-            duration_s=duration_s if duration_s is not None else parse_runtime(doc.runtime),
+            duration_s=(duration_s if duration_s is not None else parse_runtime(doc.runtime)) if is_video else None,
             width=width,
             height=height,
             thumbnail_url=f"https://archive.org/services/img/{doc.identifier}",
             page_url=_page_url(doc.identifier),
             creator=creator,
             date=date,
-            license=self._license(doc, title, creator),
+            license=self._license(doc, title, creator, media_type),
         )
 
     def _valid_id(self, identifier: str) -> bool:
@@ -386,16 +431,17 @@ class InternetArchiveProvider:
     # --- search --------------------------------------------------------------------------------------------------
 
     @staticmethod
-    def _query(text: str) -> str:
+    def _query(text: str, media_type: MediaType = MediaType.VIDEO) -> str:
+        collection_filter = _COLLECTION_FILTERS[media_type]
         escaped = escape_query(text)
         if not escaped:
-            return _COLLECTION_FILTER
+            return collection_filter
         words = escaped.split()
         if len(words) == 1:
-            return f"({escaped}) AND {_COLLECTION_FILTER}"
+            return f"({escaped}) AND {collection_filter}"
         # Results are sorted by downloads (relevance order is not stable across pages), so a multi-word query also
         # needs one of its words in the title; otherwise popular films that mention the words in passing rank first.
-        return f"title:({' OR '.join(words)}) AND ({escaped}) AND {_COLLECTION_FILTER}"
+        return f"title:({' OR '.join(words)}) AND ({escaped}) AND {collection_filter}"
 
     def _deep_paging_page(self) -> ProviderPage:
         warning = ProviderError(ErrorCode.DEEP_PAGING_LIMIT, source=self.info.id).to_warning()
@@ -403,7 +449,7 @@ class InternetArchiveProvider:
 
     async def _fetch_page(self, request: ProviderSearch, page: int, rows: int) -> ProviderPage:
         params: dict[str, str | int] = {
-            "q": self._query(request.query),
+            "q": self._query(request.query, request.media_type),
             "fl[]": FIELDS,
             "sort[]": SORT,
             "rows": rows,
@@ -432,7 +478,7 @@ class InternetArchiveProvider:
                 clips.append(unusable_clip(self.info, position, "unparseable record"))
                 continue
             valid = self._valid_id(doc.identifier)
-            clips.append(self._clip(doc) if valid else unusable_clip(self.info, position, "unsafe identifier"))
+            clips.append(self._clip(doc, lane=request.media_type) if valid else unusable_clip(self.info, position, "unsafe identifier"))
         found = response.get("numFound")
         total = found if isinstance(found, int) else None
         exhausted = len(docs) < rows or (total is not None and (page - 1) * rows + len(docs) >= total)
@@ -444,12 +490,22 @@ class InternetArchiveProvider:
     # --- details and downloads -----------------------------------------------------------------------------------
 
     @staticmethod
-    def _renditions(identifier: str, files: Sequence[_IaFile]) -> tuple[list[Rendition], frozenset[str], dict[str, float]]:
+    def _is_image_file(file: _IaFile) -> bool:
+        container = file.name.rsplit(".", 1)[-1].lower() if "." in file.name else ""
+        return container in IMAGE_CONTAINERS and file.format not in NON_RENDITION_IMAGE_FORMATS and ".thumbs/" not in file.name
+
+    @classmethod
+    def _renditions(
+        cls, identifier: str, files: Sequence[_IaFile], media_type: MediaType = MediaType.VIDEO
+    ) -> tuple[list[Rendition], frozenset[str], dict[str, float]]:
         renditions: list[Rendition] = []
         originals: set[str] = set()
         lengths: dict[str, float] = {}
         for file in files:
-            if file.format not in VIDEO_FORMATS or ".thumbs/" in file.name:
+            if media_type is MediaType.IMAGE:
+                if not cls._is_image_file(file):
+                    continue
+            elif file.format not in VIDEO_FORMATS or ".thumbs/" in file.name:
                 continue
             renditions.append(
                 Rendition(
@@ -478,7 +534,8 @@ class InternetArchiveProvider:
             item = _IaMetadata.model_validate(body)
         except ValidationError:
             raise ProviderError(ErrorCode.UPSTREAM_ERROR, source=self.info.id, detail="unexpected metadata shape") from None
-        renditions, originals, lengths = self._renditions(clip_id, item.files)
+        media_type, wrong_type = self._media_type(item.metadata, None)
+        renditions, originals, lengths = self._renditions(clip_id, item.files, media_type) if wrong_type is None else ([], frozenset(), {})
         largest = max(renditions, key=lambda r: r.bytes or 0, default=None)
         clip = self._clip(
             item.metadata,
@@ -494,6 +551,10 @@ class InternetArchiveProvider:
     async def resolve_download(self, clip_id: str, rendition: str) -> DownloadTarget:
         item = await self._item(clip_id)
         renditions = item.details.renditions
+        if item.details.clip.media_type is MediaType.IMAGE:
+            # Largest web-renderable file (by bytes: IA lists no image dimensions); TIFF only by name or as a last resort.
+            image = pick_rendition(renditions, rendition, source=self.info.id, media_type=MediaType.IMAGE)
+            return DownloadTarget(url=image.url, rendition=image, suggested_ext=image.container)
         if rendition == "best":
             originals = [r for r in renditions if r.id in item.originals]
             chosen = max(originals or renditions, key=lambda r: (r.height or 0, r.bytes or 0), default=None)
@@ -503,3 +564,6 @@ class InternetArchiveProvider:
             # Explicit item + file addressing: only a video file listed in this item's metadata can be downloaded.
             chosen = pick_rendition(renditions, rendition, source=self.info.id)
         return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
+
+
+PROVIDER: Final[ProviderFactory] = InternetArchiveProvider

@@ -1,0 +1,408 @@
+{
+  "info": {
+    "total": 68,
+    "parameters": {
+      "skip": 0,
+      "limit": 10,
+      "q": "cats",
+      "cc0": "1",
+      "has_image": "1",
+      "select": "accession_number,accession_number_sortable,cover_accession_number,department,collection,gallery,classification_type,department",
+      "search": "cats"
+    }
+  },
+  "data": [
+    {
+      "id": 441847,
+      "accession_number": "2021.130",
+      "share_license_status": "CC0",
+      "title": "Square Bowl with Pampas Cats",
+      "url": "https://clevelandart.org/art/2021.130",
+      "copyright": null,
+      "creditline": "Purchase from the J. H. Wade Fund",
+      "creators": [],
+      "images": {
+        "web": {
+          "url": "https://openaccess-cdn.clevelandart.org/2021.130/2021.130_web.jpg",
+          "width": "900",
+          "height": "602",
+          "filesize": "178755",
+          "filename": "2021.130_web.jpg"
+        },
+        "print": {
+          "url": "https://openaccess-cdn.clevelandart.org/2021.130/2021.130_print.jpg",
+          "width": "3400",
+          "height": "2273",
+          "filesize": "1324348",
+          "filename": "2021.130_print.jpg"
+        },
+        "full": {
+          "url": "https://openaccess-cdn.clevelandart.org/2021.130/2021.130_full.tif",
+          "width": "6350",
+          "height": "4246",
+          "filesize": "80911028",
+          "filename": "2021.130_full.tif"
+        }
+      },
+      "creation_date": "500–400 BCE",
+      "type": "Ceramic"
+    },
+    {
+      "id": 122512,
+      "accession_number": "1942.776",
+      "share_license_status": "CC0",
+      "title": "Cat",
+      "url": "https://clevelandart.org/art/1942.776",
+      "copyright": null,
+      "creditline": "Bequest of John L. Severance",
+      "creators": [],
+      "images": {
+        "web": {
+          "url": "https://openaccess-cdn.clevelandart.org/1942.776/1942.776_web.jpg",
+          "width": "915",
+          "height": "893",
+          "filesize": "351320",
+          "filename": "1942.776_web.jpg"
+        },
+        "print": {
+          "url": "https://openaccess-cdn.clevelandart.org/1942.776/1942.776_print.jpg",
+          "width": "2221",
+          "height": "2167",
+          "filesize": "2239602",
+          "filename": "1942.776_print.jpg"
+        },
+        "full": {
+          "url": "https://openaccess-cdn.clevelandart.org/1942.776/1942.776_full.tif",
+          "width": "2221",
+          "height": "2167",
+          "filesize": "14469512",
+          "filename": "1942.776_full.tif"
+        }
+      },
+      "creation_date": "664–30 BCE OR 664–330 BCE",
+      "type": "Sculpture"
+    },
+    {
+      "id": 79381,
+      "accession_number": "2016.247",
+      "share_license_status": "CC0",
+      "title": "On Cats by Jacques Dalbray",
+      "url": "https://clevelandart.org/art/2016.247",
+      "copyright": null,
+      "creditline": "Bequest of Elizabeth Carroll Shearer",
+      "creators": [
+        {
+          "id": 14017,
+          "name": "Théophile Alexandre Steinlen",
+          "description": "Théophile Alexandre Steinlen (Swiss, 1859–1923)",
+          "role": "artist"
+        }
+      ],
+      "images": {
+        "web": {
+          "url": "https://openaccess-cdn.clevelandart.org/2016.247/2016.247_web.jpg",
+          "width": "900",
+          "height": "610",
+          "filesize": "231320",
+          "filename": "2016.247_web.jpg"
+        },
+        "print": {
+          "url": "https://openaccess-cdn.clevelandart.org/2016.247/2016.247_print.jpg",
+          "width": "3400",
+          "height": "2305",
+          "filesize": "2426879",
+          "filename": "2016.247_print.jpg"
+        },
+        "full": {
+          "url": "https://openaccess-cdn.clevelandart.org/2016.247/2016.247_full.tif",
+          "width": "6305",
+          "height": "4274",
+          "filesize": "80874924",
+          "filename": "2016.247_full.tif"
+        }
+      },
+      "creation_date": "1901",
+      "type": "Print"
+    },
+    {
+      "id": 142223,
+      "accession_number": "1965.76",
+      "share_license_status": "CC0",
+      "title": "Winter Night in a Dutch Town",
+      "url": "https://clevelandart.org/art/1965.76",
+      "copyright": null,
+      "creditline": "Dudley P. Allen, Delia E. Holden, and L. E. Holden Funds",
+      "creators": [
+        {
+          "id": 12110,
+          "name": "Jacob Cats",
+          "description": "Jacob Cats (Dutch, 1741–1799)",
+          "role": "artist"
+        }
+      ],
+      "images": {
+        "web": {
+          "url": "https://openaccess-cdn.clevelandart.org/1965.76/1965.76_web.jpg",
+          "width": "1263",
+          "height": "828",
+          "filesize": "218253",
+          "filename": "1965.76_web.jpg"
+        },
+        "print": {
+          "url": "https://openaccess-cdn.clevelandart.org/1965.76/1965.76_print.jpg",
+          "width": "3400",
+          "height": "2229",
+          "filesize": "1664789",
+          "filename": "1965.76_print.jpg"
+        },
+        "full": {
+          "url": "https://openaccess-cdn.clevelandart.org/1965.76/1965.76_full.tif",
+          "width": "7832",
+          "height": "5135",
+          "filesize": "120674876",
+          "filename": "1965.76_full.tif"
+        }
+      },
+      "creation_date": "1797",
+      "type": "Drawing"
+    },
+    {
+      "id": 168556,
+      "accession_number": "2010.285",
+      "share_license_status": "CC0",
+      "title": "Cats (recto); Sketch of Two Figures Embracing (verso)",
+      "url": "https://clevelandart.org/art/2010.285",
+      "copyright": null,
+      "creditline": "Bequest of Muriel Butkin",
+      "creators": [
+        {
+          "id": 1582,
+          "name": "Théodule Ribot",
+          "description": "Théodule Ribot (French, 1823–1891)",
+          "role": "artist"
+        }
+      ],
+      "images": {
+        "web": {
+          "url": "https://openaccess-cdn.clevelandart.org/2010.285/2010.285_web.jpg",
+          "width": "900",
+          "height": "325",
+          "filesize": "175039",
+          "filename": "2010.285_web.jpg"
+        },
+        "print": {
+          "url": "https://openaccess-cdn.clevelandart.org/2010.285/2010.285_print.jpg",
+          "width": "3400",
+          "height": "1229",
+          "filesize": "1399015",
+          "filename": "2010.285_print.jpg"
+        },
+        "full": {
+          "url": "https://openaccess-cdn.clevelandart.org/2010.285/2010.285_full.tif",
+          "width": "11254",
+          "height": "4068",
+          "filesize": "137368604",
+          "filename": "2010.285_full.tif"
+        }
+      },
+      "creation_date": "1838–91",
+      "type": "Drawing"
+    },
+    {
+      "id": 98363,
+      "accession_number": "1917.998",
+      "share_license_status": "CC0",
+      "title": "Cat Coffin",
+      "url": "https://clevelandart.org/art/1917.998",
+      "copyright": null,
+      "creditline": "Gift of the John Huntington Art and Polytechnic Trust",
+      "creators": [],
+      "images": {
+        "web": {
+          "url": "https://openaccess-cdn.clevelandart.org/1917.998/1917.998_web.jpg",
+          "width": "630",
+          "height": "893",
+          "filesize": "268555",
+          "filename": "1917.998_web.jpg"
+        },
+        "print": {
+          "url": "https://openaccess-cdn.clevelandart.org/1917.998/1917.998_print.jpg",
+          "width": "2398",
+          "height": "3400",
+          "filesize": "3941618",
+          "filename": "1917.998_print.jpg"
+        },
+        "full": {
+          "url": "https://openaccess-cdn.clevelandart.org/1917.998/1917.998_full.tif",
+          "width": "4232",
+          "height": "6000",
+          "filesize": "76206172",
+          "filename": "1917.998_full.tif"
+        }
+      },
+      "creation_date": "305–30 BCE",
+      "type": "Funerary Equipment"
+    },
+    {
+      "id": 152829,
+      "accession_number": "1985.71.5",
+      "share_license_status": "CC0",
+      "title": "Cat and Butterfly",
+      "url": "https://clevelandart.org/art/1985.71.5",
+      "copyright": null,
+      "creditline": "John L. Severance Fund",
+      "creators": [
+        {
+          "id": 31140,
+          "name": "Min Zhen",
+          "description": "Min Zhen (Chinese, 1730–after 1788)",
+          "role": "artist"
+        }
+      ],
+      "images": {
+        "web": {
+          "url": "https://openaccess-cdn.clevelandart.org/1985.71.5/1985.71.5_web.jpg",
+          "width": "572",
+          "height": "893",
+          "filesize": "347970",
+          "filename": "1985.71.5_web.jpg"
+        },
+        "print": {
+          "url": "https://openaccess-cdn.clevelandart.org/1985.71.5/1985.71.5_print.jpg",
+          "width": "2179",
+          "height": "3400",
+          "filesize": "4795378",
+          "filename": "1985.71.5_print.jpg"
+        },
+        "full": {
+          "url": "https://openaccess-cdn.clevelandart.org/1985.71.5/1985.71.5_full.tif",
+          "width": "4307",
+          "height": "6720",
+          "filesize": "86850188",
+          "filename": "1985.71.5_full.tif"
+        }
+      },
+      "creation_date": "1788",
+      "type": "Painting"
+    },
+    {
+      "id": 140286,
+      "accession_number": "1964.255",
+      "share_license_status": "CC0",
+      "title": "Sleeping Cat",
+      "url": "https://clevelandart.org/art/1964.255",
+      "copyright": null,
+      "creditline": "Severance and Greta Millikin Collection",
+      "creators": [],
+      "images": {
+        "web": {
+          "url": "https://openaccess-cdn.clevelandart.org/1964.255/1964.255_web.jpg",
+          "width": "900",
+          "height": "625",
+          "filesize": "102987",
+          "filename": "1964.255_web.jpg"
+        },
+        "print": {
+          "url": "https://openaccess-cdn.clevelandart.org/1964.255/1964.255_print.jpg",
+          "width": "3400",
+          "height": "2361",
+          "filesize": "983776",
+          "filename": "1964.255_print.jpg"
+        },
+        "full": {
+          "url": "https://openaccess-cdn.clevelandart.org/1964.255/1964.255_full.tif",
+          "width": "5803",
+          "height": "4030",
+          "filesize": "70183112",
+          "filename": "1964.255_full.tif"
+        }
+      },
+      "creation_date": "early to mid-1800s",
+      "type": "Sculpture"
+    },
+    {
+      "id": 118888,
+      "accession_number": "1940.1090",
+      "share_license_status": "CC0",
+      "title": "Concert of Cats",
+      "url": "https://clevelandart.org/art/1940.1090",
+      "copyright": null,
+      "creditline": "Mr. and Mrs. Lewis B. Williams Collection",
+      "creators": [
+        {
+          "id": 297834,
+          "name": "Rudolph Ackermann",
+          "description": "Rudolph Ackermann (British, 1764–1834)",
+          "role": null
+        }
+      ],
+      "images": {
+        "web": {
+          "url": "https://openaccess-cdn.clevelandart.org/1940.1090/1940.1090_web.jpg",
+          "width": "1211",
+          "height": "893",
+          "filesize": "1025089",
+          "filename": "1940.1090_web.jpg"
+        },
+        "print": {
+          "url": "https://openaccess-cdn.clevelandart.org/1940.1090/1940.1090_print.jpg",
+          "width": "3400",
+          "height": "2508",
+          "filesize": "7389247",
+          "filename": "1940.1090_print.jpg"
+        },
+        "full": {
+          "url": "https://openaccess-cdn.clevelandart.org/1940.1090/1940.1090_full.tif",
+          "width": "5151",
+          "height": "3800",
+          "filesize": "58754372",
+          "filename": "1940.1090_full.tif"
+        }
+      },
+      "creation_date": "1817",
+      "type": "Print"
+    },
+    {
+      "id": 104024,
+      "accession_number": "1922.195",
+      "share_license_status": "CC0",
+      "title": "The Cats",
+      "url": "https://clevelandart.org/art/1922.195",
+      "copyright": null,
+      "creditline": "Gift of Ralph King",
+      "creators": [
+        {
+          "id": 1796,
+          "name": "Édouard Manet",
+          "description": "Édouard Manet (French, 1832–1883)",
+          "role": "artist"
+        }
+      ],
+      "images": {
+        "web": {
+          "url": "https://openaccess-cdn.clevelandart.org/1922.195/1922.195_web.jpg",
+          "width": "712",
+          "height": "893",
+          "filesize": "419213",
+          "filename": "1922.195_web.jpg"
+        },
+        "print": {
+          "url": "https://openaccess-cdn.clevelandart.org/1922.195/1922.195_print.jpg",
+          "width": "2710",
+          "height": "3400",
+          "filesize": "5269405",
+          "filename": "1922.195_print.jpg"
+        },
+        "full": {
+          "url": "https://openaccess-cdn.clevelandart.org/1922.195/1922.195_full.tif",
+          "width": "3928",
+          "height": "4928",
+          "filesize": "58101352",
+          "filename": "1922.195_full.tif"
+        }
+      },
+      "creation_date": "1868–1869",
+      "type": "Print"
+    }
+  ]
+}

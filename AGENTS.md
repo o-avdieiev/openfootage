@@ -4,7 +4,7 @@ This is the single instructions file for AI coding agents working on openfootage
 
 ## Project in one paragraph
 
-openfootage is an MCP server and CLI that searches openly licensed and public-domain video across several archives and reports a structured, conservative license for every result. `server.py` and `cli.py` are thin front ends over `FootageService` (`service.py`). Each archive is one provider module in `src/openfootage/providers/`. License normalisation lives in `licenses.py` and is the core value of the project.
+openfootage is an MCP server and CLI that searches openly licensed and public-domain video and still images across several archives and reports a structured, conservative license for every result. `server.py` and `cli.py` are thin front ends over `FootageService` (`service.py`). Each archive is one provider module in `src/openfootage/providers/`. License normalisation lives in `licenses.py` and is the core value of the project.
 
 ## Conventions
 

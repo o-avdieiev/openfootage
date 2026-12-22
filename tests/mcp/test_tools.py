@@ -7,12 +7,14 @@ import pytest
 import respx
 from mcp.server import MCPServer
 from mcp.types import CallToolResult, TextContent
+from pydantic import SecretStr
 
 from mcp import Client
 from openfootage import server
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.models import ClipDetails, DownloadResult, SearchResult, SourcesResult
+from openfootage.models import ClipDetails, DownloadResult, MediaType, SearchResult, SourcesResult
+from openfootage.providers.coverr import CoverrProvider
 from openfootage.server import configure_logging, run_stdio
 from openfootage.service import FootageService
 from tests.download_support import MP4_BODY
@@ -49,7 +51,7 @@ async def test_search_happy_path_hides_non_commercial_and_unknown() -> None:
     assert [h.clip_id for h in parsed.hits] == ["a1"]
     assert parsed.hidden.non_commercial == 1
     assert parsed.hidden.unknown_license == 1
-    assert parsed.schema_version == "1"
+    assert parsed.schema_version == "2"
 
 
 async def test_search_accepts_sources_as_json_list_and_filters() -> None:
@@ -244,3 +246,78 @@ def test_run_delegates_to_run_stdio(monkeypatch: pytest.MonkeyPatch) -> None:
     assert seen == [None]
     with pytest.raises(ValueError, match="unsupported transport"):
         server.run(transport="http")  # type: ignore[arg-type]
+
+
+# --- v0.3: media types -------------------------------------------------------------------------------------------
+
+
+def mixed_server() -> MCPServer[FootageService]:
+    items = [
+        ScriptedItem(clip_id="v1", title="Apollo launch film", duration_s=12.5),
+        ScriptedItem(clip_id="i1", title="Apollo launch photo", media_type=MediaType.IMAGE, width=4000, height=3000),
+        ScriptedItem(clip_id="i2", title="Apollo crew", media_type=MediaType.IMAGE, width=1000, height=1500, ai_generated=True),
+    ]
+    both = frozenset({MediaType.VIDEO, MediaType.IMAGE})
+    return make_server(make_scripted_provider("mix", Script(items=items), media_types=both))
+
+
+async def test_tool_names_are_unchanged() -> None:
+    async with Client(mixed_server()) as client:
+        tools = await client.list_tools()
+    assert [tool.name for tool in tools.tools] == ["list_sources", "search_footage", "get_clip_details", "download_clip"]
+
+
+async def test_search_images_and_image_filters() -> None:
+    async with Client(mixed_server()) as client:
+        default = await client.call_tool("search_footage", {"query": "apollo"})
+        images = await client.call_tool("search_footage", {"query": "apollo", "media_types": ["image"], "exclude_ai_generated": False})
+        wide = await client.call_tool("search_footage", {"query": "apollo", "media_types": ["video", "image"], "min_width": 2000})
+        portrait = await client.call_tool(
+            "search_footage", {"query": "apollo", "media_types": ["image"], "orientation": "portrait", "exclude_ai_generated": False}
+        )
+
+    def ids(result: CallToolResult) -> list[str]:
+        parsed = SearchResult.model_validate_json(json.dumps(result.structured_content))
+        return [hit.clip_id for hit in parsed.hits]
+
+    assert ids(default) == ["v1"]
+    assert ids(images) == ["i1", "i2"]
+    assert ids(wide) == ["i1", "v1"]  # v1's width is unknown: shown, flagged in unverified_filters
+    assert ids(portrait) == ["i2"]
+    hit = SearchResult.model_validate_json(json.dumps(images.structured_content)).hits[0]
+    assert (hit.media_type, hit.width, hit.height, hit.duration_s) == (MediaType.IMAGE, 4000, 3000, None)
+
+
+@pytest.mark.parametrize("media_types", [[], ["audio"], ["image", "image"]])
+async def test_search_invalid_media_types_is_tool_error(media_types: list[str]) -> None:
+    async with Client(mixed_server()) as client:
+        result = await client.call_tool("search_footage", {"query": "apollo", "media_types": media_types})
+    assert result.is_error
+    assert "media_types" in text_of(result)  # schema validation (unknown value) or ours (empty, repeated)
+
+
+async def test_list_sources_reports_media_types() -> None:
+    async with Client(mixed_server()) as client:
+        result = await client.call_tool("list_sources", {})
+    parsed = SourcesResult.model_validate_json(json.dumps(result.structured_content))
+    assert parsed.sources[0].media_types == (MediaType.VIDEO, MediaType.IMAGE)
+
+
+def _unflagged_coverr(respx_mock: respx.MockRouter) -> Settings:
+    """Coverr answers a valid key, but no video carries the premium flag."""
+    body = json.loads((Path(__file__).resolve().parents[1] / "fixtures" / "coverr" / "search_page.json").read_text(encoding="utf-8"))
+    for hit in body["hits"]:
+        hit.pop("is_premium", None)
+    respx_mock.get(url__startswith="https://api.coverr.co/videos").respond(200, json=body)
+    return Settings(coverr_api_key=SecretStr("test-coverr-key"))
+
+
+@pytest.mark.parametrize("commercial_only", [True, False])
+async def test_search_explains_a_source_hidden_for_missing_flags(respx_mock: respx.MockRouter, commercial_only: bool) -> None:
+    settings = _unflagged_coverr(respx_mock)
+    async with Client(make_server(CoverrProvider, settings=settings)) as client:
+        result = await client.call_tool("search_footage", {"query": "apollo", "commercial_only": commercial_only})
+    parsed = SearchResult.model_validate_json(json.dumps(result.structured_content))
+    assert parsed.hits == ()
+    assert parsed.hidden.filtered > 0
+    assert [(w.code, w.source) for w in parsed.warnings] == [(ErrorCode.LICENSE_FLAG_MISSING, "coverr")]

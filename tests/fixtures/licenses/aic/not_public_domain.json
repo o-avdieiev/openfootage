@@ -1,0 +1,35 @@
+{
+  "note": "synthetic variant of artworks/51719: is_public_domain false without a notice",
+  "input": {
+    "id": 51719,
+    "title": "Winter: Cat on a Cushion",
+    "thumbnail": {
+      "width": 2928,
+      "height": 2250,
+      "alt_text": "A work made of lithograph in 6 colors (red, ochre, yellow, black, gray-brown, brown) from two stones, with scraping on stone, on ivory wove paper."
+    },
+    "date_display": "1909",
+    "artist_display": "Théophile-Alexandre Steinlen\nFrench, born Switzerland, 1859-1923",
+    "credit_line": "The Charles Deering Collection",
+    "is_public_domain": false,
+    "copyright_notice": null,
+    "artist_title": "Théophile-Alexandre Pierre Steinlen",
+    "image_id": "e8e67721-bbb1-d007-82bd-c430ea73db70"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Winter: Cat on a Cushion\" — Art Institute of Chicago, https://www.artic.edu/artworks/51719 (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

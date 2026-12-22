@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     provider_timeout_s: float = Field(default=8.0, gt=0, le=60)
     search_deadline_s: float = Field(default=20.0, gt=0, le=120)
     max_download_bytes: int = Field(default=2 * 1024**3, gt=0)
+    max_image_bytes: int = Field(default=200 * 1024**2, gt=0)
     cache_ttl_s: float = Field(default=600.0, ge=0)
     cache_max_bytes: int = Field(default=32 * 1024**2, ge=0)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "WARNING"
@@ -29,6 +30,12 @@ class Settings(BaseSettings):
     dvids_api_key: SecretStr | None = None
     nara_api_key: SecretStr | None = None
     europeana_api_key: SecretStr | None = None
+    unsplash_api_key: SecretStr | None = None
+    coverr_api_key: SecretStr | None = None
+    smithsonian_api_key: SecretStr | None = None
+    # Openverse registered OAuth client: both are needed to request a bearer token.
+    openverse_client_id: SecretStr | None = None
+    openverse_client_secret: SecretStr | None = None
 
     def api_key(self, env_var: str) -> str | None:
         """The API key a provider names in ``ProviderInfo.requires_key``; ``None`` when unset or empty.

@@ -35,6 +35,9 @@ NASA_MEDIA_GUIDELINES: Final = "LicenseRef-openfootage-nasa-media-guidelines"
 # source statement.
 PEXELS_LICENSE: Final = "LicenseRef-openfootage-pexels-license"
 PIXABAY_LICENSE: Final = "LicenseRef-openfootage-pixabay-content-license"
+UNSPLASH_LICENSE: Final = "LicenseRef-openfootage-unsplash-license"
+# The Coverr License itself needs no credit, but Coverr's free API tier requires one credit link per post.
+COVERR_LICENSE: Final = "LicenseRef-openfootage-coverr-license"
 UNKNOWN: Final = "LicenseRef-openfootage-unknown"
 
 US_GOV_NOTE: Final = "Public domain in the United States as a US government work (17 U.S.C. §105); status elsewhere may differ."
@@ -73,6 +76,12 @@ NON_GOV_ORGS: Final = (
     "Bigelow",
     "Bigelow Aerospace",
     "Virgin Galactic",
+    "Virgin Orbit",
+    "Red Bull",
+    "Rolls Royce",
+    "Rolls-Royce",
+    "Aerojet Rocketdyne",
+    "Scaled Composites",
     "Ball Aerospace",
     "ASU",
     "MSSS",
@@ -95,6 +104,8 @@ _COMMONS_CC_RE: Final = re.compile(r"^cc-(by(?:-nc)?(?:-sa|-nd)?)-(\d\.\d)(?:-(.
 _PD_FREE_IDS: Final = frozenset({"CC0-1.0", "CC-PDDC", PD_MARK, PD_UNSPECIFIED, US_GOV_PD})
 _RS_IDS: Final = frozenset({RS_NOC_US, NO_KNOWN_RESTRICTIONS})
 _PLATFORM_FREE_IDS: Final = frozenset({PEXELS_LICENSE, PIXABAY_LICENSE})
+# The licence itself may not ask for credit, but the API through which openfootage gets the files does.
+_PLATFORM_CREDIT_IDS: Final = frozenset({COVERR_LICENSE, UNSPLASH_LICENSE})
 _DOWNGRADE_CAVEATS: Final = frozenset({Caveat.THIRD_PARTY_CONTENT, Caveat.CONTRACTOR_MADE})
 # Credit (not commercial-use) is all these licences establish: commercial use and derivatives depend on the credited party.
 _CREDIT_ONLY_IDS: Final = frozenset({GOV_HOSTED, NASA_MEDIA_GUIDELINES})
@@ -102,6 +113,12 @@ _NON_GOV_RE: Final = re.compile(r"\b(?:" + "|".join(re.escape(org) for org in NO
 _CONTRACTOR_RE: Final = re.compile(r"\b(?:" + "|".join(re.escape(org) for org in CONTRACTOR_ORGS) + r")\b", re.IGNORECASE)
 _TOKEN_SPLIT_RE: Final = re.compile(r"\s*(?:/|,|;|&|\band\b|\bfor\b)\s*", re.IGNORECASE)
 _COPYRIGHT_RE: Final = re.compile(r"©|\(c\)\s*\d{4}|\bcopyright(?:ed)?\b", re.IGNORECASE)
+# Explicit limits that need no copyright symbol. Specific phrases only: prose such as "with permission to land" is common.
+_RESTRICTION_RE: Final = re.compile(
+    r"\ball rights reserved\b|\b(?:not for|no|non)[ -]commercial use\b|\bpermission (?:is )?(?:required|needed)\b"
+    r"|\bused (?:with|by) permission\b|\beditorial use\b",
+    re.IGNORECASE,
+)
 _NEGATION_RE: Final = re.compile(r"\b(?:not|no|without|non)\b[^.©]{0,40}$", re.IGNORECASE)
 
 _SHORT_NAMES: Final = {
@@ -116,6 +133,8 @@ _SHORT_NAMES: Final = {
     NO_KNOWN_RESTRICTIONS: "no known restrictions on publication",
     PEXELS_LICENSE: "Pexels License",
     PIXABAY_LICENSE: "Pixabay Content License",
+    UNSPLASH_LICENSE: "Unsplash License",
+    COVERR_LICENSE: "Coverr License",
 }
 _FIXED_URLS: Final = {
     "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -124,6 +143,8 @@ _FIXED_URLS: Final = {
     RS_NOC_US: "https://rightsstatements.org/vocab/NoC-US/1.0/",
     PEXELS_LICENSE: "https://www.pexels.com/license/",
     PIXABAY_LICENSE: "https://pixabay.com/service/license-summary/",
+    UNSPLASH_LICENSE: "https://unsplash.com/license",
+    COVERR_LICENSE: "https://coverr.co/license",
 }
 
 
@@ -185,6 +206,8 @@ def flags_for(license_id: str, basis: RightsBasis) -> tuple[bool | None, bool | 
         return True, True, None, None
     if license_id in _PLATFORM_FREE_IDS:
         return True, True, False, False
+    if license_id in _PLATFORM_CREDIT_IDS:
+        return True, True, True, False
     if license_id in _CREDIT_ONLY_IDS:
         return None, None, True, None
     match = _CC_ID_RE.match(license_id)
@@ -231,6 +254,11 @@ def attribution_text(
         return f"{title} — {parts.source_name}, {parts.page_url} (license unknown; verify before use)"
     if downgraded and license_id in _PD_FREE_IDS:
         short_name = "rights unconfirmed: may contain third-party material; verify before use"
+    if license_id == UNSPLASH_LICENSE:
+        by = f" by {parts.author}" if parts.author else ""
+        return f"{title} — photo{by} on Unsplash ({short_name}). Source: {parts.page_url}"
+    if license_id == COVERR_LICENSE:
+        return f"{title} — video by Coverr (https://coverr.co) ({short_name}). Source: {parts.page_url}"
     if is_cc:
         by = f" by {parts.author}" if parts.author else ""
         link = f" ({url})" if url else ""
@@ -246,6 +274,15 @@ def apply_caveat_downgrade(license: License) -> License:
         return license
     confidence = license.confidence if Confidence.INFERRED.at_least(license.confidence) else Confidence.INFERRED
     return license.model_copy(update={"commercial_use": None, "confidence": confidence})
+
+
+def credit_parties(credit: str) -> list[str]:
+    """The parties of a shared credit, split on ``/ , ; &`` and the words "and"/"for"."""
+    return [token for token in _TOKEN_SPLIT_RE.split(credit) if token]
+
+
+def is_contractor(party: str) -> bool:
+    return _CONTRACTOR_RE.fullmatch(party.strip()) is not None
 
 
 def credit_caveats(credits: Iterable[str | None]) -> frozenset[Caveat]:
@@ -265,6 +302,11 @@ def has_copyright_notice(text: str | None) -> bool:
     if not text:
         return False
     return any(_NEGATION_RE.search(text[max(0, m.start() - 60) : m.start()]) is None for m in _COPYRIGHT_RE.finditer(text))
+
+
+def has_restriction_notice(text: str | None) -> bool:
+    """An explicit use limit: "all rights reserved", "not for commercial use", "permission required", "editorial use"."""
+    return bool(text) and _RESTRICTION_RE.search(text or "") is not None
 
 
 def is_restrictive(license_id: str, basis: RightsBasis) -> bool:

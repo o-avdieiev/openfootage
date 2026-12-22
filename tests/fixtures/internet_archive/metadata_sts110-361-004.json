@@ -1,0 +1,90 @@
+{
+ "files": [
+  {
+   "name": "__ia_thumb.jpg",
+   "source": "original",
+   "mtime": "1530832871",
+   "size": "9466",
+   "md5": "e362aefabf1f88d77240f2f1bd9c6dd5",
+   "crc32": "cb82cb4c",
+   "sha1": "7bf4decbd458ec93df80a3afe2124771fa5354af",
+   "format": "Item Tile",
+   "rotation": "0"
+  },
+  {
+   "name": "sts110-361-004.jpg",
+   "source": "derivative",
+   "format": "JPEG",
+   "original": "sts110-361-004.tif",
+   "mtime": "1493083277",
+   "size": "1113260",
+   "md5": "4e6f871b0f4cf70c3cb77519c47da603",
+   "crc32": "ccb4583f",
+   "sha1": "b000e4cff54735b09e51516c0236bd3bf3f845df"
+  },
+  {
+   "name": "sts110-361-004.tif",
+   "source": "original",
+   "format": "TIFF",
+   "mtime": "1288214199",
+   "size": "17573292",
+   "md5": "fcc39bdbf5fc3d4d38dfd8b7635ee8e6",
+   "crc32": "3314eae0",
+   "sha1": "f0f0365d1846dac87141ad50805731fe4c56f30b"
+  },
+  {
+   "name": "sts110-361-004.tif_meta.txt",
+   "source": "original",
+   "format": "Metadata",
+   "mtime": "1288214199",
+   "size": "1023",
+   "md5": "ecbf91914cb8fc070da1c26e49443a1b",
+   "crc32": "fbcb03be",
+   "sha1": "f5ca1425c9c5dee40babc398a298caf85dbe3352"
+  },
+  {
+   "name": "sts110-361-004_files.xml",
+   "source": "original",
+   "format": "Metadata",
+   "md5": "ccf56d01da3b1d8be66b02249491d201",
+   "summation": "md5"
+  },
+  {
+   "name": "sts110-361-004_meta.xml",
+   "source": "original",
+   "format": "Metadata",
+   "mtime": "1465085326",
+   "size": "933",
+   "md5": "ac457a61c9a8e11af8256f7d904b6511",
+   "crc32": "c963bfe7",
+   "sha1": "8f4f55b1339bbac89ec98e7ca8e680c1d92b8032"
+  },
+  {
+   "name": "sts110-361-004_thumb.jpg",
+   "source": "derivative",
+   "format": "JPEG Thumb",
+   "original": "sts110-361-004.tif",
+   "mtime": "1493083277",
+   "size": "9770",
+   "md5": "2db4b4db42a8e181ff8a962bcd0fbfe1",
+   "crc32": "4148e7ea",
+   "sha1": "79f1c75e0a1f1b182911c678791792b894323fae"
+  }
+ ],
+ "metadata": {
+  "identifier": "sts110-361-004",
+  "mediatype": "image",
+  "title": "Commander Bloomfield poses in the Service Module during STS-110",
+  "description": "Commander Michael J. Bloomfield poses by the starboard sleep quarters in the Zvezda / Service Module (SM) during the STS-110 mission.",
+  "creator": "NASA",
+  "date": "2002-04-14",
+  "rights": "Public Domain",
+  "collection": [
+   "nasa",
+   "johnsonspacecentermediaarchive"
+  ]
+ },
+ "server": "ia801009.us.archive.org",
+ "dir": "/23/items/sts110-361-004",
+ "files_count": 8
+}

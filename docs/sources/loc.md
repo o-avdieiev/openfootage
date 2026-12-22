@@ -1,6 +1,6 @@
 # Library of Congress (`loc`)
 
-Status: implemented, **off by default**. Enable it with `OPENFOOTAGE_ENABLED_SOURCES`, for example
+Status: implemented, **off by default**. Media types: video and image (prints and photographs, since v0.3). Enable it with `OPENFOOTAGE_ENABLED_SOURCES`, for example
 `OPENFOOTAGE_ENABLED_SOURCES=nasa,commons,internet_archive,loc`.
 
 Why off by default: loc.gov search results carry no rights field, so every LoC search hit has an unknown license
@@ -50,14 +50,28 @@ by the shared HTTP client and then reported as `rate_limited`.
   describes the poster image, not the video).
 - License: always unknown in search (`LicenseRef-openfootage-unknown`, confidence `unknown`).
 
+### Image lane
+
+- `GET https://www.loc.gov/photos/?q=<query>&fo=json&fa=online-format:image&c=<size>&sp=<page>&at=results,pagination`
+  (verified 2026-12-19: "dust bowl" → 148 results, all `original_format ["photo, print, drawing"]`; without the
+  facet, books and manuscripts appear). Same paging, ids, placeholders and politeness as the video lane; both lanes
+  share the provider's 3 s spacing, so a two-lane search costs two of the 20 requests per minute.
+- Results whose `online_format` lacks `image` → `unusable_reason="not an image (<formats>)"`.
+- `media_type=image`, `duration_s=null`; `width`/`height` from the largest `#h=<h>&w=<w>` fragment in `image_url`
+  (search results carry no other size).
+- License: unknown in search, as for video.
+
 ## License mapping (details)
 
 `GET https://www.loc.gov/item/<id>/?fo=json&at=item,resources`; `item.rights` is HTML free text.
 
 | Rights text (`item.rights` or `item.rights_advisory`) | License |
 |---|---|
-| `item.rights_advisory`, or the first `item.rights` paragraph, **starts with** "No known restrictions on publication" (collection prose that merely mentions the phrase does not count) | `LicenseRef-openfootage-no-known-restrictions`, basis `rightsstatements`, confidence `inferred`, commercial use and derivatives `true`, attribution unknown, US jurisdiction note |
+| The **whole** rights text consists of recorded paragraphs. Every `item.rights_advisory` entry must be a recorded determination: "No known restrictions[ on publication\| on use or reproduction].", or the FSA/OWI form with its page title and loc.gov URL. Every `item.rights` paragraph must be a determination or recorded boilerplate (public-domain sentence, credit line, reproduction, "More about Copyright" and citation pointers). The list is an exact allowlist in `loc.py`; page titles, credit lines and collection names are free text that can hold a limit, so an unrecorded one gives unknown, even if harmless. Add entries only from a recorded item. | `LicenseRef-openfootage-no-known-restrictions`, basis `rightsstatements`, confidence `inferred`, commercial use and derivatives `true`, attribution unknown, US jurisdiction note |
+| a qualifying sentence ("Some images may be restricted."), an advisory that disagrees with the rights text, or any unrecognised paragraph | unknown |
 | anything else | unknown, with the stripped text (300 chars) as `source_statement` |
+
+`source_statement` starts with the advisory, so a sidecar shows the text that decided.
 
 Observed statements (2026-12-19):
 
@@ -67,10 +81,23 @@ Observed statements (2026-12-19):
   `source_statement` for the user to judge. Treating it as `pd-unspecified` at `inferred` is a v0.1.1 candidate.
 - Event webcasts (e.g. `2021689967`): "include copyrighted materials that the Library has permission from
   rightsholders to present" → unknown, and the resource is `download_restricted`.
+- FSA/OWI photographs (e.g. `2017759848`): `rights_advisory` "No known restrictions. For information, see …" → no
+  known restrictions. The rights paragraph says the collection is public domain; the item-level advisory is what
+  counts, and the rest of the rights text is recognised boilerplate.
+- American Folklife Center card images (e.g. `afc9999005.10348`): "No known restrictions on use or reproduction." →
+  no known restrictions.
+- Anything else (for example "Rights status not evaluated", "Publication may be restricted", a missing advisory, or
+  a 503 item response) never becomes permissive: unknown, or an error after the retry path.
 - No film item with the exact "No known restrictions on publication" phrase was found in a handful of requests; that
   phrase is common on Prints & Photographs records. The golden for it uses a synthetic fixture (see the fixture README).
 
 ## Details and renditions
+
+The media type of an item comes from its record: video when any resource has a `video/*` file or the item's
+`online_format` has `video` (or `original_format` has `film, video`); image when `online_format` has `image` or
+`original_format` has `photo, print, drawing`; video otherwise. Item ids are unique across lanes.
+
+### Video
 
 - Renditions come from `resources[].files`, a list of lists of file records. Entries with a `video/*` `mimetype` and
   an HTTPS `url` on `tile.loc.gov` become renditions: `id` = file name (`00047124.mp4`, `00047124.mov`; a `-2`
@@ -83,6 +110,19 @@ Observed statements (2026-12-19):
 - `best` = largest frame, then most bytes (the `.mov` master for Paper Print films); `smallest` = fewest bytes.
 - 404 → `clip_not_found`. loc.gov answers transient failures with HTTP 503 and a JSON body
   `{"status": 503, "exception": "service unavailable"}`; such bodies are rejected (never cached) even if served with 200.
+
+### Images
+
+- Only the first downloadable resource that has images is used (one item, one picture). `download_restricted`
+  resources are skipped and reported as view-only, as for video.
+- IIIF: when a file record's `url` or `info` points at `https://tile.loc.gov/image-services/iiif/<id>/…` and the full
+  size is known (from the `info.json` master or the `pct:100` file), the renditions are `max`, `pct50` and `pct25`
+  JPEGs built as `<service>/full/pct:<n>/0/default.jpg`, with sizes scaled from the full size.
+- Other files (`/storage-services/` JPEG/GIF/PNG derivatives and TIFF masters) keep their file name as id
+  (`8b27282v.jpg`, `8b27282a.tif`); `width`/`height` of 0 mean unknown. JPEG 2000 (`image/jp2`) masters are left out
+  (browsers cannot render them; IIIF serves the same image as JPEG). Every URL must be HTTPS on `tile.loc.gov`.
+- `best` = largest web-renderable rendition; TIFF only by explicit id; `smallest` = fewest known bytes, then the
+  smallest frame (shared `pick_rendition` rules for images).
 
 ## Verification status (2026-12-19)
 

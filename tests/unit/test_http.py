@@ -432,3 +432,48 @@ async def test_post_json_logs_method(respx_mock: respx.MockRouter, caplog: pytes
     await make_http(FakeTime()).post_json("p", POLITE, URL + "?api_key=TOPSECRET", json_body={})
     assert "POST https://api.example.org/search?api_key=REDACTED" in caplog.text
     assert "TOPSECRET" not in caplog.text
+
+
+# --- v0.3: form POST (OAuth client-credentials tokens) -------------------------------------------------------------
+
+
+async def test_post_form_sends_urlencoded_body_and_is_never_cached(respx_mock: respx.MockRouter, caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.DEBUG)
+    route = respx_mock.post(URL).respond(200, json={"access_token": "tok-123", "expires_in": 3600})
+    cache = make_cache()
+    http = make_http(FakeTime(), cache=cache)
+    form = {"grant_type": "client_credentials", "client_id": "id-abc", "client_secret": "secret-xyz"}
+    result = await http.post_form("p", POLITE, URL, form=form, deadline=None, accept=lambda body: isinstance(body, dict))
+    assert result == {"access_token": "tok-123", "expires_in": 3600}
+    await http.post_form("p", POLITE, URL, form=form)
+    assert route.call_count == 2
+    assert len(cache) == 0
+    request = route.calls.last.request
+    assert request.method == "POST"
+    assert request.headers["Content-Type"] == "application/x-www-form-urlencoded"
+    assert dict(httpx.QueryParams(request.content.decode())) == form
+    for secret in ("secret-xyz", "id-abc", "tok-123"):
+        assert secret not in caplog.text
+
+
+async def test_post_form_retries_and_raises_status_errors(respx_mock: respx.MockRouter) -> None:
+    fake = FakeTime()
+    route = respx_mock.post(URL).mock(side_effect=[httpx.Response(503), httpx.Response(200, json={"access_token": "t"})])
+    http = make_http(fake)
+    assert await http.post_form("p", POLITE, URL, form={"a": "b"}) == {"access_token": "t"}
+    assert route.call_count == 2
+    respx_mock.reset()
+    respx_mock.post(URL).respond(401, json={"error": "invalid_client"})
+    with pytest.raises(HttpStatusError) as exc:
+        await http.post_form("p", POLITE, URL, form={"a": "b"}, error_body=True)
+    assert exc.value.status == 401
+    assert exc.value.body == {"error": "invalid_client"}
+
+
+def test_request_repr_hides_form_and_headers() -> None:
+    from openfootage.http import _Request
+
+    request = _Request(
+        "POST", URL + "?client_secret=s3cr3t", None, None, {"Authorization": "Bearer tok"}, None, False, form={"client_secret": "s3cr3t"}
+    )
+    assert repr(request) == f"_Request(POST {URL}?client_secret=REDACTED)"

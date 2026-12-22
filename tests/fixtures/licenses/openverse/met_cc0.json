@@ -1,0 +1,46 @@
+{
+  "note": "synthetic: the Brooklyn record edited to a Met CC0 record (no Met item was recorded)",
+  "input": {
+    "id": "0b1c2d3e-4f50-4617-8899-aabbccddeeff",
+    "title": "Mantel Clock",
+    "indexed_on": "2019-05-28T11:45:03.107587Z",
+    "foreign_landing_url": "https://www.metmuseum.org/art/collection/search/0000",
+    "url": "https://images.metmuseum.org/CRDImages/es/original/DP000000.jpg",
+    "creator": "Unknown maker",
+    "creator_url": null,
+    "license": "cc0",
+    "license_version": "1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "provider": "met",
+    "source": "met",
+    "category": "digitized_artwork",
+    "filesize": null,
+    "filetype": "jpg",
+    "attribution": "\"Mantel Clock\" by Unknown maker is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.",
+    "mature": false,
+    "height": 1536,
+    "width": 1201,
+    "thumbnail": "https://api.openverse.org/v1/images/2136eb9c-9097-4a1f-8714-dd9c74375a8f/thumb/",
+    "detail_url": "https://api.openverse.org/v1/images/2136eb9c-9097-4a1f-8714-dd9c74375a8f/",
+    "related_url": "https://api.openverse.org/v1/images/2136eb9c-9097-4a1f-8714-dd9c74375a8f/related/",
+    "unstable__sensitivity": [
+      "sensitive_text"
+    ]
+  },
+  "expected": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "version": "1.0",
+    "basis": "cc0",
+    "confidence": "collection-default",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Mantel Clock\" — courtesy Unknown maker, via Openverse (CC0 1.0). Source: https://www.metmuseum.org/art/collection/search/0000",
+    "alternatives": [],
+    "source_statement": "\"Mantel Clock\" by Unknown maker is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/."
+  }
+}

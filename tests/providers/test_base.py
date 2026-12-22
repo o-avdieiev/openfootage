@@ -1,11 +1,28 @@
 from collections.abc import Awaitable, Callable
 
 import pytest
+from pydantic import ValidationError
 
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.models import Clip, Rendition
-from openfootage.providers.base import ProviderPage, fetch_page_window, pick_rendition, validate_clip_id
+from openfootage.models import Clip, MediaType, Rendition
+from openfootage.providers.base import (
+    EXPLICIT_ONLY_IMAGE_CONTAINERS,
+    IMAGE_CONTAINERS,
+    PROTOCOL_VERSION,
+    SUPPORTED_PROTOCOL_VERSIONS,
+    WEB_IMAGE_CONTAINERS,
+    MetadataFilters,
+    ProviderInfo,
+    ProviderPage,
+    ProviderSearch,
+    ServerFilter,
+    fetch_page_window,
+    pick_rendition,
+    supported_media_types,
+    validate_clip_id,
+    warn_if_unflagged,
+)
 from tests.providers.fake_provider import FakeProvider, scripted_license
 
 
@@ -108,3 +125,98 @@ async def test_fetch_page_window_counts_native_span_when_items_dropped() -> None
     page = await fetch_page_window(20, 10, fetch)
     assert page.native_count == 10
     assert len(page.clips) == 9
+
+
+# --- v0.3: protocol 2, media types and image renditions -------------------------------------------------------------
+
+
+def test_protocol_versions() -> None:
+    assert PROTOCOL_VERSION == 2
+    assert frozenset({1, 2}) == SUPPORTED_PROTOCOL_VERSIONS
+
+
+def test_provider_info_media_types_default_and_non_empty() -> None:
+    assert FakeProvider.info.media_types == frozenset({MediaType.VIDEO, MediaType.IMAGE})
+    data = FakeProvider.info.model_dump()
+    del data["media_types"]
+    assert ProviderInfo.model_validate(data).media_types == frozenset({MediaType.VIDEO})
+    with pytest.raises(ValidationError):
+        ProviderInfo.model_validate({**data, "media_types": frozenset()})
+
+
+def test_protocol_1_provider_is_video_only() -> None:
+    v1 = FakeProvider.info.model_copy(update={"protocol_version": 1})
+    assert supported_media_types(v1) == frozenset({MediaType.VIDEO})
+    assert supported_media_types(FakeProvider.info) == frozenset({MediaType.VIDEO, MediaType.IMAGE})
+
+
+def test_provider_search_defaults() -> None:
+    request = ProviderSearch(query="q", offset=0, size=1, filters=MetadataFilters(), deadline=0.0)
+    assert request.media_type is MediaType.VIDEO
+    assert request.commercial_only is False
+    filters = MetadataFilters(min_width=800, orientation="portrait")
+    assert (filters.min_width, filters.orientation) == (800, "portrait")
+    assert {ServerFilter.MIN_WIDTH, ServerFilter.ORIENTATION} <= set(ServerFilter)
+
+
+def _img(rid: str, container: str, width: int | None = None, height: int | None = None, size: int | None = None) -> Rendition:
+    return Rendition(id=rid, url=f"https://m.example/{rid}", container=container, width=width, height=height, bytes=size)
+
+
+IMAGE_RENDITIONS = [
+    _img("orig", "tif", 9000, 6000, 150_000_000),
+    _img("svg", "svg"),
+    _img("large", "jpg", 3000, 2000, 2_000_000),
+    _img("web", "webp", 1200, 800, 90_000),
+    _img("thumb", "png", 300, 200, 50_000),
+]
+
+
+def test_image_best_and_smallest_prefer_web_renderable() -> None:
+    assert pick_rendition(IMAGE_RENDITIONS, "best", media_type=MediaType.IMAGE).id == "large"
+    assert pick_rendition(IMAGE_RENDITIONS, "smallest", media_type=MediaType.IMAGE).id == "thumb"
+    assert pick_rendition(IMAGE_RENDITIONS, "orig", media_type=MediaType.IMAGE).id == "orig"
+    assert pick_rendition(IMAGE_RENDITIONS, "svg", media_type=MediaType.IMAGE).id == "svg"
+
+
+def test_image_best_falls_back_when_nothing_is_web_renderable() -> None:
+    others = [_img("orig", "tiff", 9000, 6000), _img("jp2", "jp2", 4000, 3000)]
+    assert pick_rendition(others, "best", media_type=MediaType.IMAGE).id == "jp2"
+    assert pick_rendition([_img("orig", "TIF", 10, 10)], "best", media_type=MediaType.IMAGE).id == "orig"
+    assert pick_rendition([_img("v", "svg")], "smallest", media_type=MediaType.IMAGE).id == "v"
+
+
+def test_video_pick_is_unchanged_by_image_containers() -> None:
+    renditions = [_r("hd", 1080, 900), _img("preview", "gif", 4000, 3000, 5_000_000)]
+    assert pick_rendition(renditions, "best").id == "preview"  # video: largest frame, whatever the container
+
+
+def test_container_sets() -> None:
+    assert frozenset({"jpg", "jpeg", "png", "webp", "gif", "avif"}) == WEB_IMAGE_CONTAINERS
+    assert frozenset({"tif", "tiff", "svg"}) == EXPLICIT_ONLY_IMAGE_CONTAINERS
+    assert WEB_IMAGE_CONTAINERS | EXPLICIT_ONLY_IMAGE_CONTAINERS <= IMAGE_CONTAINERS
+
+
+def _flag_page(*reasons: str | None, known: bool = True) -> ProviderPage:
+    lic = scripted_license(True) if known else scripted_license(None)
+    clips = tuple(
+        Clip(source="x", clip_id=f"c{i}", title="T", page_url="https://x.example/1", license=lic, unusable_reason=reason)
+        for i, reason in enumerate(reasons)
+    )
+    return ProviderPage(clips=clips, native_count=len(clips), exhausted=True)
+
+
+@pytest.mark.parametrize(
+    ("page", "warned"),
+    [
+        (_flag_page("no flag", "no flag"), True),
+        (_flag_page("no flag", "other"), True),
+        (_flag_page("no flag", None, known=False), True),  # the other item is premium: unknown licence
+        (_flag_page("no flag", None), False),  # some items are marked free, so the flag exists
+        (_flag_page("other"), False),
+        (_flag_page(), False),
+    ],
+)
+def test_warn_if_unflagged(page: ProviderPage, warned: bool) -> None:
+    warnings = warn_if_unflagged(page, "x", "no flag").warnings
+    assert [w.code for w in warnings] == ([ErrorCode.LICENSE_FLAG_MISSING] if warned else [])

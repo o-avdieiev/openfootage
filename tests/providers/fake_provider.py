@@ -16,9 +16,9 @@ from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.http import HttpClient, HttpStatusError
+from openfootage.http import HttpClient, HttpStatusError, url_allowed
 from openfootage.licenses import AttributionParts
-from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, Rendition, RightsBasis
+from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
     PROTOCOL_VERSION,
     DownloadTarget,
@@ -44,9 +44,11 @@ class _FakeItem(BaseModel):
     kind: str = "video"
     license: str = "unknown"
     duration: float | None = None
+    width: int | None = None
     height: int | None = None
     credit: str | None = None
     third_party: bool = False
+    ai_generated: bool = False
 
 
 class _FakeFile(BaseModel):
@@ -54,6 +56,7 @@ class _FakeFile(BaseModel):
 
     name: str
     url: str
+    width: int | None = None
     height: int | None = None
     bytes: int | None = None
 
@@ -79,6 +82,7 @@ class FakeProvider:
         max_offset=1000,
         download_host_suffixes=(MEDIA_HOST,),
         clip_id_pattern=r"[a-z0-9][a-z0-9-]{0,63}",
+        media_types=frozenset({MediaType.VIDEO, MediaType.IMAGE}),
     )
 
     def __init__(self, http: HttpClient, settings: Settings) -> None:
@@ -100,6 +104,8 @@ class FakeProvider:
             return licenses.unknown_license(parts)
         license_id, basis, version = mapped
         caveats = [Caveat.THIRD_PARTY_CONTENT] if item.third_party else []
+        if item.ai_generated:
+            caveats.append(Caveat.AI_GENERATED)
         return licenses.build_license(
             license_id=license_id, basis=basis, confidence=Confidence.EXPLICIT_PER_ITEM, parts=parts, version=version, caveats=caveats
         )
@@ -107,13 +113,20 @@ class FakeProvider:
     def _page_url(self, clip_id: str) -> str:
         return f"https://fake-footage.example/clips/{quote(clip_id)}"
 
-    def _clip(self, item: _FakeItem) -> Clip:
+    def _clip(self, item: _FakeItem, lane: MediaType | None = None) -> Clip:
+        """``lane`` is the media type searched; ``None`` (details) takes the type from the record itself."""
+        kinds = {media_type.value: media_type for media_type in MediaType}
+        media_type = kinds.get(item.kind, lane or MediaType.VIDEO)
+        wanted = lane or media_type
+        unusable = None if item.kind == wanted.value else f"not a {wanted.value} ({item.kind})"
         return Clip(
             source=self.info.id,
             clip_id=item.id,
-            unusable_reason=None if item.kind == "video" else f"not a video ({item.kind})",
+            media_type=media_type,
+            unusable_reason=unusable,
             title=item.title,
-            duration_s=item.duration,
+            duration_s=item.duration if media_type is MediaType.VIDEO else None,
+            width=item.width,
             height=item.height,
             page_url=self._page_url(item.id),
             creator=item.credit,
@@ -122,6 +135,8 @@ class FakeProvider:
 
     async def search(self, request: ProviderSearch) -> ProviderPage:
         params: dict[str, str | int] = {"q": request.query, "offset": request.offset, "limit": request.size}
+        if request.media_type is not MediaType.VIDEO:
+            params["type"] = request.media_type.value
         try:
             body = await self._fetch_search(params, request.deadline)
         except HttpStatusError as exc:
@@ -136,7 +151,7 @@ class FakeProvider:
         clips: list[Clip] = []
         for position, raw in enumerate(raw_items):
             try:
-                clips.append(self._clip(_FakeItem.model_validate(raw)))
+                clips.append(self._clip(_FakeItem.model_validate(raw), request.media_type))
             except ValidationError:
                 clips.append(unusable_clip(self.info, position, "unparseable record"))  # never dropped
         total = body.get("total")
@@ -160,14 +175,22 @@ class FakeProvider:
         except ValidationError:
             raise ProviderError(ErrorCode.UPSTREAM_ERROR, source=self.info.id, detail="unexpected details shape") from None
         renditions = tuple(
-            Rendition(id=f.name, url=f.url, container=f.name.rsplit(".", 1)[-1], height=f.height, bytes=f.bytes) for f in item.files
+            Rendition(id=f.name, url=f.url, container=f.name.rsplit(".", 1)[-1], width=f.width, height=f.height, bytes=f.bytes)
+            for f in item.files
+            if url_allowed(f.url, self.info.download_host_suffixes)
         )
         return ClipDetails(clip=self._clip(item), renditions=renditions)
 
     async def resolve_download(self, clip_id: str, rendition: str) -> DownloadTarget:
         details = await self.details(clip_id)
-        chosen = pick_rendition(details.renditions, rendition, source=self.info.id)
+        chosen = pick_rendition(details.renditions, rendition, source=self.info.id, media_type=details.clip.media_type)
         return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
+
+
+class ImageOnlyFakeProvider(FakeProvider):
+    """FakeProvider with only an image lane (the Openverse/museum shape)."""
+
+    info: ClassVar[ProviderInfo] = FakeProvider.info.model_copy(update={"id": "fake_images", "media_types": frozenset({MediaType.IMAGE})})
 
 
 # --- keyed variants (exercise the API-key parts of the contract suite) ----------------------------------------------
@@ -263,6 +286,9 @@ class ScriptedItem:
     unusable: bool = False
     dropped: bool = False  # counted in native_count but not returned as a clip
     confidence: Confidence = Confidence.EXPLICIT_PER_ITEM
+    media_type: MediaType = MediaType.VIDEO  # the lane the item is served in
+    width: int | None = None
+    ai_generated: bool = False
 
 
 @dataclass
@@ -278,9 +304,19 @@ class Script:
 
 
 def make_scripted_provider(
-    source_id: str, script: Script, *, default_enabled: bool = True, max_page_size: int = 50, max_offset: int | None = 10_000
+    source_id: str,
+    script: Script,
+    *,
+    default_enabled: bool = True,
+    max_page_size: int = 50,
+    max_offset: int | None = 10_000,
+    media_types: frozenset[MediaType] = frozenset({MediaType.VIDEO}),
+    protocol_version: int = PROTOCOL_VERSION,
 ) -> ProviderFactory:
-    """Build a provider class with its own ProviderInfo, usable as a ``ProviderFactory``."""
+    """Build a provider class with its own ProviderInfo, usable as a ``ProviderFactory``.
+
+    Each lane serves the script's items of that media type, in order.
+    """
 
     class ScriptedProvider:
         info: ClassVar[ProviderInfo] = ProviderInfo(
@@ -289,13 +325,14 @@ def make_scripted_provider(
             homepage="https://scripted.example",
             terms_url="https://scripted.example/terms",
             license_summary="Scripted test data",
-            protocol_version=PROTOCOL_VERSION,
+            protocol_version=protocol_version,
             default_enabled=default_enabled,
             paging=Paging.OFFSET,
             max_page_size=max_page_size,
             max_offset=max_offset,
             download_host_suffixes=("media.scripted.example",),
             clip_id_pattern=r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}",
+            media_types=media_types,
         )
 
         def __init__(self, http: HttpClient, settings: Settings) -> None:
@@ -304,15 +341,20 @@ def make_scripted_provider(
         def _clip(self, item: ScriptedItem) -> Clip:
             title = item.title or f"{source_id} clip {item.clip_id}"
             page_url = f"https://scripted.example/{source_id}/{item.clip_id}"
+            lic = scripted_license(item.commercial, confidence=item.confidence, title=title, page_url=page_url)
+            if item.ai_generated:
+                lic = lic.model_copy(update={"caveats": lic.caveats | {Caveat.AI_GENERATED}})
             return Clip(
                 source=source_id,
                 clip_id=item.clip_id,
+                media_type=item.media_type,
                 unusable_reason="unusable" if item.unusable else None,
                 title=title,
                 duration_s=item.duration_s,
+                width=item.width,
                 height=item.height,
                 page_url=page_url,
-                license=scripted_license(item.commercial, confidence=item.confidence, title=title, page_url=page_url),
+                license=lic,
             )
 
         async def search(self, request: ProviderSearch) -> ProviderPage:
@@ -325,10 +367,11 @@ def make_scripted_provider(
                     raise error
             if script.empty_progress_at is not None and request.offset >= script.empty_progress_at:
                 return ProviderPage(clips=(), native_count=0, exhausted=False)
-            window = list(script.items[request.offset : request.offset + request.size])
+            lane = [item for item in script.items if item.media_type is request.media_type]
+            window = lane[request.offset : request.offset + request.size]
             clips = tuple(self._clip(item) for item in window if not item.dropped)
-            exhausted = request.offset + request.size >= len(script.items)
-            return ProviderPage(clips=clips, native_count=len(window), exhausted=exhausted, total=len(script.items))
+            exhausted = request.offset + request.size >= len(lane)
+            return ProviderPage(clips=clips, native_count=len(window), exhausted=exhausted, total=len(lane))
 
         async def details(self, clip_id: str) -> ClipDetails:
             clip_id = validate_clip_id(self.info, clip_id)
@@ -339,7 +382,7 @@ def make_scripted_provider(
 
         async def resolve_download(self, clip_id: str, rendition: str) -> DownloadTarget:
             details = await self.details(clip_id)
-            chosen = pick_rendition(details.renditions, rendition, source=source_id)
+            chosen = pick_rendition(details.renditions, rendition, source=source_id, media_type=details.clip.media_type)
             return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
 
     ScriptedProvider.__name__ = f"ScriptedProvider_{source_id}"

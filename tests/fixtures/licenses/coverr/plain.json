@@ -1,0 +1,45 @@
+{
+  "note": "synthetic (constructed from the documented Video shape; not recorded): search_page.json hit 1",
+  "input": {
+    "id": "S1YbPl1NfI",
+    "created_at": "2024-03-12T08:55:42.710Z",
+    "updated_at": "2024-03-12T08:55:42.710Z",
+    "title": "Cutting Wood Building Material With a Circular Electric Saw",
+    "poster": "https://storage.coverr.co/p/QatsCWWAorI71sZ33DkHZREGWruZCHsg",
+    "thumbnail": "https://storage.coverr.co/t/QatsCWWAorI71sZ33DkHZREGWruZCHsg",
+    "description": "A close-up of the circular miter saw lowers and cuts off material",
+    "is_vertical": false,
+    "tags": [
+      "synthetic"
+    ],
+    "downloads": 4,
+    "views": 1,
+    "published_at": "2024-03-15T09:27:18.578Z",
+    "aspect_ratio": "16:9",
+    "duration": 11.625,
+    "max_height": 1152,
+    "max_width": 2048,
+    "is_premium": false,
+    "is_ai_generated": false
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-coverr-license",
+    "url": "https://coverr.co/license",
+    "version": null,
+    "basis": "platform-license",
+    "confidence": "source-default",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": true,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [
+      "no_endorsement",
+      "publicity_likeness",
+      "trademark_insignia"
+    ],
+    "attribution_text": "\"Cutting Wood Building Material With a Circular Electric Saw\" — video by Coverr (https://coverr.co) (Coverr License). Source: https://coverr.co/videos/S1YbPl1NfI",
+    "alternatives": [],
+    "source_statement": "Coverr License: free for commercial use; free API tier: one 'Videos by Coverr (coverr.co)' credit per post (description, not on screen); no resale or re-upload as-is; no Content ID claims; no competing library; no AI training."
+  }
+}

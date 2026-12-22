@@ -1,0 +1,171 @@
+{
+  "pagination": {
+    "total": 62347,
+    "limit": 10,
+    "offset": 0,
+    "total_pages": 6235,
+    "current_page": 1
+  },
+  "data": [
+    {
+      "id": 119335,
+      "title": "Baroque Pearl Mounted as a Cat Holding a Mouse",
+      "thumbnail": {
+        "width": 2911,
+        "height": 2250,
+        "alt_text": "A work made of gold, enamel, and baroque pearl."
+      },
+      "date_display": "17th century",
+      "artist_display": "Spanish or south German",
+      "credit_line": "Gift of Marilynn B. Alsdorf",
+      "is_public_domain": true,
+      "image_id": "fe394433-14ae-89e0-136f-31cbdb390771",
+      "copyright_notice": null,
+      "artist_title": null
+    },
+    {
+      "id": 51719,
+      "title": "Winter: Cat on a Cushion",
+      "thumbnail": {
+        "width": 2928,
+        "height": 2250,
+        "alt_text": "A work made of lithograph in 6 colors (red, ochre, yellow, black, gray-brown, brown) from two stones, with scraping on stone, on ivory wove paper."
+      },
+      "date_display": "1909",
+      "artist_display": "Théophile-Alexandre Steinlen\nFrench, born Switzerland, 1859-1923",
+      "credit_line": "The Charles Deering Collection",
+      "is_public_domain": true,
+      "artist_title": "Théophile-Alexandre Pierre Steinlen",
+      "image_id": "e8e67721-bbb1-d007-82bd-c430ea73db70",
+      "copyright_notice": null
+    },
+    {
+      "id": 2990,
+      "title": "Border Fragments",
+      "date_display": "100 BCE–200 CE",
+      "artist_display": "Nasca\nSouth coast, Peru",
+      "credit_line": "Purchased with funds provided by Mrs. Chauncey B. Borland",
+      "is_public_domain": true,
+      "artist_title": "Nasca",
+      "copyright_notice": null,
+      "thumbnail": null,
+      "image_id": null
+    },
+    {
+      "id": 51724,
+      "title": "Summer: Cat on a Balustrade",
+      "thumbnail": {
+        "width": 3000,
+        "height": 2416,
+        "alt_text": "A work made of lithograph (brush, crayon and spatter with scraper) in pink/mauve, violet black and brown on cream wove paper."
+      },
+      "date_display": "1909",
+      "artist_display": "Théophile-Alexandre Steinlen\nFrench, born Switzerland, 1859-1923",
+      "credit_line": "The Charles Deering Collection",
+      "is_public_domain": true,
+      "artist_title": "Théophile-Alexandre Pierre Steinlen",
+      "image_id": "c7a1688c-8a21-8eab-086d-3537b1506705",
+      "copyright_notice": null
+    },
+    {
+      "id": 41098,
+      "title": "Lion of the Atlas Mountains",
+      "thumbnail": {
+        "width": 3000,
+        "height": 2235,
+        "alt_text": "A work made of lithograph in black on light-gray china paper laid down on ivory wove paper (chine collé)."
+      },
+      "date_display": "1829",
+      "artist_display": "Eugène Delacroix (French, 1798-1863)\nprinted by E. Ardit (French, active 1828-1834)",
+      "credit_line": "The Joseph Brooks Fair Collection",
+      "is_public_domain": true,
+      "artist_title": "Eugène Delacroix",
+      "image_id": "9b9ec959-fbdc-9eae-cdfd-be8befe169ab",
+      "copyright_notice": null
+    },
+    {
+      "id": 16858,
+      "title": "À la Bodiniére",
+      "thumbnail": {
+        "width": 3000,
+        "height": 2215,
+        "alt_text": "A work made of lithograph in black, olive, orange and blue on tan wove paper."
+      },
+      "date_display": "1894",
+      "artist_display": "Théophile-Alexandre Steinlen\nFrench, born Switzerland, 1859-1923",
+      "credit_line": "Mrs. Victor F. Lawson Collection",
+      "is_public_domain": true,
+      "artist_title": "Théophile-Alexandre Pierre Steinlen",
+      "image_id": "5b00c6bc-d83c-017f-94d7-9664bd5ac54d",
+      "copyright_notice": null
+    },
+    {
+      "id": 41095,
+      "title": "Bengal Tiger",
+      "thumbnail": {
+        "width": 3000,
+        "height": 2268,
+        "alt_text": "A work made of lithograph in black on light gray china paper laid down on ivory wove paper (chine collé)."
+      },
+      "date_display": "1829",
+      "artist_display": "Eugène Delacroix (French, 1798-1863)\nprinted by E. Ardit (French, active 1828-1834)",
+      "credit_line": "The Joseph Brooks Fair Collection",
+      "is_public_domain": true,
+      "artist_title": "Eugène Delacroix",
+      "image_id": "81a712ce-1524-a0f7-4738-1610f48736c2",
+      "copyright_notice": null
+    },
+    {
+      "id": 158921,
+      "title": "Courtesan Playing with a Cat",
+      "thumbnail": {
+        "width": 2039,
+        "height": 3800,
+        "alt_text": "A work made of hand-colored woodblock print; tan-e, vertical o-oban."
+      },
+      "date_display": "c. 1715",
+      "artist_display": "Kaigetsudo Dohan\nJapanese, active c. 1704-16",
+      "credit_line": "Clarence Buckingham Collection",
+      "is_public_domain": true,
+      "artist_title": "Kaigetsudo Dohan",
+      "image_id": "e1c9e502-1632-828f-f893-b166b6cc17d9",
+      "copyright_notice": null
+    },
+    {
+      "id": 68825,
+      "title": "The Cats' Rendezvous",
+      "thumbnail": {
+        "width": 1767,
+        "height": 2250,
+        "alt_text": "A work made of lithograph in black on ivory wove paper, laid down on ivory cloth."
+      },
+      "date_display": "1868",
+      "artist_display": "Édouard Manet\nFrench, 1832-1883",
+      "credit_line": "John H. Wrenn Fund",
+      "is_public_domain": true,
+      "artist_title": "Édouard Manet",
+      "image_id": "752c8b28-5873-2ddb-f7cd-6ea9e4766195",
+      "copyright_notice": null
+    },
+    {
+      "id": 5522,
+      "title": "Cat Coffin",
+      "thumbnail": {
+        "width": 1500,
+        "height": 2250,
+        "alt_text": "A work made of wood and plaster."
+      },
+      "date_display": "Late Period-Ptolemaic Period (664–32 BCE)",
+      "artist_display": "Egyptian",
+      "credit_line": "Gift of Emily Crane Chadbourne",
+      "is_public_domain": true,
+      "artist_title": "Ancient Egyptian",
+      "image_id": "07b26469-589f-e3e0-dd58-be1d4daad30d",
+      "copyright_notice": null
+    }
+  ],
+  "config": {
+    "iiif_url": "https://www.artic.edu/iiif/2",
+    "website_url": "https://www.artic.edu"
+  }
+}

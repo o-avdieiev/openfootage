@@ -1,0 +1,312 @@
+{
+ "batchcomplete": true,
+ "continue": {
+  "gsroffset": 5,
+  "continue": "gsroffset||"
+ },
+ "query": {
+  "pages": [
+   {
+    "pageid": 1314248,
+    "ns": 6,
+    "title": "File:Japanese Map symbol (Lighthouse).svg",
+    "index": 5,
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "size": 621,
+      "width": 16,
+      "height": 16,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Japanese_Map_symbol_%28Lighthouse%29.svg/330px-Japanese_Map_symbol_%28Lighthouse%29.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Japanese_Map_symbol_%28Lighthouse%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Japanese_Map_symbol_(Lighthouse).svg",
+      "extmetadata": {
+       "ObjectName": {
+        "value": "Japanese Map symbol (Lighthouse)",
+        "source": "mediawiki-metadata"
+       },
+       "ImageDescription": {
+        "value": "Japanese map symbol \"Lighthouse\". In Unicode at codepoint U+26EF.",
+        "source": "commons-desc-page"
+       },
+       "DateTimeOriginal": {
+        "value": "2006-10-27",
+        "source": "commons-desc-page"
+       },
+       "Credit": {
+        "value": "Own work using: <a rel=\"nofollow\" class=\"external text\" href=\"http://www.gsi.go.jp/KIDS/map-sign/tizukigou/h14kigou-itiran.htm\">国土地理院(Geographical Survey Institute)</a>",
+        "source": "commons-desc-page"
+       },
+       "Artist": {
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Monaneko\" title=\"User:Monaneko\">Monaneko</a>",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "Public domain",
+        "source": "commons-desc-page"
+       },
+       "AttributionRequired": {
+        "value": "false",
+        "source": "commons-desc-page"
+       },
+       "Copyrighted": {
+        "value": "False",
+        "source": "commons-desc-page"
+       },
+       "Restrictions": {
+        "value": "",
+        "source": "commons-desc-page"
+       },
+       "License": {
+        "value": "pd",
+        "source": "commons-templates"
+       }
+      },
+      "mime": "image/svg+xml",
+      "mediatype": "DRAWING"
+     }
+    ]
+   },
+   {
+    "pageid": 1759839,
+    "ns": 6,
+    "title": "File:Map of Florida highlighting Lighthouse Point.svg",
+    "index": 1,
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "size": 1221486,
+      "width": 450,
+      "height": 429,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Map_of_Florida_highlighting_Lighthouse_Point.svg/330px-Map_of_Florida_highlighting_Lighthouse_Point.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Map_of_Florida_highlighting_Lighthouse_Point.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Map_of_Florida_highlighting_Lighthouse_Point.svg",
+      "extmetadata": {
+       "ObjectName": {
+        "value": "Map of Florida highlighting Lighthouse Point",
+        "source": "mediawiki-metadata"
+       },
+       "LicenseShortName": {
+        "value": "CC BY-SA 3.0",
+        "source": "commons-desc-page"
+       },
+       "AttributionRequired": {
+        "value": "true",
+        "source": "commons-desc-page"
+       },
+       "LicenseUrl": {
+        "value": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "source": "commons-desc-page"
+       },
+       "Copyrighted": {
+        "value": "True",
+        "source": "commons-desc-page"
+       },
+       "Restrictions": {
+        "value": "",
+        "source": "commons-desc-page"
+       },
+       "License": {
+        "value": "cc-by-sa-3.0",
+        "source": "commons-templates"
+       }
+      },
+      "mime": "image/svg+xml",
+      "mediatype": "DRAWING"
+     }
+    ]
+   },
+   {
+    "pageid": 9426053,
+    "ns": 6,
+    "title": "File:Lisbon Lighthouses.svg",
+    "index": 4,
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "size": 5553,
+      "width": 934,
+      "height": 591,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Lisbon_Lighthouses.svg/330px-Lisbon_Lighthouses.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Lisbon_Lighthouses.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Lisbon_Lighthouses.svg",
+      "extmetadata": {
+       "ObjectName": {
+        "value": "Lisbon Lighthouses",
+        "source": "mediawiki-metadata"
+       },
+       "ImageDescription": {
+        "value": "Map with Lisbon lighthouses locations",
+        "source": "commons-desc-page"
+       },
+       "DateTimeOriginal": {
+        "value": "2010-02-08 03:39",
+        "source": "commons-desc-page"
+       },
+       "Credit": {
+        "value": "<ul><li><a href=\"//commons.wikimedia.org/wiki/File:Lisbon_Lighthouses.png\" title=\"File:Lisbon Lighthouses.png\">Lisbon_Lighthouses.png</a></li></ul>",
+        "source": "commons-desc-page"
+       },
+       "Artist": {
+        "value": "<ul><li><a href=\"//commons.wikimedia.org/wiki/File:Lisbon_Lighthouses.png\" title=\"File:Lisbon Lighthouses.png\">Lisbon_Lighthouses.png</a>: <a href=\"//commons.wikimedia.org/wiki/User:JotaCartas\" title=\"User:JotaCartas\">JotaCartas</a></li>\n<li>derivative work: <a href=\"//commons.wikimedia.org/wiki/User:McSush\" title=\"User:McSush\">McSush</a> (<a href=\"//commons.wikimedia.org/wiki/User_talk:McSush\" title=\"User talk:McSush\"><span class=\"signature-talk\">talk</span></a>)</li></ul>",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "Public domain",
+        "source": "commons-desc-page"
+       },
+       "AttributionRequired": {
+        "value": "false",
+        "source": "commons-desc-page"
+       },
+       "Copyrighted": {
+        "value": "False",
+        "source": "commons-desc-page"
+       },
+       "Restrictions": {
+        "value": "",
+        "source": "commons-desc-page"
+       },
+       "License": {
+        "value": "pd",
+        "source": "commons-templates"
+       }
+      },
+      "mime": "image/svg+xml",
+      "mediatype": "DRAWING"
+     }
+    ]
+   },
+   {
+    "pageid": 59115054,
+    "ns": 6,
+    "title": "File:Wawatam Lighthouse route arrows.svg",
+    "index": 2,
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "size": 613508,
+      "width": 701,
+      "height": 946,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Wawatam_Lighthouse_route_arrows.svg/330px-Wawatam_Lighthouse_route_arrows.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Wawatam_Lighthouse_route_arrows.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Wawatam_Lighthouse_route_arrows.svg",
+      "extmetadata": {
+       "ObjectName": {
+        "value": "Wawatam Lighthouse route arrows",
+        "source": "mediawiki-metadata"
+       },
+       "ImageDescription": {
+        "value": "Truck route for transporting the Wawatam Lighthouse when it went north from the Monroe \"Welcome Center\" in Lower Michigan to the city of St. Ignace (Upper Peninsula of Michigan).",
+        "source": "commons-desc-page"
+       },
+       "DateTimeOriginal": {
+        "value": "2017-05-20",
+        "source": "commons-desc-page"
+       },
+       "Credit": {
+        "value": "<span class=\"int-own-work\" lang=\"en\">Own work</span>",
+        "source": "commons-desc-page"
+       },
+       "Artist": {
+        "value": "<a href=\"//commons.wikimedia.org/w/index.php?title=User:Doanri&amp;action=edit&amp;redlink=1\" class=\"new\" title=\"User:Doanri (page does not exist)\">Doanri</a>",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "CC0",
+        "source": "commons-desc-page"
+       },
+       "AttributionRequired": {
+        "value": "false",
+        "source": "commons-desc-page"
+       },
+       "LicenseUrl": {
+        "value": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "source": "commons-desc-page"
+       },
+       "Copyrighted": {
+        "value": "True",
+        "source": "commons-desc-page"
+       },
+       "Restrictions": {
+        "value": "",
+        "source": "commons-desc-page"
+       },
+       "License": {
+        "value": "cc0",
+        "source": "commons-templates"
+       }
+      },
+      "mime": "image/svg+xml",
+      "mediatype": "DRAWING"
+     }
+    ]
+   },
+   {
+    "pageid": 59481496,
+    "ns": 6,
+    "title": "File:Gotska Sandön map-fr.svg",
+    "index": 3,
+    "imagerepository": "local",
+    "imageinfo": [
+     {
+      "size": 378014,
+      "width": 850,
+      "height": 650,
+      "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Gotska_Sand%C3%B6n_map-fr.svg/330px-Gotska_Sand%C3%B6n_map-fr.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Gotska_Sand%C3%B6n_map-fr.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "descriptionurl": "https://commons.wikimedia.org/wiki/File:Gotska_Sand%C3%B6n_map-fr.svg",
+      "extmetadata": {
+       "ObjectName": {
+        "value": "Gotska Sandön map-fr",
+        "source": "mediawiki-metadata"
+       },
+       "ImageDescription": {
+        "value": "Map in french of Gotska Sandön (Sweden)",
+        "source": "commons-desc-page"
+       },
+       "DateTimeOriginal": {
+        "value": "2017-06-01",
+        "source": "commons-desc-page"
+       },
+       "Credit": {
+        "value": "<p><span class=\"int-own-work\" lang=\"en\">Own work</span>\n</p>\n<ul><li>Sources of data:<br>\n<ul><li>GSD-Elevation data, grid 50+ nh published by Lantmäteriet under CC-BY 4.0<br></li>\n<li>Bathymetry is based on SRTM30_PLUS.</li>\n<li>Additional data : OpenStreetMap, CC-BY-SA <a rel=\"nofollow\" class=\"external text\" href=\"http://www.openstreetmap.fr/\">Openstreetmap</a></li></ul></li></ul>",
+        "source": "commons-desc-page"
+       },
+       "Artist": {
+        "value": "<a href=\"//commons.wikimedia.org/wiki/User:Silverkey\" title=\"User:Silverkey\">Silverkey</a> (Mickaël Delcey)",
+        "source": "commons-desc-page"
+       },
+       "LicenseShortName": {
+        "value": "CC BY-SA 4.0",
+        "source": "commons-desc-page"
+       },
+       "AttributionRequired": {
+        "value": "true",
+        "source": "commons-desc-page"
+       },
+       "LicenseUrl": {
+        "value": "https://creativecommons.org/licenses/by-sa/4.0",
+        "source": "commons-desc-page"
+       },
+       "Copyrighted": {
+        "value": "True",
+        "source": "commons-desc-page"
+       },
+       "Restrictions": {
+        "value": "",
+        "source": "commons-desc-page"
+       },
+       "License": {
+        "value": "cc-by-sa-4.0",
+        "source": "commons-templates"
+       }
+      },
+      "mime": "image/svg+xml",
+      "mediatype": "DRAWING"
+     }
+    ]
+   }
+  ]
+ }
+}

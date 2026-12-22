@@ -1,0 +1,51 @@
+{
+  "note": "recorded: search_lighthouse_vectors.json, second hit (image lane; isAiGenerated=true)",
+  "media_type": "image",
+  "input": {
+    "id": 9887553,
+    "pageURL": "https://pixabay.com/vectors/lighthouse-sea-ocean-coast-9887553/",
+    "type": "vector/svg",
+    "tags": "lighthouse, sea, ocean, coast, maritime, minimalism, architecture, red lighthouse, seaside, summer, nautical, coastal vibes, blue sky, travel, nature, navigation, beacon, tranquility, clean design, modern art, seascape, structure, simplicity, sunlight, ai generated",
+    "previewURL": "https://cdn.pixabay.com/photo/2025/10/11/10/16/lighthouse-9887553_150.png",
+    "previewWidth": 116,
+    "previewHeight": 150,
+    "webformatURL": "https://pixabay.com/get/g51d4cd64d2d64b8ea1be31b39bddb1503f7ae25d9a56527756ae9719200b1e899f500aba9d80cfbd58748269ec60e6578044a883416255353ef08c3c2ce32db8_640.png",
+    "webformatWidth": 496,
+    "webformatHeight": 640,
+    "largeImageURL": "https://pixabay.com/get/gcfa08d1b7c9a2b908126a4ded9b654a98849720f259c654f76d263537f274e31357d9e349550a404790c303ac441e6d75a87a07c5d9f947d0aca6dd4d49054f1_1280.png",
+    "imageWidth": 1486,
+    "imageHeight": 1920,
+    "imageSize": 3596918,
+    "user_id": 45016655,
+    "user": "CreativeCanvasDesign",
+    "noAiTraining": false,
+    "isAiGenerated": true,
+    "isGRated": true,
+    "isLowQuality": false,
+    "userURL": "https://pixabay.com/users/45016655/",
+    "name": "lighthouse, sea, ocean",
+    "heading": "Red lighthouse by the sea, illustration",
+    "description": "Red lighthouse by the sea in a minimalist vector illustration."
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-pixabay-content-license",
+    "url": "https://pixabay.com/service/license-summary/",
+    "version": null,
+    "basis": "platform-license",
+    "confidence": "source-default",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [
+      "ai_generated",
+      "no_endorsement",
+      "publicity_likeness",
+      "trademark_insignia"
+    ],
+    "attribution_text": "\"Red lighthouse by the sea\" — courtesy CreativeCanvasDesign, via Pixabay (Pixabay Content License). Source: https://pixabay.com/vectors/lighthouse-sea-ocean-coast-9887553/",
+    "alternatives": [],
+    "source_statement": "Pixabay Content License: free commercial use; no standalone redistribution or sale, no trademark use on goods, no deceptive or offensive use of depicted people. Pixabay marks this image as AI-generated."
+  }
+}

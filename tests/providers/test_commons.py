@@ -14,7 +14,7 @@ from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError
 from openfootage.http import HttpClient
 from openfootage.licenses import PD_UNSPECIFIED, US_GOV_NOTE, US_GOV_PD
-from openfootage.models import Caveat, Confidence, License, RightsBasis
+from openfootage.models import Caveat, Confidence, License, MediaType, RightsBasis
 from openfootage.providers import commons
 from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch
 from openfootage.providers.commons import API_URL, CommonsProvider, clean_query
@@ -23,6 +23,9 @@ from tests.providers.contract import ProviderContract
 FIXTURES: Final = Path(__file__).resolve().parents[1] / "fixtures" / "commons"
 GOLDENS: Final = Path(__file__).resolve().parents[1] / "fixtures" / "licenses" / "commons"
 DETAILS_TITLE: Final = "Apollo 4 separation of interstage ring.webm"
+IMAGE_TITLE: Final = "Port and lighthouse overnight storm with lightning in Port-la-Nouvelle.jpg"
+SVG_TITLE: Final = "Lisbon Lighthouses.svg"
+IMAGE_GOLDENS: Final = ("image_cc_by_sa", "svg_pd_usgov", "image_nonfree", "image_pd_algorithm")
 
 
 def load(name: str) -> dict[str, Any]:
@@ -83,13 +86,25 @@ class TestCommonsContract(ProviderContract):
         body: JsonValue = load("error_too_busy.json")
         return body
 
+    def image_search_fixture(self) -> JsonValue:
+        body: JsonValue = load("image_search_page.json")
+        return body
+
+    def image_details_fixture(self, respx_mock: respx.MockRouter) -> str:
+        respx_mock.get(API_URL, params__contains={"titles": f"File:{IMAGE_TITLE}"}).respond(200, json=load("image_details.json"))
+        return IMAGE_TITLE
+
     def deep_paging_response(self) -> httpx.Response:
         return httpx.Response(200, json=load("error_offset_too_large.json"))
 
     # --- provider-specific checks ----------------------------------------------------------------------------------
 
-    def search_request(self, offset: int = 0, size: int = 10, query: str = "apollo") -> ProviderSearch:
-        return ProviderSearch(query=query, offset=offset, size=size, filters=MetadataFilters(), deadline=time.monotonic() + 60)
+    def search_request(
+        self, offset: int = 0, size: int = 10, query: str = "apollo", media_type: MediaType = MediaType.VIDEO
+    ) -> ProviderSearch:
+        return ProviderSearch(
+            query=query, offset=offset, size=size, filters=MetadataFilters(), deadline=time.monotonic() + 60, media_type=media_type
+        )
 
     async def test_pages_sorted_by_index(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         page = await self.search_with(provider, respx_mock, self.search_fixture())
@@ -415,7 +430,188 @@ class TestCommonsContract(ProviderContract):
         params = route.calls.last.request.url.params
         assert params["prop"] == "imageinfo|videoinfo"
         assert params["viprop"] == "derivatives"
+        assert params["iiurlwidth"] == "3840"
         assert "generator" not in params
+
+    async def test_video_clips_carry_video_media_type(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        page = await self.search_with(provider, respx_mock, self.search_fixture())
+        assert {c.media_type for c in page.clips} == {MediaType.VIDEO}
+        details = await provider.details(self.details_fixture(respx_mock))
+        assert details.clip.media_type is MediaType.VIDEO
+        assert details.clip.thumbnail_url is not None and "/330px-" in details.clip.thumbnail_url
+
+    # --- image lane --------------------------------------------------------------------------------------------------
+
+    async def image_page(self, provider: Provider, respx_mock: respx.MockRouter, body: JsonValue) -> list[Any]:
+        self.route_search(respx_mock, httpx.Response(200, json=body))
+        page = await provider.search(self.search_request(query="lighthouse", media_type=MediaType.IMAGE))
+        return list(page.clips)
+
+    async def test_image_search_params(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route = self.route_search(respx_mock, httpx.Response(200, json=load("search_empty.json")))
+        await provider.search(self.search_request(query="lighthouse filetype:video", offset=5, size=20, media_type=MediaType.IMAGE))
+        params = route.calls.last.request.url.params
+        assert params["gsrsearch"] == "lighthouse filetype:bitmap|drawing"
+        assert (params["gsroffset"], params["gsrlimit"], params["gsrnamespace"]) == ("5", "20", "6")
+        assert params["iiurlwidth"] == "320"
+        assert route.call_count == 1
+
+    async def test_image_search_maps_bitmaps(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        clips = await self.image_page(provider, respx_mock, load("image_search_page.json"))
+        assert [c.clip_id for c in clips] == [
+            "Leuchtturm in Westerheversand crop.jpg",
+            "Osmussaar. Lighthouse..jpg",
+            "2016-11-13 01 Kjeungskjær Lighthouse, Sør-Trøndelag, Norway.jpg",
+            IMAGE_TITLE,
+            "Point Reyes Lighthouse in December 2019.jpg",
+        ]
+        storm = clips[3]
+        assert storm.media_type is MediaType.IMAGE
+        assert storm.unusable_reason is None
+        assert storm.duration_s is None
+        assert (storm.width, storm.height) == (5681, 3196)
+        assert storm.title == "Port and lighthouse overnight storm with lightning in Port-la-Nouvelle"
+        assert storm.thumbnail_url is not None
+        assert storm.thumbnail_url.startswith("https://thumb.wikimedia.org/") and "utm_" not in storm.thumbnail_url
+        assert storm.license.id == "CC-BY-2.0"
+        assert storm.license.confidence is Confidence.EXPLICIT_PER_ITEM
+
+    async def test_image_search_maps_drawings(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        clips = await self.image_page(provider, respx_mock, load("image_search_drawings.json"))
+        assert all(c.media_type is MediaType.IMAGE and c.unusable_reason is None for c in clips)
+        lisbon = next(c for c in clips if c.clip_id == SVG_TITLE)
+        assert (lisbon.width, lisbon.height) == (934, 591)
+        assert lisbon.thumbnail_url is not None and lisbon.thumbnail_url.endswith(".svg.png")
+
+    @pytest.mark.parametrize(
+        ("mediatype", "reason"), [("VIDEO", "not an image (VIDEO)"), ("AUDIO", "not an image (AUDIO)"), ("OFFICE", "not an image (OFFICE)")]
+    )
+    async def test_non_image_in_image_lane_is_unusable(
+        self, provider: Provider, respx_mock: respx.MockRouter, mediatype: str, reason: str
+    ) -> None:
+        body = load("image_search_page.json")
+        body["query"]["pages"][0]["imageinfo"][0]["mediatype"] = mediatype
+        clips = await self.image_page(provider, respx_mock, body)
+        assert len(clips) == 5
+        assert [c.unusable_reason for c in clips if c.unusable_reason] == [reason]
+
+    async def test_image_in_video_lane_is_unusable(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        page = await self.search_with(provider, respx_mock, load("image_search_page.json"))
+        assert {c.unusable_reason for c in page.clips} == {"not a video (BITMAP)"}
+
+    async def test_image_details_renditions(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        details = await provider.details(self.image_details_fixture(respx_mock))
+        assert details.clip.media_type is MediaType.IMAGE
+        assert details.clip.duration_s is None
+        assert details.clip.thumbnail_url is not None and "/330px-" in details.clip.thumbnail_url
+        by_id = {r.id: r for r in details.renditions}
+        assert list(by_id) == ["original", "w3840", "w1920"]
+        original = by_id["original"]
+        assert original.url == (
+            "https://upload.wikimedia.org/wikipedia/commons/c/c2/Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg"
+        )
+        assert (original.container, original.width, original.height, original.bytes) == ("jpg", 5681, 3196, 12455230)
+        assert by_id["w3840"].url == (
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg/"
+            "3840px-Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg"
+        )
+        assert (by_id["w3840"].container, by_id["w3840"].width, by_id["w3840"].height) == ("jpg", 3840, 2160)
+        assert by_id["w1920"].url.endswith("/1920px-Port_and_lighthouse_overnight_storm_with_lightning_in_Port-la-Nouvelle.jpg")
+        assert (by_id["w1920"].width, by_id["w1920"].height) == (1920, 1080)
+
+    async def test_image_best_and_smallest(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        clip_id = self.image_details_fixture(respx_mock)
+        best = await provider.resolve_download(clip_id, "best")
+        smallest = await provider.resolve_download(clip_id, "smallest")
+        assert (best.rendition.id, best.suggested_ext) == ("original", "jpg")
+        assert smallest.rendition.id == "w1920"  # thumbnails have no known byte size; the smallest frame wins
+
+    async def test_svg_renditions_are_png_thumbs(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        respx_mock.get(API_URL, params__contains={"titles": f"File:{SVG_TITLE}"}).respond(200, json=load("image_details_svg.json"))
+        details = await provider.details(SVG_TITLE)
+        by_id = {r.id: r for r in details.renditions}
+        # A vector drawing is rasterised at any width, so both PNG sizes exist although the SVG is 934 px wide.
+        assert list(by_id) == ["original", "w3840", "w1920"]
+        assert by_id["original"].container == "svg"
+        assert by_id["w3840"].url.endswith("/3840px-Lisbon_Lighthouses.svg.png")
+        assert (by_id["w3840"].container, by_id["w3840"].height) == ("png", 2430)
+        assert (by_id["w1920"].container, by_id["w1920"].height) == ("png", 1215)
+        best = await provider.resolve_download(SVG_TITLE, "best")
+        assert best.rendition.id == "w3840"  # SVG only by explicit id
+        explicit = await provider.resolve_download(SVG_TITLE, "original")
+        assert explicit.suggested_ext == "svg"
+
+    async def test_narrow_bitmap_has_only_original(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("image_details.json")
+        info = body["query"]["pages"][0]["imageinfo"][0]
+        info["width"], info["height"] = 1920, 1080
+        respx_mock.get(API_URL, params__contains={"titles": f"File:{IMAGE_TITLE}"}).respond(200, json=body)
+        details = await provider.details(IMAGE_TITLE)
+        assert [r.id for r in details.renditions] == ["original"]
+
+    async def test_mid_width_bitmap_has_one_thumb(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("image_details.json")
+        info = body["query"]["pages"][0]["imageinfo"][0]
+        info["width"], info["height"] = 3000, None
+        respx_mock.get(API_URL, params__contains={"titles": f"File:{IMAGE_TITLE}"}).respond(200, json=body)
+        details = await provider.details(IMAGE_TITLE)
+        assert [(r.id, r.height) for r in details.renditions] == [("original", None), ("w1920", None)]
+
+    @pytest.mark.parametrize(
+        ("mime", "thumburl", "expected"),
+        [
+            # A format no browser renders (DjVu, XCF) is not offered; its JPEG thumbnails are.
+            ("image/vnd.djvu", "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/X.djvu/3840px-X.djvu.jpg", ["w3840", "w1920"]),
+            (
+                "image/tiff",
+                "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/X.tif/lossy-page1-3840px-X.tif.jpg",
+                ["original", "w3840", "w1920"],
+            ),
+            ("image/jpeg", None, ["original"]),
+            ("image/x-xcf", "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/X.xcf/3840px-X.xcf.bmp", []),
+        ],
+    )
+    async def test_image_rendition_formats(
+        self, provider: Provider, respx_mock: respx.MockRouter, mime: str, thumburl: str | None, expected: list[str]
+    ) -> None:
+        body = load("image_details.json")
+        info = body["query"]["pages"][0]["imageinfo"][0]
+        info["mime"] = mime
+        if thumburl is None:
+            del info["thumburl"]
+        else:
+            info["thumburl"] = thumburl
+        respx_mock.get(API_URL, params__contains={"titles": f"File:{IMAGE_TITLE}"}).respond(200, json=body)
+        details = await provider.details(IMAGE_TITLE)
+        assert [r.id for r in details.renditions] == expected
+
+    async def test_details_of_audio_file_is_unusable_video(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("image_details.json")
+        body["query"]["pages"][0]["imageinfo"][0]["mediatype"] = "AUDIO"
+        respx_mock.get(API_URL, params__contains={"titles": f"File:{IMAGE_TITLE}"}).respond(200, json=body)
+        details = await provider.details(IMAGE_TITLE)
+        assert details.clip.media_type is MediaType.VIDEO
+        assert details.clip.unusable_reason == "not a video (AUDIO)"
+
+    @pytest.mark.parametrize("name", IMAGE_GOLDENS)
+    async def test_image_license_goldens_in_image_lane(self, provider: Provider, respx_mock: respx.MockRouter, name: str) -> None:
+        case = json.loads((GOLDENS / f"{name}.json").read_text(encoding="utf-8"))
+        clips = await self.image_page(provider, respx_mock, search_body(case["page"]))
+        lic = clips[0].license
+        assert clips[0].media_type is MediaType.IMAGE
+        assert lic.model_dump(mode="json") | {"caveats": sorted(lic.caveats)} == case["expected"]
+
+    async def test_image_nonfree_and_restrictions_stay_restrictive(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        page = with_metadata(load("image_search_page.json")["query"]["pages"][0], NonFree="true", Restrictions="personality|insignia")
+        lic = (await self.image_page(provider, respx_mock, search_body(page)))[0].license
+        assert lic.commercial_use is None
+        assert lic.confidence is Confidence.UNKNOWN
+        assert lic.caveats == {Caveat.PUBLICITY_LIKENESS, Caveat.TRADEMARK_INSIGNIA}
+
+    async def test_pd_algorithm_is_ai_generated(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        page = with_metadata(load("image_search_page.json")["query"]["pages"][0], License="pd-algorithm", LicenseShortName="Public domain")
+        lic = (await self.image_page(provider, respx_mock, search_body(page)))[0].license
+        assert Caveat.AI_GENERATED in lic.caveats
 
 
 @pytest.mark.parametrize(
@@ -432,6 +628,32 @@ class TestCommonsContract(ProviderContract):
 )
 def test_clean_query(query: str, expected: str) -> None:
     assert clean_query(query) == expected
+
+
+def test_thumb_at() -> None:
+    url = "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/A.svg/3840px-A.svg.png"
+    assert commons.thumb_at(url, 1920) == "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/A.svg/1920px-A.svg.png"
+    assert (
+        commons.thumb_at("https://t.org/thumb/a/X.tif/lossy-page1-3840px-X.tif.jpg", 1920)
+        == "https://t.org/thumb/a/X.tif/lossy-page1-1920px-X.tif.jpg"
+    )
+    assert commons.thumb_at("https://upload.wikimedia.org/wikipedia/commons/8/8c/A.jpg", 1920) is None
+    assert commons.thumb_at("https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/A.webm/330px--A.webm.jpg", 330) == (
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/A.webm/330px--A.webm.jpg"
+    )
+
+
+@pytest.mark.parametrize(
+    ("mediatype", "expected"),
+    [("BITMAP", MediaType.IMAGE), ("drawing", MediaType.IMAGE), ("VIDEO", MediaType.VIDEO), ("AUDIO", None), (None, None)],
+)
+def test_media_type_of(mediatype: str | None, expected: MediaType | None) -> None:
+    assert commons.media_type_of(mediatype) is expected
+
+
+def test_image_lane_declared() -> None:
+    assert CommonsProvider.info.media_types == {MediaType.VIDEO, MediaType.IMAGE}
+    assert CommonsProvider.info.download_host_suffixes == ("upload.wikimedia.org", "thumb.wikimedia.org")
 
 
 def test_strip_tracking() -> None:

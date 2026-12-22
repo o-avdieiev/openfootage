@@ -6,6 +6,7 @@ import pytest
 
 from openfootage.config import Settings
 from openfootage.http import HttpClient, create_client
+from openfootage.models import MediaType
 from openfootage.providers.base import MetadataFilters, ProviderSearch
 from openfootage.providers.europeana import ENV_VAR, EuropeanaProvider
 
@@ -30,3 +31,22 @@ async def test_live_europeana_search_and_details() -> None:
         assert details.renditions
         assert all(r.url.startswith("https://www.openbeelden.nl/") for r in details.renditions)
         assert details.clip.license.id == "CC-BY-SA-4.0"
+
+
+async def test_live_europeana_image_search_and_details() -> None:
+    settings = Settings()
+    if settings.api_key(ENV_VAR) is None:
+        pytest.skip(f"{ENV_VAR} is not set")
+    async with create_client(settings) as client:
+        provider = EuropeanaProvider(HttpClient(client), settings)
+        request = ProviderSearch(
+            query="lighthouse", offset=0, size=30, filters=MetadataFilters(), deadline=time.monotonic() + 60, media_type=MediaType.IMAGE
+        )
+        page = await provider.search(request)
+        usable = [c for c in page.clips if c.unusable_reason is None]
+        assert usable
+        assert all(c.media_type is MediaType.IMAGE for c in usable)
+        details = await provider.details(usable[0].clip_id)
+        assert details.clip.media_type is MediaType.IMAGE
+        assert details.renditions
+        assert all(r.url.startswith("https://") for r in details.renditions)

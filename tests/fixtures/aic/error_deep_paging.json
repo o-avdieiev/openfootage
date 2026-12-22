@@ -1,0 +1,5 @@
+{
+  "status": 403,
+  "error": "Invalid number of results",
+  "detail": "You have requested too many results. Please refine your parameters."
+}

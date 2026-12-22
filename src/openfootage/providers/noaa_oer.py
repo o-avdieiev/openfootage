@@ -11,19 +11,19 @@ import re
 from collections.abc import Sequence
 from typing import ClassVar, Final
 
-import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, split_url, url_allowed
 from openfootage.licenses import AttributionParts
-from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, Rendition, RightsBasis
+from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
     PROTOCOL_VERSION,
     DownloadTarget,
     Paging,
+    ProviderFactory,
     ProviderInfo,
     ProviderPage,
     ProviderSearch,
@@ -152,6 +152,7 @@ class NoaaOerProvider:
         timeout_s=None,
         download_host_suffixes=("ncei.noaa.gov", "nodc.noaa.gov"),
         clip_id_pattern=r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+        media_types=frozenset({MediaType.VIDEO}),
     )
 
     def __init__(self, http: HttpClient, settings: Settings) -> None:
@@ -183,9 +184,9 @@ class NoaaOerProvider:
     def _mp4_url(self, attrs: _Attributes) -> str | None:
         for link in attrs.links:
             url = link.linkUrl.strip()
-            if (link.linkProtocol or "").upper() != "HTTP" or not httpx.URL(url).path.lower().endswith(".mp4"):
+            if (link.linkProtocol or "").upper() != "HTTP" or not split_url(url).path.lower().endswith(".mp4"):
                 continue
-            if host_allowed(httpx.URL(url), self.info.download_host_suffixes):
+            if url_allowed(url, self.info.download_host_suffixes):
                 return url
         return None
 
@@ -298,3 +299,6 @@ class NoaaOerProvider:
         details = await self.details(clip_id)
         chosen = pick_rendition(details.renditions, rendition, source=self.info.id)
         return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
+
+
+PROVIDER: Final[ProviderFactory] = NoaaOerProvider

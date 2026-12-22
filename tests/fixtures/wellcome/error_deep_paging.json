@@ -1,0 +1,7 @@
+{
+  "errorType": "http",
+  "httpStatus": 400,
+  "label": "Bad Request",
+  "description": "Only the first 10000 images are available in the API. If you want more images, you can download a snapshot of the complete catalogue: https://developers.wellcomecollection.org/docs/datasets",
+  "type": "Error"
+}

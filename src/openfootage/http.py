@@ -11,6 +11,7 @@ from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Final
+from urllib.parse import SplitResult, urlsplit
 
 import httpx
 from pydantic import JsonValue
@@ -30,6 +31,7 @@ REDIRECT_STATUSES: Final = frozenset({301, 302, 303, 307, 308})
 RETRY_BASE_S: Final = 0.5
 RETRY_CAP_S: Final = 4.0
 REASON_MAX: Final = 80
+ERROR_TEXT_MAX: Final = 500
 
 
 def user_agent(settings: Settings) -> str:
@@ -56,6 +58,49 @@ def host_allowed(url: httpx.URL, suffixes: Sequence[str]) -> bool:
     return any(host == suffix or host.endswith("." + suffix) for suffix in (s.lower() for s in suffixes))
 
 
+def parse_url(url: str | None) -> httpx.URL | None:
+    """``url`` parsed, or ``None`` when it is empty or malformed.
+
+    Media URLs come from item metadata, so one bad link must cost one item, not the whole search. ``host`` is read here
+    because httpx decodes IDNA labels lazily.
+    """
+    if not url:
+        return None
+    try:
+        parsed = httpx.URL(url.strip())
+        _ = parsed.host
+    except (httpx.InvalidURL, ValueError):  # ValueError covers IDNA errors
+        return None
+    return parsed
+
+
+def split_url(url: str | None) -> SplitResult:
+    """``urlsplit`` for untrusted URLs: every part is empty when the URL is malformed."""
+    if url is None or parse_url(url) is None:
+        return SplitResult("", "", "", "", "")
+    try:
+        return urlsplit(url.strip())
+    except ValueError:
+        return SplitResult("", "", "", "", "")
+
+
+def url_allowed(url: str | None, suffixes: Sequence[str]) -> bool:
+    """:func:`host_allowed` for a URL string; a malformed URL is never allowed."""
+    parsed = parse_url(url)
+    return parsed is not None and host_allowed(parsed, suffixes)
+
+
+def prefix_allowed(url: httpx.URL, prefixes: Sequence[str]) -> bool:
+    """Whether ``url`` is under one of ``prefixes`` (``https://<exact host>/<path>/``), for hosts many parties share.
+
+    Subdomains, ports, user info and paths that could climb out of the prefix (``..``, double encoding) never match.
+    """
+    path = url.path  # percent-decoded once
+    if url.scheme != "https" or url.userinfo or url.port is not None or ".." in path.split("/") or "%" in path or "\\" in path:
+        return False
+    return f"https://{url.host.lower()}{path}".startswith(tuple(prefixes))
+
+
 @dataclass(frozen=True)
 class Politeness:
     max_concurrency: int
@@ -64,11 +109,15 @@ class Politeness:
 
 
 class HttpStatusError(ProviderError):
-    """A non-retryable HTTP status; ``body`` carries the parsed JSON body when the caller asked for it."""
+    """A non-retryable HTTP status; ``body`` (parsed JSON) and ``text`` are filled when the caller asked for the body.
 
-    def __init__(self, *, source: str, status: int, url: str, body: JsonValue | None = None) -> None:
+    Compare ``text`` with known messages only. It is upstream text, so it is never shown or logged.
+    """
+
+    def __init__(self, *, source: str, status: int, url: str, body: JsonValue | None = None, text: str = "") -> None:
         self.status = status
         self.body = body
+        self.text = text
         super().__init__(ErrorCode.UPSTREAM_ERROR, source=source, status=status, detail=f"HTTP {status} from {redact_url(url)}")
 
 
@@ -125,6 +174,7 @@ class _Request:
     headers: Mapping[str, str] | None
     accept: Callable[[JsonValue], bool] | None
     error_body: bool
+    form: Mapping[str, str] | None = None
 
     def __repr__(self) -> str:
         # Never show header values (API keys) or the body in a repr.
@@ -185,7 +235,8 @@ class HttpClient:
                     request.method,
                     url,
                     params=params,
-                    json=request.json_body if request.method == "POST" else None,
+                    json=request.json_body if request.method == "POST" and request.form is None else None,
+                    data=request.form,
                     headers=request.headers,
                     timeout=politeness.timeout_s,
                 )
@@ -202,12 +253,14 @@ class HttpClient:
             return _Retryable(error, response.headers.get("Retry-After"))
         if not 200 <= status < 300:
             body: JsonValue | None = None
+            text = ""
             if request.error_body:
+                text = response.content[:ERROR_TEXT_MAX].decode("utf-8", "replace")
                 try:
                     body = json.loads(response.content)
                 except ValueError:
                     body = None
-            raise HttpStatusError(source=provider_id, status=status, url=shown, body=body)
+            raise HttpStatusError(source=provider_id, status=status, url=shown, body=body, text=text)
         try:
             parsed: JsonValue = json.loads(response.content)
         except ValueError:
@@ -229,6 +282,7 @@ class HttpClient:
         error_body: bool = False,
         headers: Mapping[str, str] | None = None,
         cache_ttl_s: float | None = None,
+        refresh: bool = False,
     ) -> JsonValue:
         """GET a JSON document with politeness, retries and caching.
 
@@ -238,10 +292,11 @@ class HttpClient:
         ``headers`` are sent with the request but are never logged and never part of the cache key (header-borne API
         keys). ``cache_ttl_s`` overrides the cache TTL for this request: ``0`` never reads or stores the cache (sources
         whose terms forbid storing responses); a positive value replaces the global TTL unless caching is disabled.
+        ``refresh`` skips the cached answer but stores the new one, for answers that carry short-lived URLs.
         """
         request = _Request("GET", url, params, None, headers, accept, error_body)
         key = request_key(provider_id, url, params)
-        return await self._request(provider_id, politeness, request, key, deadline, cache_ttl_s)
+        return await self._request(provider_id, politeness, request, key, deadline, cache_ttl_s, refresh=refresh)
 
     async def post_json(
         self,
@@ -267,11 +322,39 @@ class HttpClient:
         key = request_key(provider_id, url, params, body_digest=json_body_digest(json_body))
         return await self._request(provider_id, politeness, request, key, deadline, cache_ttl_s)
 
+    async def post_form(
+        self,
+        provider_id: str,
+        politeness: Politeness,
+        url: str,
+        *,
+        form: Mapping[str, str],
+        deadline: float | None = None,
+        accept: Callable[[JsonValue], bool] | None = None,
+        error_body: bool = False,
+        headers: Mapping[str, str] | None = None,
+    ) -> JsonValue:
+        """POST an ``application/x-www-form-urlencoded`` body and parse a JSON answer (OAuth token endpoints).
+
+        Never cached, and neither the form nor the answer is ever logged (they carry client secrets and tokens). Same
+        politeness, retries and ``accept`` rules as :meth:`get_json`.
+        """
+        request = _Request("POST", url, None, None, headers, accept, error_body, form=dict(form))
+        return await self._request(provider_id, politeness, request, "", deadline, 0)
+
     async def _request(
-        self, provider_id: str, politeness: Politeness, request: _Request, key: str, deadline: float | None, cache_ttl_s: float | None
+        self,
+        provider_id: str,
+        politeness: Politeness,
+        request: _Request,
+        key: str,
+        deadline: float | None,
+        cache_ttl_s: float | None,
+        *,
+        refresh: bool = False,
     ) -> JsonValue:
         use_cache = self._cache is not None and (cache_ttl_s is None or cache_ttl_s > 0)
-        if self._cache is not None and use_cache:
+        if self._cache is not None and use_cache and not refresh:
             cached = self._cache.get(key)
             if cached is not None:
                 result: JsonValue = json.loads(cached)
@@ -296,31 +379,63 @@ class HttpClient:
             attempt += 1
 
     def stream_download(
-        self, provider_id: str, politeness: Politeness, url: str, *, allowed_suffixes: Sequence[str], max_redirects: int = 5
+        self,
+        provider_id: str,
+        politeness: Politeness,
+        url: str,
+        *,
+        allowed_suffixes: Sequence[str],
+        redirect_prefixes: Sequence[str] = (),
+        headers: Mapping[str, str] | None = None,
+        max_redirects: int = 5,
     ) -> AbstractAsyncContextManager[httpx.Response]:
-        """Open a streamed GET, following redirects manually; every hop must be HTTPS on an allowed host."""
-        return self._stream(provider_id, politeness, url, allowed_suffixes, max_redirects)
+        """Open a streamed GET, following redirects manually; every hop must be HTTPS on an allowed host.
+
+        A redirect (never ``url`` itself) may also lead to one of ``redirect_prefixes``; see :func:`prefix_allowed`.
+        ``headers`` go only to the host and port of ``url``: the first redirect elsewhere drops them for good. They are
+        never logged.
+        """
+        return self._stream(provider_id, politeness, url, allowed_suffixes, redirect_prefixes, headers, max_redirects)
 
     @asynccontextmanager
     async def _stream(
-        self, provider_id: str, politeness: Politeness, url: str, allowed_suffixes: Sequence[str], max_redirects: int
+        self,
+        provider_id: str,
+        politeness: Politeness,
+        url: str,
+        allowed_suffixes: Sequence[str],
+        redirect_prefixes: Sequence[str],
+        headers: Mapping[str, str] | None,
+        max_redirects: int,
     ) -> AsyncIterator[httpx.Response]:
-        current = httpx.URL(url)
-        for _hop in range(max_redirects + 1):
-            if not host_allowed(current, allowed_suffixes):
+        current = parse_url(url)
+        if current is None:
+            raise ProviderError(ErrorCode.DOWNLOAD_FAILED, source=provider_id, detail="malformed URL")
+        origin = (current.host, current.port)
+        for hop in range(max_redirects + 1):
+            if not host_allowed(current, allowed_suffixes) and not (hop and prefix_allowed(current, redirect_prefixes)):
                 raise ProviderError(ErrorCode.HOST_NOT_ALLOWED, source=provider_id, host=f"{current.scheme}://{current.host}")
+            if (current.host, current.port) != origin:
+                headers = None
             await self._wait_for_slot(self._lane(provider_id, politeness), politeness)
             logger.debug("GET (stream) %s", redact_url(str(current)))
             try:
-                response = await self.client.send(self.client.build_request("GET", current), stream=True)
-            except httpx.HTTPError as exc:
+                response = await self.client.send(self.client.build_request("GET", current, headers=headers), stream=True)
+            except (httpx.HTTPError, httpx.InvalidURL, UnicodeError) as exc:
+                # httpx parses a redirect's Location itself, so a malformed host (IDNAError is a UnicodeError) lands here.
                 raise ProviderError(ErrorCode.DOWNLOAD_FAILED, source=provider_id, detail=type(exc).__name__) from None
             if response.status_code in REDIRECT_STATUSES:
                 location = response.headers.get("Location")
                 await response.aclose()
                 if not location:
                     raise ProviderError(ErrorCode.DOWNLOAD_FAILED, source=provider_id, detail="redirect without a Location header")
-                current = current.join(location)
+                try:
+                    target = parse_url(str(current.join(location)))
+                except (httpx.InvalidURL, ValueError):
+                    target = None
+                if target is None:
+                    raise ProviderError(ErrorCode.DOWNLOAD_FAILED, source=provider_id, detail="redirect to a malformed URL")
+                current = target
                 continue
             if response.status_code >= 400:
                 await response.aclose()

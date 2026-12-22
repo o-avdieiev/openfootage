@@ -12,10 +12,13 @@ from typing import Final, Literal
 from pydantic import Field, ValidationError
 
 from openfootage.errors import ErrorCode, OpenFootageError
-from openfootage.models import SearchQuery, StrictModel
+from openfootage.models import MediaType, SearchQuery, StrictModel
 
 MAX_CURSOR_BYTES: Final = 2048
 MAX_CONSECUTIVE_FAILS: Final = 2
+# Query fields added after v0.2. They enter the query hash only when they differ from their defaults, so a v0.2
+# cursor (which never had them) still decodes for the same query.
+_V03_FIELDS: Final = ("media_types", "min_width", "orientation", "exclude_ai_generated")
 # Unpadded base64 of MAX_CURSOR_BYTES bytes; a longer token would decode to more than the limit.
 _MAX_TOKEN_CHARS: Final = -(-MAX_CURSOR_BYTES * 4 // 3)
 
@@ -37,17 +40,35 @@ def normalise_query(text: str) -> str:
     return " ".join(unicodedata.normalize("NFC", text).casefold().split())
 
 
+def lane_key(source: str, media_type: MediaType) -> str:
+    """Cursor key of one search lane: the bare source id for video (so v0.2 cursors stay valid), else ``source:type``.
+
+    ``:`` cannot occur in a source id, so lane keys never collide.
+    """
+    return source if media_type is MediaType.VIDEO else f"{source}:{media_type.value}"
+
+
+def lane_source(lane: str) -> str:
+    return lane.partition(":")[0]
+
+
 def query_hash(q: SearchQuery, sources: Sequence[str]) -> str:
     """Hash of everything that defines the result set: query, resolved sources, filters. Not ``limit`` or ``cursor``."""
-    canonical = q.model_dump(mode="json", exclude={"query", "sources", "limit", "cursor"})
+    canonical = q.model_dump(mode="json", exclude={"query", "sources", "limit", "cursor", *_V03_FIELDS})
+    for name in _V03_FIELDS:
+        value = getattr(q, name)
+        if value != SearchQuery.model_fields[name].default:
+            canonical[name] = q.model_dump(mode="json", include={name})[name]
     canonical["query"] = normalise_query(q.query)
     canonical["sources"] = sorted(sources)
     digest = hashlib.sha256(json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     return digest[:16]
 
 
-def initial_state(q: SearchQuery, sources: Sequence[str]) -> CursorState:
-    return CursorState(v=1, qh=query_hash(q, sources), p={source: ProviderCursor(off=0) for source in sources})
+def initial_state(q: SearchQuery, sources: Sequence[str], *, lanes: Sequence[str] | None = None) -> CursorState:
+    """Fresh state with one position per lane (``lanes`` defaults to the sources, i.e. their video lanes)."""
+    keys = sources if lanes is None else lanes
+    return CursorState(v=1, qh=query_hash(q, sources), p={lane: ProviderCursor(off=0) for lane in keys})
 
 
 def encode(state: CursorState) -> str | None:
@@ -63,6 +84,7 @@ def _invalid() -> OpenFootageError:
 
 
 def decode(token: str, *, expected_qh: str, sources: Collection[str], max_offsets: Mapping[str, int | None]) -> CursorState:
+    """Decode and validate a cursor. ``sources`` and ``max_offsets`` are keyed by lane (see :func:`lane_key`)."""
     if len(token) > _MAX_TOKEN_CHARS:
         raise _invalid()
     try:

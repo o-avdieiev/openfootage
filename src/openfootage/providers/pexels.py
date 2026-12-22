@@ -1,27 +1,30 @@
-"""Pexels videos (``api.pexels.com``), keyed.
+"""Pexels videos and photos (``api.pexels.com``), keyed.
 
 Built from the official API documentation (<https://www.pexels.com/api/documentation/>) while new key issuance was
 paused: not yet verified against the live API. Every upload is under the Pexels License, so rights are a platform
 default with the site's own limits carried as caveats and the source statement.
+
+Photos (v0.3) come from ``/v1/search`` and ``/v1/photos/<id>``; their clip ids are ``photo-<id>`` because Pexels
+photo and video ids are separate number spaces. Video ids stay bare numbers.
 """
 
 import re
 from typing import ClassVar, Final
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote
 
-import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, parse_url, split_url, url_allowed
 from openfootage.licenses import AttributionParts
-from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, Rendition, RightsBasis
+from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
     PROTOCOL_VERSION,
     DownloadTarget,
     Paging,
+    ProviderFactory,
     ProviderInfo,
     ProviderPage,
     ProviderSearch,
@@ -33,6 +36,8 @@ from openfootage.providers.base import (
 )
 
 API: Final = "https://api.pexels.com/v1/videos"  # the documented path; the legacy "/videos/..." is deprecated
+PHOTO_API: Final = "https://api.pexels.com/v1"
+PHOTO_ID_PREFIX: Final = "photo-"
 SITE: Final = "https://www.pexels.com"
 SOURCE_NAME: Final = "Pexels"
 KEY_ENV: Final = "OPENFOOTAGE_PEXELS_API_KEY"
@@ -43,7 +48,15 @@ _CAVEATS: Final = frozenset({Caveat.PUBLICITY_LIKENESS, Caveat.TRADEMARK_INSIGNI
 # Pexels "size" is a minimum: large = 4K, medium = Full HD, small = HD. Largest tier the requested height allows.
 _SIZE_TIERS: Final = ((2160, "large"), (1080, "medium"), (720, "small"))
 _CONTAINERS: Final = {"video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm"}
-_VIDEO_PATH_RE: Final = re.compile(r"^/video/([^/]+)/?$")
+# Photo "size" is a minimum in megapixels: large = 24 MP (~6000 px wide), medium = 12 MP (~4000), small = 4 MP (~2400).
+# A hint from ``min_width`` only: the service's own width filter still decides.
+_PHOTO_SIZE_TIERS: Final = ((6000, "large"), (4000, "medium"), (2400, "small"))
+_PATH_RE: Final = {kind: re.compile(rf"^/{kind}/([^/]+)/?$") for kind in ("video", "photo")}
+_PHOTO_HOST: Final = "images.pexels.com"
+_PHOTO_CONTAINERS: Final = {"jpg": "jpg", "jpeg": "jpg", "png": "png"}
+# Renditions from ``src``, largest first, with the bounding box the documented imgix parameters scale into
+# (``h``/``w`` times ``dpr``; ``None`` = unbounded). ``original`` is the upload itself.
+_PHOTO_RENDITIONS: Final = (("original", None, None), ("large2x", 1880, 1300), ("large", 940, 650), ("medium", None, 350))
 
 
 class _PexelsUser(BaseModel):
@@ -69,6 +82,18 @@ class _PexelsPicture(BaseModel):
     picture: str | None = None
 
 
+class _PexelsPhoto(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    id: int
+    width: int | None = None
+    height: int | None = None
+    url: str | None = None
+    photographer: str | None = None
+    alt: str | None = None
+    src: dict[str, JsonValue] = {}
+
+
 class _PexelsVideo(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -87,7 +112,11 @@ def _has_videos(body: JsonValue) -> bool:
     return isinstance(body, dict) and isinstance(body.get("videos"), list)
 
 
-def _is_video(body: JsonValue) -> bool:
+def _has_photos(body: JsonValue) -> bool:
+    return isinstance(body, dict) and isinstance(body.get("photos"), list)
+
+
+def _is_record(body: JsonValue) -> bool:
     return isinstance(body, dict) and "id" in body
 
 
@@ -103,11 +132,11 @@ def _site_url(url: str | None) -> bool:
     return url is not None and url.startswith(SITE + "/")
 
 
-def title_from_url(url: str | None, clip_id: str) -> str | None:
-    """Pexels has no title field: ``/video/<slug>-<id>/`` gives ``Slug words``; ``None`` without a usable slug."""
+def title_from_url(url: str | None, clip_id: str, *, kind: str = "video") -> str | None:
+    """Videos have no title field: ``/<kind>/<slug>-<id>/`` gives ``Slug words``; ``None`` without a usable slug."""
     if not _site_url(url):
         return None
-    match = _VIDEO_PATH_RE.match(urlsplit(url or "").path)
+    match = _PATH_RE[kind].match(split_url(url).path)
     if match is None:
         return None
     slug = unquote(match.group(1)).removesuffix(clip_id).strip("-")
@@ -119,8 +148,24 @@ def _container(file: _PexelsFile) -> str:
     container = _CONTAINERS.get((file.file_type or "").lower())
     if container is not None:
         return container
-    suffix = urlsplit(file.link or "").path.rsplit("/", 1)[-1].rpartition(".")[2].lower()
+    suffix = split_url(file.link).path.rsplit("/", 1)[-1].rpartition(".")[2].lower()
     return suffix if suffix in _CONTAINERS.values() else "mp4"
+
+
+def _photo_frame(width: int | None, height: int | None, box_w: int | None, box_h: int | None) -> tuple[int | None, int | None]:
+    """The frame of a resized rendition: the photo scaled into the box (never upscaled); unknown when the photo's is."""
+    if not width or not height:
+        return None, None
+    scale = min(1.0, *(limit / side for limit, side in ((box_w, width), (box_h, height)) if limit is not None))
+    return max(1, round(width * scale)), max(1, round(height * scale))
+
+
+def _photo_container(url: str) -> str | None:
+    """``jpg``/``png`` for an HTTPS URL on images.pexels.com with that extension; None for anything else."""
+    parsed = parse_url(url)
+    if parsed is None or parsed.scheme != "https" or parsed.host.lower() != _PHOTO_HOST:
+        return None
+    return _PHOTO_CONTAINERS.get(parsed.path.rsplit(".", 1)[-1].lower())
 
 
 class PexelsProvider:
@@ -136,12 +181,13 @@ class PexelsProvider:
         paging=Paging.PAGE,
         max_page_size=80,
         max_offset=None,
-        server_side_filters=frozenset({ServerFilter.MIN_HEIGHT}),
+        server_side_filters=frozenset({ServerFilter.MIN_HEIGHT, ServerFilter.MIN_WIDTH, ServerFilter.ORIENTATION}),
         max_concurrency=1,
         min_interval_s=1.0,
         timeout_s=None,
-        download_host_suffixes=("videos.pexels.com",),
-        clip_id_pattern=r"[1-9][0-9]{0,11}",
+        download_host_suffixes=("videos.pexels.com", _PHOTO_HOST),
+        clip_id_pattern=r"[1-9][0-9]{0,11}|photo-[1-9][0-9]{0,11}",
+        media_types=frozenset({MediaType.VIDEO, MediaType.IMAGE}),
     )
 
     def __init__(self, http: HttpClient, settings: Settings) -> None:
@@ -213,40 +259,106 @@ class PexelsProvider:
         except ValidationError:
             return None
 
+    @staticmethod
+    def _parse_photo(raw: JsonValue) -> _PexelsPhoto | None:
+        try:
+            return _PexelsPhoto.model_validate(raw)
+        except ValidationError:
+            return None
+
+    def _photo_renditions(self, photo: _PexelsPhoto) -> tuple[Rendition, ...]:
+        found: list[Rendition] = []
+        width, height = _positive_int(photo.width), _positive_int(photo.height)
+        for rendition_id, box_w, box_h in _PHOTO_RENDITIONS:
+            url = photo.src.get(rendition_id)
+            container = _photo_container(url) if isinstance(url, str) else None
+            if not isinstance(url, str) or container is None:
+                continue
+            frame_w, frame_h = (width, height) if rendition_id == "original" else _photo_frame(width, height, box_w, box_h)
+            found.append(Rendition(id=rendition_id, url=url, container=container, width=frame_w, height=frame_h))
+        return tuple(found)
+
+    def _photo_clip(self, photo: _PexelsPhoto) -> Clip | None:
+        """Map one photo; ``None`` when its id is unsafe (search then returns an ``unusable_clip`` placeholder)."""
+        try:
+            native_id = validate_clip_id(self.info, str(photo.id))
+        except OpenFootageError:
+            return None
+        clip_id = PHOTO_ID_PREFIX + native_id
+        page_url = photo.url if photo.url is not None and _site_url(photo.url) else f"{SITE}/photo/{native_id}/"
+        alt = " ".join((photo.alt or "").split())
+        title = alt or title_from_url(photo.url, native_id, kind="photo") or f"Pexels photo {native_id}"
+        creator = " ".join((photo.photographer or "").split()) or None
+        medium = photo.src.get("medium")
+        thumbnail = medium if isinstance(medium, str) and _photo_container(medium) is not None else None
+        renditions = self._photo_renditions(photo)
+        return Clip(
+            source=self.info.id,
+            clip_id=clip_id,
+            media_type=MediaType.IMAGE,
+            unusable_reason=None if renditions else "no downloadable rendition",
+            title=title,
+            width=_positive_int(photo.width),
+            height=_positive_int(photo.height),
+            thumbnail_url=thumbnail,
+            page_url=page_url,
+            creator=creator,
+            license=self._license(title, creator, page_url),
+        )
+
     # --- search --------------------------------------------------------------------------------------------------
 
-    async def _fetch_page(self, request: ProviderSearch, page: int, page_size: int, headers: dict[str, str]) -> ProviderPage:
+    @staticmethod
+    def _params(request: ProviderSearch, page: int, page_size: int) -> dict[str, str | int]:
         params: dict[str, str | int] = {"query": request.query, "page": page, "per_page": page_size}
-        min_height = request.filters.min_height
-        size = next((name for height, name in _SIZE_TIERS if min_height is not None and min_height >= height), None)
+        filters = request.filters
+        if request.media_type is MediaType.IMAGE:
+            min_width = filters.min_width
+            size = next((name for width, name in _PHOTO_SIZE_TIERS if min_width is not None and min_width >= width), None)
+            if filters.orientation is not None:
+                params["orientation"] = filters.orientation  # the documented values are ours: landscape|portrait|square
+        else:
+            min_height = filters.min_height
+            size = next((name for height, name in _SIZE_TIERS if min_height is not None and min_height >= height), None)
         if size is not None:
             params["size"] = size
+        return params
+
+    def _map(self, raw: JsonValue, media_type: MediaType) -> Clip | None:
+        if media_type is MediaType.IMAGE:
+            photo = self._parse_photo(raw)
+            return self._photo_clip(photo) if photo is not None else None
+        video = self._parse(raw)
+        return self._clip(video) if video is not None else None
+
+    async def _fetch_page(self, request: ProviderSearch, page: int, page_size: int, headers: dict[str, str]) -> ProviderPage:
+        is_image = request.media_type is MediaType.IMAGE
+        items_key = "photos" if is_image else "videos"
         try:
             body = await self._http.get_json(
                 self.info.id,
                 self._politeness,
-                f"{API}/search",
-                params=params,
+                f"{PHOTO_API}/search" if is_image else f"{API}/search",
+                params=self._params(request, page, page_size),
                 deadline=request.deadline,
-                accept=_has_videos,
+                accept=_has_photos if is_image else _has_videos,
                 headers=headers,
             )
         except HttpStatusError as exc:
             if exc.status in (401, 403):
                 raise self._rejected() from None
             raise
-        if not isinstance(body, dict) or not isinstance(raw_videos := body.get("videos"), list):  # pragma: no cover - accept
+        if not isinstance(body, dict) or not isinstance(raw_items := body.get(items_key), list):  # pragma: no cover - accept
             raise ProviderError(ErrorCode.UPSTREAM_ERROR, source=self.info.id, detail="unexpected response shape")
         clips: list[Clip] = []
-        for position, raw in enumerate(raw_videos):
-            video = self._parse(raw)
-            clip = self._clip(video) if video is not None else None
+        for position, raw in enumerate(raw_items):
+            clip = self._map(raw, request.media_type)
             clips.append(clip if clip is not None else unusable_clip(self.info, position, "unusable record"))
         total = body.get("total_results")
         return ProviderPage(
             clips=tuple(clips),
-            native_count=len(raw_videos),
-            exhausted=not body.get("next_page") or len(raw_videos) < page_size,
+            native_count=len(raw_items),
+            exhausted=not body.get("next_page") or len(raw_items) < page_size,
             total=total if isinstance(total, int) else None,
         )
 
@@ -269,7 +381,7 @@ class PexelsProvider:
                 continue
             if file.link is None or not file.link.startswith("https://"):
                 continue
-            if not host_allowed(httpx.URL(file.link), self.info.download_host_suffixes):
+            if not url_allowed(file.link, self.info.download_host_suffixes):
                 continue
             width, height = _positive_int(file.width), _positive_int(file.height)
             if file.id is not None:
@@ -285,9 +397,11 @@ class PexelsProvider:
 
     async def details(self, clip_id: str) -> ClipDetails:
         clip_id = validate_clip_id(self.info, clip_id)
+        if clip_id.startswith(PHOTO_ID_PREFIX):
+            return await self._photo_details(clip_id)
         headers = self._headers()
         try:
-            body = await self._http.get_json(self.info.id, self._politeness, f"{API}/videos/{clip_id}", accept=_is_video, headers=headers)
+            body = await self._http.get_json(self.info.id, self._politeness, f"{API}/videos/{clip_id}", accept=_is_record, headers=headers)
         except HttpStatusError as exc:
             if exc.status == 404:
                 raise ProviderError(ErrorCode.CLIP_NOT_FOUND, source=self.info.id, clip_id=clip_id) from None
@@ -302,7 +416,31 @@ class PexelsProvider:
             raise ProviderError(ErrorCode.CLIP_NOT_FOUND, source=self.info.id, clip_id=clip_id)
         return ClipDetails(clip=clip, renditions=self._renditions(video))
 
+    async def _photo_details(self, clip_id: str) -> ClipDetails:
+        native_id = clip_id.removeprefix(PHOTO_ID_PREFIX)
+        headers = self._headers()
+        try:
+            body = await self._http.get_json(
+                self.info.id, self._politeness, f"{PHOTO_API}/photos/{native_id}", accept=_is_record, headers=headers
+            )
+        except HttpStatusError as exc:
+            if exc.status == 404:
+                raise ProviderError(ErrorCode.CLIP_NOT_FOUND, source=self.info.id, clip_id=clip_id) from None
+            if exc.status in (401, 403):
+                raise self._rejected() from None
+            raise
+        photo = self._parse_photo(body)
+        if photo is None:
+            raise ProviderError(ErrorCode.UPSTREAM_ERROR, source=self.info.id, detail="unexpected response shape")
+        clip = self._photo_clip(photo)
+        if clip is None or clip.clip_id != clip_id:
+            raise ProviderError(ErrorCode.CLIP_NOT_FOUND, source=self.info.id, clip_id=clip_id)
+        return ClipDetails(clip=clip, renditions=self._photo_renditions(photo))
+
     async def resolve_download(self, clip_id: str, rendition: str) -> DownloadTarget:
         details = await self.details(clip_id)
-        chosen = pick_rendition(details.renditions, rendition, source=self.info.id)
+        chosen = pick_rendition(details.renditions, rendition, source=self.info.id, media_type=details.clip.media_type)
         return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
+
+
+PROVIDER: Final[ProviderFactory] = PexelsProvider

@@ -92,7 +92,31 @@ evidence always wins:
   `bytes` = `objectFileSize`. Repeated URLs are dropped. Multi-reel films therefore have one rendition per reel:
   `best` picks the largest file and `smallest` the smallest, as the API gives no frame size.
 
+## Images (v0.3)
+
+Lanes: video and image, one lane per request (both share the provider's politeness bucket and the 10,000-queries/month
+quota).
+
+- Image search: `typeOfMaterials=Photographs and other Graphic Materials&availableOnline=true` (the value is from the
+  `paramMaterials` enum of the API's swagger document, read 2026-12-19; not yet confirmed with a key).
+- Media type of a record: `generalRecordsTypes` containing `Moving Images`, or any video file, makes it video; any other
+  record with a type or an image file is an image. naIds are unique across types, so ids need no prefix and
+  `get_clip_details` infers the type the same way. A record of the other type found in a lane stays in the page as
+  unusable (`not an image (moving images record)` / `not a video (no moving images)`).
+- Image renditions: digital objects whose file name or URL ends in `jpg`, `jpeg`, `png`, `gif`, `tif` or `tiff`, on the
+  same exact host `nara-media-001.s3.amazonaws.com` (`http://` upgraded), ids `file-<n>`, bytes from `objectFileSize`
+  (NARA gives no pixel size). `best`/`smallest` pick a web-renderable JPEG/PNG/GIF over a TIFF; the TIFF is reachable by
+  its explicit id. No allowlisted file: `image file is not on an allowlisted host`; none at all: `no online image file`.
+- Licence: the same `useRestriction` rules, never `us-gov-pd`, nothing cached. Unrestricted photographs get caveats
+  `no_endorsement`, `publicity_likeness` (no `music_rights`) and the note "donated or press photographs may still
+  contain third-party material". Golden: `tests/fixtures/licenses/nara/image_unrestricted.json`.
+- Fixtures `search_photographs.json` and `details_100000101.json` are **synthetic** (see the fixture README).
+
 ## Open verification items
+
+- **[verify with key]** the image lane: the `typeOfMaterials` value in practice, the `objectType` strings of image
+  files (`Image (JPG)`, `Image (TIFF)` assumed from the swagger examples) and that image files sit on
+  `nara-media-001.s3.amazonaws.com` (the swagger example URL `…/arcmedia/media/images/…` does).
 
 All of these come from the swagger document (`https://catalog.archives.gov/api/v2/swagger.json`, read 2026-12-19) and
 must be checked with a real key before the constructed fixtures are replaced by recorded ones:

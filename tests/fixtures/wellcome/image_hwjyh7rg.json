@@ -1,0 +1,104 @@
+{
+  "locations": [
+    {
+      "url": "https://iiif.wellcomecollection.org/image/b28684722_0002.jp2/info.json",
+      "license": {
+        "id": "inc",
+        "type": "License",
+        "label": "In copyright",
+        "url": "http://rightsstatements.org/vocab/InC/1.0/"
+      },
+      "accessConditions": [
+        {
+          "method": {
+            "id": "view-online",
+            "type": "AccessMethod",
+            "label": "View online"
+          },
+          "status": {
+            "id": "open",
+            "type": "AccessStatus",
+            "label": "Open"
+          },
+          "type": "AccessCondition"
+        }
+      ],
+      "locationType": {
+        "id": "iiif-image",
+        "type": "LocationType",
+        "label": "IIIF Image API"
+      },
+      "type": "DigitalLocation"
+    },
+    {
+      "url": "https://iiif.wellcomecollection.org/presentation/v2/b28684722",
+      "license": {
+        "id": "inc",
+        "type": "License",
+        "label": "In copyright",
+        "url": "http://rightsstatements.org/vocab/InC/1.0/"
+      },
+      "accessConditions": [
+        {
+          "method": {
+            "id": "view-online",
+            "type": "AccessMethod",
+            "label": "View online"
+          },
+          "status": {
+            "id": "open",
+            "type": "AccessStatus",
+            "label": "Open"
+          },
+          "type": "AccessCondition"
+        }
+      ],
+      "locationType": {
+        "id": "iiif-presentation",
+        "type": "LocationType",
+        "label": "IIIF Presentation API"
+      },
+      "type": "DigitalLocation"
+    }
+  ],
+  "source": {
+    "id": "yc66x48w",
+    "title": "The anatomy of accidents. No.6, Inside story.",
+    "type": "Work",
+    "contributors": [
+      {
+        "agent": {
+          "id": "rwfk6zft",
+          "label": "Duncan, Flockhart & Co.",
+          "identifiers": [
+            {
+              "value": "duncan, flockhart & co.,",
+              "type": "Identifier",
+              "identifierType": {
+                "id": "label-derived",
+                "type": "IdentifierType",
+                "label": "Identifier derived from the label of the referent"
+              }
+            }
+          ],
+          "type": "Organisation"
+        },
+        "roles": [
+          {
+            "label": "author,",
+            "type": "ContributionRole"
+          },
+          {
+            "label": "publisher",
+            "type": "ContributionRole"
+          }
+        ],
+        "primary": false,
+        "type": "Contributor"
+      }
+    ]
+  },
+  "aspectRatio": 0.675,
+  "id": "hwjyh7rg",
+  "type": "Image"
+}

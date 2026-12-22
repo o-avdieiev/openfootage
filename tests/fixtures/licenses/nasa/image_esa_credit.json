@@ -1,0 +1,61 @@
+{
+  "note": "recorded: /search?q=hubble nebula&media_type=image, GSFC photo credited 'ESA/Hubble, NASA' (description: first 200 characters, ' … ', the credit and the HTML after it)",
+  "input": {
+    "href": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001743/collection.json",
+    "data": [
+      {
+        "center": "GSFC",
+        "date_created": "2017-12-08T00:00:00Z",
+        "description": "NASA image release April 27, 2012  The NASA/ESA Hubble Space Telescope has been at the cutting edge of research into what happens to stars like our sun at the ends of their lives. One stage that stars … ible and infrared light from Hubble’s Wide Field Camera 3.  Credit: ESA/Hubble, NASA  <b><a href=\"http://www.nasa.gov/audience/formedia/features/MP_Photo_Guidelines.html\" rel=\"nofollow\">NASA image use policy.</a></b>  <b",
+        "location": "Greenbelt, MD",
+        "media_type": "image",
+        "nasa_id": "GSFC_20171208_Archive_e001743",
+        "title": "Hubble Images Searchlight Beams from a Preplanetary Nebula"
+      }
+    ],
+    "links": [
+      {
+        "href": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001743/GSFC_20171208_Archive_e001743~small.jpg",
+        "rel": "alternate",
+        "render": "image",
+        "width": 640,
+        "size": 28000,
+        "height": 601
+      },
+      {
+        "href": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001743/GSFC_20171208_Archive_e001743~thumb.jpg",
+        "rel": "preview",
+        "render": "image",
+        "width": 640,
+        "size": 28000,
+        "height": 601
+      },
+      {
+        "href": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001743/GSFC_20171208_Archive_e001743~orig.jpg",
+        "rel": "canonical",
+        "render": "image"
+      }
+    ]
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-nasa-media-guidelines",
+    "url": null,
+    "version": null,
+    "basis": "agency-policy",
+    "confidence": "inferred",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": true,
+    "share_alike": null,
+    "jurisdiction_note": "Credited to an organisation other than NASA, or carries a copyright notice; that party may hold rights, and the work may not be a US government work.",
+    "caveats": [
+      "third_party_content",
+      "no_endorsement",
+      "trademark_insignia",
+      "publicity_likeness"
+    ],
+    "attribution_text": "\"Hubble Images Searchlight Beams from a Preplanetary Nebula\" — courtesy ESA/Hubble, NASA, via NASA (NASA media guidelines; not confirmed as a US government work). Source: https://images.nasa.gov/details/GSFC_20171208_Archive_e001743",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

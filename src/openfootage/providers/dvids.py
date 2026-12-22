@@ -1,6 +1,8 @@
 """DVIDS provider (Defense Visual Information Distribution Service, ``api.dvidshub.net``).
 
-DVIDS hosts US military and other federal video with direct MP4 files. The API publishes no licence field, so every
+DVIDS hosts US military and other federal video with direct MP4 files, and still photographs. Two lanes:
+``type=video`` (clip id = the numeric asset id, unchanged since v0.2) and ``type=image`` (clip id ``image-<n>``, so ids
+never collide across types; ``details`` infers the asset type from the id). The API publishes no licence field, so every
 clip carries an *inferred* US-government-work licence, downgraded by third-party evidence (non-government credits,
 "courtesy of" segments) and replaced by "unknown" whenever a copyright notice appears.
 """
@@ -10,19 +12,19 @@ import re
 from collections.abc import Iterable, Sequence
 from typing import ClassVar, Final
 
-import httpx
 from pydantic import BaseModel, ConfigDict, JsonValue, ValidationError
 
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, ProviderError, SourceWarning
-from openfootage.http import HttpClient, HttpStatusError, host_allowed
+from openfootage.http import HttpClient, HttpStatusError, parse_url, split_url, url_allowed
 from openfootage.licenses import AttributionParts
-from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, Rendition, RightsBasis
+from openfootage.models import Caveat, Clip, ClipDetails, Confidence, License, MediaType, Rendition, RightsBasis
 from openfootage.providers.base import (
     PROTOCOL_VERSION,
     DownloadTarget,
     Paging,
+    ProviderFactory,
     ProviderInfo,
     ProviderPage,
     ProviderSearch,
@@ -35,6 +37,8 @@ from openfootage.providers.base import (
 
 API: Final = "https://api.dvidshub.net"
 PAGE_URL: Final = "https://www.dvidshub.net/video/"
+IMAGE_PAGE_URL: Final = "https://www.dvidshub.net/image/"
+IMAGE_PREFIX: Final = "image-"
 SITE_HOST: Final = "www.dvidshub.net"
 SOURCE_NAME: Final = "DVIDS"
 # Documented: if page * max_results exceeds 1000, DVIDS silently answers the *last valid page* instead of an error.
@@ -46,7 +50,9 @@ COURTESY_AUTHOR_MAX: Final = 80
 HD_MIN_HEIGHT: Final = 720  # DVIDS "hd": at least 1280x720 and 6000 kbps
 DOW_STATEMENT: Final = "The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement."
 
-_VIDEO_ID_RE: Final = re.compile(r"video:([1-9][0-9]{0,10})")
+_ASSET_ID_RE: Final = re.compile(r"(video|image):([1-9][0-9]{0,10})")
+_LANE_TYPE: Final = {MediaType.VIDEO: "video", MediaType.IMAGE: "image"}
+_IMAGE_EXTENSIONS: Final = {"jpg": "jpg", "jpeg": "jpg", "png": "png", "gif": "gif", "webp": "webp", "tif": "tif", "tiff": "tif"}
 _BASE_CAVEATS: Final = frozenset({Caveat.TRADEMARK_INSIGNIA, Caveat.NO_ENDORSEMENT, Caveat.PUBLICITY_LIKENESS})
 # "courtesy (of) X" up to a sentence end: a period not preceded by a capital (so "U.S. Navy" stays whole) or a newline.
 # Case-sensitive on purpose: under IGNORECASE the lookbehind [A-Z] would match every letter.
@@ -109,6 +115,18 @@ class _DvidsFile(BaseModel):
     bitrate: int | None = None
 
 
+class _DvidsDimensions(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    width: int | str | None = None
+    height: int | str | None = None
+
+
+def _pixels(value: int | str | None) -> int | None:
+    text = str(value).strip() if value is not None else ""
+    return int(text) if text.isdigit() and int(text) > 0 else None
+
+
 class _DvidsItem(BaseModel):
     """A search result or an asset; search sends ``credit`` as a string and ``thumbnail`` as a URL, the asset as objects."""
 
@@ -128,6 +146,8 @@ class _DvidsItem(BaseModel):
     credit: str | list[_DvidsCredit] | None = None
     unit_name: str | None = None
     files: list[JsonValue] = []
+    image: str | None = None  # type=image: the full-resolution file
+    dimensions: _DvidsDimensions | None = None  # type=image, asset only: original width/height (strings)
 
 
 def _clean(value: str | None) -> str | None:
@@ -184,7 +204,7 @@ def _container(file: _DvidsFile, url: str) -> str | None:
         return _CONTAINERS[mime]
     if mime and not mime.startswith("video/"):
         return None
-    extension = httpx.URL(url).path.rsplit(".", 1)[-1].lower()
+    extension = split_url(url).path.rsplit(".", 1)[-1].lower()
     return extension if extension in _EXTENSIONS else None
 
 
@@ -222,12 +242,13 @@ class DvidsProvider:
         paging=Paging.PAGE,
         max_page_size=50,
         max_offset=DEEP_PAGING_CAP,
-        server_side_filters=frozenset({ServerFilter.DURATION, ServerFilter.MIN_HEIGHT}),
+        server_side_filters=frozenset({ServerFilter.DURATION, ServerFilter.MIN_HEIGHT, ServerFilter.ORIENTATION}),
         max_concurrency=2,
         min_interval_s=0.5,
         timeout_s=None,
         download_host_suffixes=("d34w7g4gy10iej.cloudfront.net",),
-        clip_id_pattern=r"[1-9][0-9]{0,10}",
+        clip_id_pattern=r"(?:image-)?[1-9][0-9]{0,10}",
+        media_types=frozenset({MediaType.VIDEO, MediaType.IMAGE}),
     )
 
     def __init__(self, http: HttpClient, settings: Settings) -> None:
@@ -259,12 +280,12 @@ class DvidsProvider:
                 names.append(name)
         return names
 
-    def _page_url(self, number: str, url: str | None) -> str:
+    def _page_url(self, number: str, url: str | None, media_type: MediaType = MediaType.VIDEO) -> str:
         if url:
-            parsed = httpx.URL(url.strip())
-            if parsed.scheme == "https" and parsed.host == SITE_HOST:
+            parsed = parse_url(url)
+            if parsed is not None and parsed.scheme == "https" and parsed.host == SITE_HOST:
                 return str(parsed)
-        return PAGE_URL + number
+        return (IMAGE_PAGE_URL if media_type is MediaType.IMAGE else PAGE_URL) + number
 
     def _license(self, item: _DvidsItem, title: str, page_url: str, author: str, credits: Sequence[str]) -> License:
         texts = [licenses.strip_html(t) for t in (item.title, item.short_description, item.description) if t]
@@ -295,26 +316,35 @@ class DvidsProvider:
             source_statement=DOW_STATEMENT,
         )
 
-    def _clip(self, item: _DvidsItem, position: int, renditions: Sequence[Rendition] = ()) -> Clip:
-        match = _VIDEO_ID_RE.fullmatch(item.id)
-        kind = (item.type or "video").lower()
-        if match is None or kind != "video":
-            return unusable_clip(self.info, position, f"not a video ({item.id.split(':', 1)[0] if match is None else kind})")
-        number = match.group(1)
-        title = _clean(item.title) or f"DVIDS video {number}"
-        page_url = self._page_url(number, item.url)
+    def _clip(self, item: _DvidsItem, position: int, renditions: Sequence[Rendition] = (), lane: MediaType | None = None) -> Clip:
+        """Map a search result or an asset. ``lane`` is the requested media type (search); by default the asset's own."""
+        match = _ASSET_ID_RE.fullmatch(item.id)
+        prefix = item.id.split(":", 1)[0]
+        kind = (item.type or (match.group(1) if match else prefix)).lower()
+        wanted = _LANE_TYPE[lane] if lane is not None else (match.group(1) if match else "video")
+        if match is None or kind != wanted or match.group(1) != wanted:
+            article = "an" if wanted == "image" else "a"
+            return unusable_clip(self.info, position, f"not {article} {wanted} ({prefix if match is None else kind})")
+        media_type = MediaType.IMAGE if wanted == "image" else MediaType.VIDEO
+        number = match.group(2)
+        title = _clean(item.title) or f"DVIDS {wanted} {number}"
+        page_url = self._page_url(number, item.url, media_type)
         credits = self._credit_names(item)
         creator = credits[0] if credits else (_clean(item.unit_name) or SOURCE_NAME)
         thumbnail = item.thumbnail.url if isinstance(item.thumbnail, _DvidsThumb) else item.thumbnail
         largest = max(renditions, key=lambda r: (r.height or 0, r.width or 0), default=None)
         width, height = (largest.width, largest.height) if largest is not None else (item.width, item.height)
+        if item.dimensions is not None and largest is None:
+            width, height = _pixels(item.dimensions.width) or width, _pixels(item.dimensions.height) or height
         description = item.description or item.short_description
+        is_video = media_type is MediaType.VIDEO
         return Clip(
             source=self.info.id,
-            clip_id=number,
+            clip_id=number if is_video else IMAGE_PREFIX + number,
+            media_type=media_type,
             title=title,
             description=licenses.strip_html(description, max_len=DESCRIPTION_MAX) or None if description else None,
-            duration_s=item.duration if item.duration is not None and item.duration > 0 else None,
+            duration_s=item.duration if is_video and item.duration is not None and item.duration > 0 else None,
             width=width if width and width > 0 else None,
             height=height if height and height > 0 else None,
             thumbnail_url=thumbnail.strip() if thumbnail and thumbnail.strip().startswith("https://") else None,
@@ -324,12 +354,12 @@ class DvidsProvider:
             license=self._license(item, title, page_url, creator, credits),
         )
 
-    def _parse_clip(self, raw: JsonValue, position: int) -> Clip:
+    def _parse_clip(self, raw: JsonValue, position: int, lane: MediaType) -> Clip:
         try:
             item = _DvidsItem.model_validate(raw)
         except ValidationError:
             return unusable_clip(self.info, position, "unusable record")
-        return self._clip(item, position)
+        return self._clip(item, position, lane=lane)
 
     # --- search --------------------------------------------------------------------------------------------------
 
@@ -341,13 +371,17 @@ class DvidsProvider:
         params: dict[str, str | int] = {
             "api_key": key,
             "q": request.query,
-            "type": "video",
+            "type": _LANE_TYPE[request.media_type],
             "page": page,
             "max_results": page_size,
             "thumb_width": THUMB_WIDTH,
             "short_description_length": SHORT_DESCRIPTION_LENGTH,
         }
         filters = request.filters
+        if filters.orientation is not None:
+            params["aspect_ratio"] = filters.orientation  # documented values: landscape, portrait, square
+        if request.media_type is not MediaType.VIDEO:
+            return params  # hd and duration only apply to video
         if filters.min_height is not None and filters.min_height >= HD_MIN_HEIGHT:
             params["hd"] = 1
         if filters.min_duration_s is not None:
@@ -378,7 +412,7 @@ class DvidsProvider:
         raw_items = body.get("results") if isinstance(body, dict) else None
         if not isinstance(raw_items, list):  # pragma: no cover - guaranteed by _is_search
             raise ProviderError(ErrorCode.UPSTREAM_ERROR, source=self.info.id, detail="unexpected response shape")
-        clips = tuple(self._parse_clip(raw, position) for position, raw in enumerate(raw_items))
+        clips = tuple(self._parse_clip(raw, position, request.media_type) for position, raw in enumerate(raw_items))
         page_info = body.get("page_info") if isinstance(body, dict) else None
         total = page_info.get("total_results") if isinstance(page_info, dict) else None
         total = total if isinstance(total, int) and not isinstance(total, bool) else None
@@ -410,7 +444,7 @@ class DvidsProvider:
                 continue
             url = _https(file.src)
             container = _container(file, url)
-            if container is None or not host_allowed(httpx.URL(url), self.info.download_host_suffixes):
+            if container is None or not url_allowed(url, self.info.download_host_suffixes):
                 continue
             rendition_id = f"{file.height}p-{file.bitrate}" if file.height and file.bitrate else f"file-{index}"
             if rendition_id in found:
@@ -420,10 +454,24 @@ class DvidsProvider:
             )
         return tuple(found.values())
 
+    def _image_renditions(self, item: _DvidsItem) -> tuple[Rendition, ...]:
+        """The one full-resolution file of an image asset (``image``), with its original ``dimensions``."""
+        if not item.image:
+            return ()
+        url = _https(item.image)
+        name = split_url(url).path.rsplit("/", 1)[-1]
+        container = _IMAGE_EXTENSIONS.get(name.rsplit(".", 1)[-1].lower()) if "." in name else None
+        if container is None or not url_allowed(url, self.info.download_host_suffixes):
+            return ()
+        dims = item.dimensions or _DvidsDimensions()
+        return (Rendition(id="original", url=url, container=container, width=_pixels(dims.width), height=_pixels(dims.height)),)
+
     async def details(self, clip_id: str) -> ClipDetails:
         key = self._require_key()
         clip_id = validate_clip_id(self.info, clip_id)
-        params: dict[str, str | int] = {"api_key": key, "id": f"video:{clip_id}", "thumb_width": THUMB_WIDTH}
+        media_type = MediaType.IMAGE if clip_id.startswith(IMAGE_PREFIX) else MediaType.VIDEO
+        asset_id = f"image:{clip_id.removeprefix(IMAGE_PREFIX)}" if media_type is MediaType.IMAGE else f"video:{clip_id}"
+        params: dict[str, str | int] = {"api_key": key, "id": asset_id, "thumb_width": THUMB_WIDTH}
         try:
             body = await self._http.get_json(
                 self.info.id, self._politeness, f"{API}/asset", params=params, accept=_is_asset, error_body=True
@@ -440,12 +488,19 @@ class DvidsProvider:
             item = _DvidsItem.model_validate(raw)
         except ValidationError:
             item = None
-        if item is None or item.id != f"video:{clip_id}" or (item.type or "video").lower() != "video":
+        kind = _LANE_TYPE[media_type]
+        if item is None or item.id != asset_id or (item.type or kind).lower() != kind:
             raise ProviderError(ErrorCode.CLIP_NOT_FOUND, source=self.info.id, clip_id=clip_id)
-        renditions = self._renditions(item.files)
-        return ClipDetails(clip=self._clip(item, 0, renditions), renditions=renditions)
+        renditions = self._image_renditions(item) if media_type is MediaType.IMAGE else self._renditions(item.files)
+        clip = self._clip(item, 0, renditions, lane=media_type)
+        if media_type is MediaType.IMAGE and not renditions:
+            clip = clip.model_copy(update={"unusable_reason": "no image file on an allowlisted host"})
+        return ClipDetails(clip=clip, renditions=renditions)
 
     async def resolve_download(self, clip_id: str, rendition: str) -> DownloadTarget:
         details = await self.details(clip_id)
-        chosen = pick_rendition(details.renditions, rendition, source=self.info.id)
+        chosen = pick_rendition(details.renditions, rendition, source=self.info.id, media_type=details.clip.media_type)
         return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
+
+
+PROVIDER: Final[ProviderFactory] = DvidsProvider

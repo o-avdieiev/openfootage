@@ -1,0 +1,54 @@
+{
+  "note": "synthetic variant of artworks/441847: CC0 status but a copyright statement; restrictive evidence wins",
+  "input": {
+    "id": 441847,
+    "accession_number": "2021.130",
+    "share_license_status": "CC0",
+    "title": "Square Bowl with Pampas Cats",
+    "url": "https://clevelandart.org/art/2021.130",
+    "copyright": "© Estate of the artist",
+    "creditline": "Purchase from the J. H. Wade Fund",
+    "creators": [],
+    "images": {
+      "web": {
+        "url": "https://openaccess-cdn.clevelandart.org/2021.130/2021.130_web.jpg",
+        "width": "900",
+        "height": "602",
+        "filesize": "178755",
+        "filename": "2021.130_web.jpg"
+      },
+      "print": {
+        "url": "https://openaccess-cdn.clevelandart.org/2021.130/2021.130_print.jpg",
+        "width": "3400",
+        "height": "2273",
+        "filesize": "1324348",
+        "filename": "2021.130_print.jpg"
+      },
+      "full": {
+        "url": "https://openaccess-cdn.clevelandart.org/2021.130/2021.130_full.tif",
+        "width": "6350",
+        "height": "4246",
+        "filesize": "80911028",
+        "filename": "2021.130_full.tif"
+      }
+    },
+    "creation_date": "500–400 BCE",
+    "type": "Ceramic"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Square Bowl with Pampas Cats\" — Cleveland Museum of Art, https://clevelandart.org/art/2021.130 (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": "© Estate of the artist"
+  }
+}

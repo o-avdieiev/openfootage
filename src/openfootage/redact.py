@@ -5,7 +5,7 @@ import re
 from typing import Final
 from urllib.parse import unquote_plus
 
-SECRET_PARAMS: Final = frozenset({"key", "api_key", "apikey", "token", "access_token", "wskey", "x-api-key"})
+SECRET_PARAMS: Final = frozenset({"key", "api_key", "apikey", "token", "access_token", "wskey", "x-api-key", "client_id", "client_secret"})
 REDACTED: Final = "REDACTED"
 
 _URL_RE: Final = re.compile(r"https?://[^\s\"'<>]+", re.IGNORECASE)

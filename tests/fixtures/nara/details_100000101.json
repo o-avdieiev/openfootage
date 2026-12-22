@@ -1,0 +1,70 @@
+{
+  "body": {
+    "hits": {
+      "total": {
+        "value": 1,
+        "relation": "eq"
+      },
+      "max_score": 10.0,
+      "hits": [
+        {
+          "_index": "records",
+          "_id": "100000101",
+          "_score": 10.0,
+          "_source": {
+            "record": {
+              "naId": 100000101,
+              "title": "Aircraft carrier at anchor, photograph",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Photographs and other Graphic Materials"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Navy. Naval Photographic Center. 12/1/1959-ca. 1998",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 300001
+                }
+              ],
+              "productionDates": [
+                {
+                  "year": 1969,
+                  "month": 7,
+                  "day": 20
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description: aircraft carrier at anchor, photograph.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000101-1",
+                  "objectType": "Image (JPG)",
+                  "objectFilename": "100000101-1.jpg",
+                  "objectFileSize": 2400000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/images/100000101/100000101-1.jpg",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000101-1.jpg"
+                },
+                {
+                  "objectId": "100000101-2",
+                  "objectType": "Image (TIFF)",
+                  "objectFilename": "100000101-2.tif",
+                  "objectFileSize": 48000000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/images/100000101/100000101-2.tif"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

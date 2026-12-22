@@ -12,7 +12,7 @@ from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError
 from openfootage.http import HttpClient
-from openfootage.models import Caveat, Confidence, License, RightsBasis
+from openfootage.models import Caveat, Confidence, License, MediaType, Orientation, RightsBasis
 from openfootage.providers import BUILTIN_PROVIDERS, pexels
 from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch, ServerFilter
 from openfootage.providers.pexels import PexelsProvider
@@ -24,6 +24,9 @@ TEST_KEY = "test-key-not-real-pexels"
 SEARCH_URL = "https://api.pexels.com/v1/videos/search"
 VIDEO_URL = "https://api.pexels.com/v1/videos/videos/"
 VIDEO_ID = "2499611"
+PHOTO_SEARCH_URL = "https://api.pexels.com/v1/search"
+PHOTO_URL = "https://api.pexels.com/v1/photos/"
+PHOTO_ID = "photo-2014422"
 
 
 def load(name: str) -> Any:  # noqa: ANN401 - fixtures are edited freely in tests
@@ -34,6 +37,24 @@ def search_request(offset: int = 0, size: int = 10, min_height: int | None = Non
     return ProviderSearch(
         query="nature", offset=offset, size=size, filters=MetadataFilters(min_height=min_height), deadline=time.monotonic() + 60
     )
+
+
+def photo_request(
+    offset: int = 0, size: int = 10, *, min_width: int | None = None, orientation: Orientation | None = None
+) -> ProviderSearch:
+    return ProviderSearch(
+        query="nature",
+        offset=offset,
+        size=size,
+        filters=MetadataFilters(min_width=min_width, orientation=orientation),
+        deadline=time.monotonic() + 60,
+        media_type=MediaType.IMAGE,
+    )
+
+
+def route_photo(respx_mock: respx.MockRouter, body: JsonValue | httpx.Response = None) -> respx.Route:
+    response = body if isinstance(body, httpx.Response) else httpx.Response(200, json=body or load("photo.json"))
+    return respx_mock.get(url__startswith=PHOTO_URL).mock(return_value=response)
 
 
 def route_video(respx_mock: respx.MockRouter, body: JsonValue | httpx.Response = None) -> respx.Route:
@@ -82,6 +103,17 @@ class TestPexelsContract(ProviderContract):
         # Synthetic: the documentation shows no HTTP-200 error body; any body without a "videos" list is treated as one.
         return {"error": "Something went wrong"}
 
+    def image_search_fixture(self) -> JsonValue:
+        result: JsonValue = load("search_photos.json")
+        return result
+
+    def route_image_search(self, respx_mock: respx.MockRouter, response: httpx.Response) -> respx.Route:
+        return respx_mock.get(url__startswith=PHOTO_SEARCH_URL).mock(return_value=response)
+
+    def image_details_fixture(self, respx_mock: respx.MockRouter) -> str:
+        route_photo(respx_mock)
+        return PHOTO_ID
+
     # --- info --------------------------------------------------------------------------------------------------
 
     def test_info(self, provider: Provider) -> None:
@@ -90,9 +122,10 @@ class TestPexelsContract(ProviderContract):
         assert info.requires_key == "OPENFOOTAGE_PEXELS_API_KEY"
         assert info.max_page_size == 80
         assert info.max_offset is None
-        assert info.server_side_filters == frozenset({ServerFilter.MIN_HEIGHT})
+        assert info.server_side_filters == frozenset({ServerFilter.MIN_HEIGHT, ServerFilter.MIN_WIDTH, ServerFilter.ORIENTATION})
         assert (info.max_concurrency, info.min_interval_s) == (1, 1.0)
-        assert info.download_host_suffixes == ("videos.pexels.com",)
+        assert info.download_host_suffixes == ("videos.pexels.com", "images.pexels.com")
+        assert info.media_types == frozenset({MediaType.VIDEO, MediaType.IMAGE})
 
     def test_registered(self) -> None:
         assert PexelsProvider in BUILTIN_PROVIDERS
@@ -202,6 +235,183 @@ class TestPexelsContract(ProviderContract):
             await provider.search(search_request())
         assert exc.value.code is ErrorCode.RATE_LIMITED
 
+    # --- photos ------------------------------------------------------------------------------------------------
+
+    async def test_photo_search_maps_fields(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route = self.route_image_search(respx_mock, httpx.Response(200, json=load("search_photos.json")))
+        page = await provider.search(photo_request(size=3))
+        request = route.calls.last.request
+        assert str(request.url).startswith(PHOTO_SEARCH_URL + "?")
+        assert request.headers["Authorization"] == TEST_KEY
+        assert dict(request.url.params) == {"query": "nature", "page": "1", "per_page": "3"}
+        assert (page.native_count, page.total, page.exhausted) == (3, 8000, False)
+        first, second, third = page.clips
+        assert first.clip_id == "photo-2014422"
+        assert first.media_type is MediaType.IMAGE
+        assert first.duration_s is None
+        assert first.title == "Brown Rocks During Golden Hour"
+        assert first.page_url == "https://www.pexels.com/photo/brown-rocks-during-golden-hour-2014422/"
+        assert first.creator == "Joey Farina"
+        assert (first.width, first.height) == (3024, 3024)
+        assert first.thumbnail_url == "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&h=350"
+        assert first.license.id == licenses.PEXELS_LICENSE
+        assert first.unusable_reason is None
+        assert second.title == "Lighthouse on a cliff"  # empty alt: the URL slug
+        assert third.title == "Pexels photo 3408744"  # no alt, no slug
+
+    @pytest.mark.parametrize(
+        ("min_width", "size"), [(None, None), (1920, None), (2400, "small"), (4000, "medium"), (5999, "medium"), (6000, "large")]
+    )
+    async def test_photo_min_width_maps_to_size(
+        self, provider: Provider, respx_mock: respx.MockRouter, min_width: int | None, size: str | None
+    ) -> None:
+        route = self.route_image_search(respx_mock, httpx.Response(200, json=load("search_photos_empty.json")))
+        await provider.search(photo_request(min_width=min_width))
+        assert route.calls.last.request.url.params.get("size") == size
+
+    @pytest.mark.parametrize("orientation", ["landscape", "portrait", "square"])
+    async def test_photo_orientation_passes_through(
+        self, provider: Provider, respx_mock: respx.MockRouter, orientation: Orientation
+    ) -> None:
+        route = self.route_image_search(respx_mock, httpx.Response(200, json=load("search_photos_empty.json")))
+        page = await provider.search(photo_request(orientation=orientation))
+        assert route.calls.last.request.url.params["orientation"] == orientation
+        assert page.exhausted and page.clips == ()
+
+    async def test_video_search_ignores_image_filters(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route = self.route_search(respx_mock, httpx.Response(200, json=load("search_empty.json")))
+        request = search_request().model_copy(update={"filters": MetadataFilters(min_width=6000, orientation="portrait")})
+        await provider.search(request)
+        params = route.calls.last.request.url.params
+        assert "orientation" not in params
+        assert "size" not in params
+
+    async def test_photo_bad_records(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("search_photos.json")
+        body["photos"][0]["id"] = 0
+        body["photos"][1] = "odd"
+        body["photos"][2]["src"] = {"original": "https://evil.example/p.jpeg", "medium": "http://images.pexels.com/p.jpeg"}
+        self.route_image_search(respx_mock, httpx.Response(200, json=body))
+        page = await provider.search(photo_request(size=3))
+        assert [c.unusable_reason for c in page.clips] == ["unusable record", "unusable record", "no downloadable rendition"]
+        assert page.clips[2].thumbnail_url is None
+        assert page.clips[2].media_type is MediaType.IMAGE
+
+    async def test_photo_missing_optional_fields(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("search_photos.json")
+        photo = body["photos"][0]
+        for field in ("url", "photographer", "width", "height", "alt"):
+            del photo[field]
+        self.route_image_search(respx_mock, httpx.Response(200, json=body))
+        clip = (await provider.search(photo_request(size=3))).clips[0]
+        assert clip.title == "Pexels photo 2014422"
+        assert clip.page_url == "https://www.pexels.com/photo/2014422/"
+        assert clip.creator is None
+        assert (clip.width, clip.height) == (None, None)
+
+    async def test_photo_unexpected_shape_is_an_error(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        self.route_image_search(respx_mock, httpx.Response(200, json=load("search_page.json")))  # "videos", not "photos"
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.search(photo_request())
+        assert exc.value.code is ErrorCode.UPSTREAM_ERROR
+
+    async def test_photo_search_rejected_key(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        self.route_image_search(respx_mock, httpx.Response(401, json=load("error_401.json")))
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.search(photo_request())
+        assert exc.value.code is ErrorCode.API_KEY_REJECTED
+
+    async def test_photo_details_renditions(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route = route_photo(respx_mock)
+        details = await provider.details(PHOTO_ID)
+        assert str(route.calls.last.request.url) == PHOTO_URL + "2014422"
+        assert route.calls.last.request.headers["Authorization"] == TEST_KEY
+        assert details.clip.media_type is MediaType.IMAGE
+        assert details.clip.clip_id == PHOTO_ID
+        assert [(r.id, r.width, r.height, r.container) for r in details.renditions] == [
+            ("original", 3024, 3024, "jpg"),
+            ("large2x", 1300, 1300, "jpg"),
+            ("large", 650, 650, "jpg"),
+            ("medium", 350, 350, "jpg"),
+        ]
+        assert all(r.url.startswith("https://images.pexels.com/photos/2014422/") for r in details.renditions)
+        assert (await provider.resolve_download(PHOTO_ID, "best")).rendition.id == "original"
+        smallest = await provider.resolve_download(PHOTO_ID, "smallest")
+        assert (smallest.rendition.id, smallest.suggested_ext) == ("medium", "jpg")
+
+    async def test_photo_landscape_and_png_sizes(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("search_photos.json")["photos"][1]
+        route_photo(respx_mock, body)
+        details = await provider.details("photo-1323550")
+        assert [(r.width, r.height) for r in details.renditions] == [(6000, 4000), (1880, 1253), (940, 627), (525, 350)]
+        respx_mock.reset()
+        route_photo(respx_mock, load("search_photos.json")["photos"][2])
+        details = await provider.details("photo-3408744")
+        assert {r.container for r in details.renditions} == {"png"}
+
+    async def test_photo_small_or_unknown_size_is_not_upscaled(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = {**load("photo.json"), "width": 800, "height": 300}
+        route_photo(respx_mock, body)
+        details = await provider.details(PHOTO_ID)
+        assert [(r.width, r.height) for r in details.renditions] == [(800, 300), (800, 300), (800, 300), (800, 300)]
+        respx_mock.reset()
+        route_photo(respx_mock, {**load("photo.json"), "id": 2014423, "width": 0, "height": None})
+        details = await provider.details("photo-2014423")  # another id: the first answer is cached
+        assert {(r.width, r.height) for r in details.renditions} == {(None, None)}
+
+    async def test_photo_renditions_skip_unsafe_and_unknown(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("photo.json")
+        source = body["src"]
+        source["large2x"] = "http://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg"
+        source["large"] = "https://images.pexels.com.evil.example/x.jpeg"
+        source["medium"] = "https://images.pexels.com/photos/2014422/pexels-photo-2014422.heic?h=350"
+        source["original"] = 5
+        route_photo(respx_mock, body)
+        details = await provider.details(PHOTO_ID)
+        assert details.renditions == ()
+        assert details.clip.unusable_reason == "no downloadable rendition"
+
+    async def test_photo_details_not_found(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route_photo(respx_mock, httpx.Response(404, json={"status": 404, "code": "Not Found"}))
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.details(PHOTO_ID)
+        assert exc.value.code is ErrorCode.CLIP_NOT_FOUND
+
+    async def test_photo_details_rejected_key(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route_photo(respx_mock, httpx.Response(401, json=load("error_401.json")))
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.details(PHOTO_ID)
+        assert exc.value.code is ErrorCode.API_KEY_REJECTED
+
+    async def test_photo_details_other_status_is_upstream_error(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route_photo(respx_mock, httpx.Response(400, text="bad"))
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.details(PHOTO_ID)
+        assert exc.value.code is ErrorCode.UPSTREAM_ERROR
+
+    async def test_photo_details_unparseable_or_other_id(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route = route_photo(respx_mock, {"id": "x"})
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.details(PHOTO_ID)
+        assert exc.value.code is ErrorCode.UPSTREAM_ERROR
+        route.mock(return_value=httpx.Response(200, json={**load("photo.json"), "id": 1}))
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.details("photo-2014423")  # another id: the first answer is cached
+        assert exc.value.code is ErrorCode.CLIP_NOT_FOUND
+
+    async def test_ids_route_to_their_endpoint(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        video = route_video(respx_mock)
+        photo = route_photo(respx_mock)
+        assert (await provider.details(VIDEO_ID)).clip.media_type is MediaType.VIDEO
+        assert (await provider.details(PHOTO_ID)).clip.media_type is MediaType.IMAGE
+        assert (video.call_count, photo.call_count) == (1, 1)
+
+    @pytest.mark.parametrize("bad", ["photo-0", "photo-", "image-1", "photo-12x", "photo-1234567890123"])
+    async def test_bad_photo_ids_are_rejected(self, provider: Provider, bad: str) -> None:
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.details(bad)
+        assert exc.value.code is ErrorCode.INVALID_ARGUMENT
+
     # --- details -----------------------------------------------------------------------------------------------
 
     async def test_details_renditions(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
@@ -301,6 +511,18 @@ def test_title_from_url(url: str | None, expected: str | None) -> None:
     assert pexels.title_from_url(url, "1093662") == expected
 
 
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("https://www.pexels.com/photo/brown-rocks-during-golden-hour-2014422/", "Brown rocks during golden hour"),
+        ("https://www.pexels.com/photo/2014422/", None),
+        ("https://www.pexels.com/video/brown-rocks-2014422/", None),
+    ],
+)
+def test_photo_title_from_url(url: str, expected: str | None) -> None:
+    assert pexels.title_from_url(url, "2014422", kind="photo") == expected
+
+
 # --- license goldens -------------------------------------------------------------------------------------------
 
 
@@ -309,15 +531,19 @@ def _golden_cases() -> list[Path]:
 
 
 def test_golden_directory_is_populated() -> None:
-    assert {p.stem for p in _golden_cases()} >= {"plain", "no_user"}
+    assert {p.stem for p in _golden_cases()} >= {"plain", "no_user", "photo_plain", "photo_no_alt"}
 
 
 @pytest.mark.parametrize("path", _golden_cases(), ids=lambda p: p.stem)
 def test_license_goldens(path: Path) -> None:
     case = json.loads(path.read_text(encoding="utf-8"))
     provider = PexelsProvider.__new__(PexelsProvider)
-    clip = provider._clip(pexels._PexelsVideo.model_validate(case["input"]))
+    if case.get("media_type") == "image":
+        clip = provider._photo_clip(pexels._PexelsPhoto.model_validate(case["input"]))
+    else:
+        clip = provider._clip(pexels._PexelsVideo.model_validate(case["input"]))
     assert clip is not None
+    assert clip.media_type is MediaType(case.get("media_type", "video"))
     assert clip.license == License.model_validate_json(json.dumps(case["expected"]))
 
 

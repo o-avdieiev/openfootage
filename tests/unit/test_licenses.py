@@ -446,3 +446,58 @@ def test_platform_license_downgraded_by_third_party_caveat(license_id: str, url:
     )
     assert lic.commercial_use is None
     assert lic.confidence is Confidence.INFERRED
+
+
+# --- v0.3: Unsplash and Coverr, the AI-generated disclosure ----------------------------------------------------------
+
+
+def test_v03_platform_license_ids() -> None:
+    assert L.UNSPLASH_LICENSE == "LicenseRef-openfootage-unsplash-license"
+    assert L.COVERR_LICENSE == "LicenseRef-openfootage-coverr-license"
+    assert L._canonical_url(L.UNSPLASH_LICENSE) == "https://unsplash.com/license"
+    assert L._canonical_url(L.COVERR_LICENSE) == "https://coverr.co/license"
+
+
+def test_unsplash_license_flags_and_attribution() -> None:
+    assert L.flags_for(L.UNSPLASH_LICENSE, RightsBasis.PLATFORM_LICENSE) == (True, True, True, False)
+    parts = AttributionParts(title="Desert road", author="Jane Doe", source_name="Unsplash", page_url="https://unsplash.com/photos/abc")
+    lic = L.build_license(
+        license_id=L.UNSPLASH_LICENSE, basis=RightsBasis.PLATFORM_LICENSE, confidence=Confidence.SOURCE_DEFAULT, parts=parts
+    )
+    assert lic.url == "https://unsplash.com/license"
+    assert (
+        lic.attribution_text == '"Desert road" — photo by Jane Doe on Unsplash (Unsplash License). Source: https://unsplash.com/photos/abc'
+    )
+    anonymous = L.build_license(
+        license_id=L.UNSPLASH_LICENSE,
+        basis=RightsBasis.PLATFORM_LICENSE,
+        confidence=Confidence.SOURCE_DEFAULT,
+        parts=AttributionParts(title="Road", author=None, source_name="Unsplash", page_url="https://unsplash.com/photos/x"),
+    )
+    assert anonymous.attribution_text == '"Road" — photo on Unsplash (Unsplash License). Source: https://unsplash.com/photos/x'
+
+
+def test_coverr_license_requires_attribution() -> None:
+    assert L.flags_for(L.COVERR_LICENSE, RightsBasis.PLATFORM_LICENSE) == (True, True, True, False)
+    parts = AttributionParts(title="City night", author="Someone", source_name="Coverr", page_url="https://coverr.co/videos/city")
+    lic = L.build_license(
+        license_id=L.COVERR_LICENSE, basis=RightsBasis.PLATFORM_LICENSE, confidence=Confidence.SOURCE_DEFAULT, parts=parts
+    )
+    assert (lic.commercial_use, lic.derivatives_allowed, lic.attribution_required, lic.share_alike) == (True, True, True, False)
+    assert (
+        lic.attribution_text == '"City night" — video by Coverr (https://coverr.co) (Coverr License). Source: https://coverr.co/videos/city'
+    )
+
+
+def test_ai_generated_caveat_is_a_disclosure_not_a_downgrade() -> None:
+    lic = L.build_license(
+        license_id=L.PIXABAY_LICENSE,
+        basis=RightsBasis.PLATFORM_LICENSE,
+        confidence=Confidence.SOURCE_DEFAULT,
+        parts=PARTS,
+        caveats=[Caveat.AI_GENERATED],
+    )
+    assert Caveat.AI_GENERATED.value == "ai_generated"
+    assert lic.commercial_use is True
+    assert lic.confidence is Confidence.SOURCE_DEFAULT
+    assert lic.caveats == frozenset({Caveat.AI_GENERATED})

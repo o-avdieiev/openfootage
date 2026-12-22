@@ -1,0 +1,646 @@
+{
+  "type": "ResultList",
+  "pageSize": 10,
+  "totalPages": 32,
+  "totalResults": 320,
+  "results": [
+    {
+      "locations": [
+        {
+          "url": "https://iiif.wellcomecollection.org/image/V0049264/info.json",
+          "credit": "Wellcome Collection",
+          "license": {
+            "id": "pdm",
+            "type": "License",
+            "label": "Public Domain Mark",
+            "url": "https://creativecommons.org/share-your-work/public-domain/pdm/"
+          },
+          "accessConditions": [
+            {
+              "method": {
+                "id": "view-online",
+                "type": "AccessMethod",
+                "label": "View online"
+              },
+              "status": {
+                "id": "open",
+                "type": "AccessStatus",
+                "label": "Open"
+              },
+              "type": "AccessCondition"
+            }
+          ],
+          "locationType": {
+            "id": "iiif-image",
+            "type": "LocationType",
+            "label": "IIIF Image API"
+          },
+          "type": "DigitalLocation"
+        }
+      ],
+      "source": {
+        "id": "cbad6b6c",
+        "title": "Hogarth painting the comic muse. Etching after W. Hogarth.",
+        "type": "Work",
+        "contributors": [
+          {
+            "agent": {
+              "id": "xubtakxu",
+              "label": "William Hogarth",
+              "identifiers": [
+                {
+                  "value": "n80126106",
+                  "type": "Identifier",
+                  "identifierType": {
+                    "id": "lc-names",
+                    "type": "IdentifierType",
+                    "label": "Library of Congress Name authority records"
+                  }
+                }
+              ],
+              "type": "Person"
+            },
+            "roles": [],
+            "primary": true,
+            "type": "Contributor"
+          }
+        ]
+      },
+      "aspectRatio": 0.865,
+      "id": "xpwzv5ha",
+      "type": "Image"
+    },
+    {
+      "locations": [
+        {
+          "url": "https://iiif.wellcomecollection.org/image/L0004462/info.json",
+          "credit": "Wellcome Collection",
+          "license": {
+            "id": "cc-by",
+            "type": "License",
+            "label": "Attribution 4.0 International (CC BY 4.0)",
+            "url": "http://creativecommons.org/licenses/by/4.0/"
+          },
+          "accessConditions": [
+            {
+              "method": {
+                "id": "view-online",
+                "type": "AccessMethod",
+                "label": "View online"
+              },
+              "status": {
+                "id": "open",
+                "type": "AccessStatus",
+                "label": "Open"
+              },
+              "type": "AccessCondition"
+            }
+          ],
+          "locationType": {
+            "id": "iiif-image",
+            "type": "LocationType",
+            "label": "IIIF Image API"
+          },
+          "type": "DigitalLocation"
+        }
+      ],
+      "source": {
+        "id": "uzccjhyg",
+        "title": "Hogarth's, The Good Samaritan",
+        "type": "Work",
+        "contributors": []
+      },
+      "aspectRatio": 1.21580547112462,
+      "id": "crra9e2r",
+      "type": "Image"
+    },
+    {
+      "locations": [
+        {
+          "url": "https://iiif.wellcomecollection.org/image/L0004604/info.json",
+          "credit": "Wellcome Collection",
+          "license": {
+            "id": "pdm",
+            "type": "License",
+            "label": "Public Domain Mark",
+            "url": "https://creativecommons.org/share-your-work/public-domain/pdm/"
+          },
+          "accessConditions": [
+            {
+              "method": {
+                "id": "view-online",
+                "type": "AccessMethod",
+                "label": "View online"
+              },
+              "status": {
+                "id": "open",
+                "type": "AccessStatus",
+                "label": "Open"
+              },
+              "type": "AccessCondition"
+            }
+          ],
+          "locationType": {
+            "id": "iiif-image",
+            "type": "LocationType",
+            "label": "IIIF Image API"
+          },
+          "type": "DigitalLocation"
+        }
+      ],
+      "source": {
+        "id": "ejp73g48",
+        "title": "Beer Street by William Hogarth",
+        "type": "Work",
+        "contributors": [
+          {
+            "agent": {
+              "id": "rfb2qfb9",
+              "label": "William Hogarth",
+              "identifiers": [
+                {
+                  "value": "william hogarth",
+                  "type": "Identifier",
+                  "identifierType": {
+                    "id": "label-derived",
+                    "type": "IdentifierType",
+                    "label": "Identifier derived from the label of the referent"
+                  }
+                }
+              ],
+              "type": "Agent"
+            },
+            "roles": [],
+            "primary": true,
+            "type": "Contributor"
+          }
+        ]
+      },
+      "aspectRatio": 0.78,
+      "id": "knqurc8z",
+      "type": "Image"
+    },
+    {
+      "locations": [
+        {
+          "url": "https://iiif.wellcomecollection.org/image/L0004605/info.json",
+          "credit": "Wellcome Collection",
+          "license": {
+            "id": "cc-by",
+            "type": "License",
+            "label": "Attribution 4.0 International (CC BY 4.0)",
+            "url": "http://creativecommons.org/licenses/by/4.0/"
+          },
+          "accessConditions": [
+            {
+              "method": {
+                "id": "view-online",
+                "type": "AccessMethod",
+                "label": "View online"
+              },
+              "status": {
+                "id": "open",
+                "type": "AccessStatus",
+                "label": "Open"
+              },
+              "type": "AccessCondition"
+            }
+          ],
+          "locationType": {
+            "id": "iiif-image",
+            "type": "LocationType",
+            "label": "IIIF Image API"
+          },
+          "type": "DigitalLocation"
+        }
+      ],
+      "source": {
+        "id": "tfm3zjpu",
+        "title": "Gin Lane by William Hogarth.",
+        "type": "Work",
+        "contributors": []
+      },
+      "aspectRatio": 0.8175,
+      "id": "ts7gybyc",
+      "type": "Image"
+    },
+    {
+      "locations": [
+        {
+          "url": "https://iiif.wellcomecollection.org/image/V0049249/info.json",
+          "credit": "Wellcome Collection",
+          "license": {
+            "id": "pdm",
+            "type": "License",
+            "label": "Public Domain Mark",
+            "url": "https://creativecommons.org/share-your-work/public-domain/pdm/"
+          },
+          "accessConditions": [
+            {
+              "method": {
+                "id": "view-online",
+                "type": "AccessMethod",
+                "label": "View online"
+              },
+              "status": {
+                "id": "open",
+                "type": "AccessStatus",
+                "label": "Open"
+              },
+              "type": "AccessCondition"
+            }
+          ],
+          "locationType": {
+            "id": "iiif-image",
+            "type": "LocationType",
+            "label": "IIIF Image API"
+          },
+          "type": "DigitalLocation"
+        }
+      ],
+      "source": {
+        "id": "qe65pc9s",
+        "title": "The battle of the pictures: between an auction house and Hogarth's studio, old master paintings are lined up in ranks outnumbering and attacking Hogarth's contemporary counterparts. Etching by W. Hogarth.",
+        "type": "Work",
+        "contributors": [
+          {
+            "agent": {
+              "id": "xubtakxu",
+              "label": "William Hogarth",
+              "identifiers": [
+                {
+                  "value": "n80126106",
+                  "type": "Identifier",
+                  "identifierType": {
+                    "id": "lc-names",
+                    "type": "IdentifierType",
+                    "label": "Library of Congress Name authority records"
+                  }
+                }
+              ],
+              "type": "Person"
+            },
+            "roles": [],
+            "primary": true,
+            "type": "Contributor"
+          }
+        ]
+      },
+      "aspectRatio": 1.075268817204301,
+      "id": "a4rr4ud5",
+      "type": "Image"
+    },
+    {
+      "locations": [
+        {
+          "url": "https://iiif.wellcomecollection.org/image/V0003829/info.json",
+          "credit": "Wellcome Collection",
+          "license": {
+            "id": "pdm",
+            "type": "License",
+            "label": "Public Domain Mark",
+            "url": "https://creativecommons.org/share-your-work/public-domain/pdm/"
+          },
+          "accessConditions": [
+            {
+              "method": {
+                "id": "view-online",
+                "type": "AccessMethod",
+                "label": "View online"
+              },
+              "status": {
+                "id": "open",
+                "type": "AccessStatus",
+                "label": "Open"
+              },
+              "type": "AccessCondition"
+            }
+          ],
+          "locationType": {
+            "id": "iiif-image",
+            "type": "LocationType",
+            "label": "IIIF Image API"
+          },
+          "type": "DigitalLocation"
+        }
+      ],
+      "source": {
+        "id": "hbvmm9pv",
+        "title": "Sarah Mapp. Wood engraving after W. Hogarth.",
+        "type": "Work",
+        "contributors": [
+          {
+            "agent": {
+              "id": "xubtakxu",
+              "label": "William Hogarth",
+              "identifiers": [
+                {
+                  "value": "n80126106",
+                  "type": "Identifier",
+                  "identifierType": {
+                    "id": "lc-names",
+                    "type": "IdentifierType",
+                    "label": "Library of Congress Name authority records"
+                  }
+                }
+              ],
+              "type": "Person"
+            },
+            "roles": [],
+            "primary": true,
+            "type": "Contributor"
+          }
+        ]
+      },
+      "aspectRatio": 0.565,
+      "id": "r4fd6jh5",
+      "type": "Image"
+    },
+    {
+      "locations": [
+        {
+          "url": "https://iiif.wellcomecollection.org/image/V0049258/info.json",
+          "credit": "Wellcome Collection",
+          "license": {
+            "id": "pdm",
+            "type": "License",
+            "label": "Public Domain Mark",
+            "url": "https://creativecommons.org/share-your-work/public-domain/pdm/"
+          },
+          "accessConditions": [
+            {
+              "method": {
+                "id": "view-online",
+                "type": "AccessMethod",
+                "label": "View online"
+              },
+              "status": {
+                "id": "open",
+                "type": "AccessStatus",
+                "label": "Open"
+              },
+              "type": "AccessCondition"
+            }
+          ],
+          "locationType": {
+            "id": "iiif-image",
+            "type": "LocationType",
+            "label": "IIIF Image API"
+          },
+          "type": "DigitalLocation"
+        }
+      ],
+      "source": {
+        "id": "sw95att7",
+        "title": "Self-portrait of W. Hogarth in a Montero cap, with his dog Trump. Stipple engraving by B. Smith after W. Hogarth.",
+        "type": "Work",
+        "contributors": [
+          {
+            "agent": {
+              "id": "xubtakxu",
+              "label": "William Hogarth",
+              "identifiers": [
+                {
+                  "value": "n80126106",
+                  "type": "Identifier",
+                  "identifierType": {
+                    "id": "lc-names",
+                    "type": "IdentifierType",
+                    "label": "Library of Congress Name authority records"
+                  }
+                }
+              ],
+              "type": "Person"
+            },
+            "roles": [],
+            "primary": true,
+            "type": "Contributor"
+          },
+          {
+            "agent": {
+              "id": "xx6dwsjh",
+              "label": "Benjamin Smith",
+              "identifiers": [
+                {
+                  "value": "n84136352",
+                  "type": "Identifier",
+                  "identifierType": {
+                    "id": "lc-names",
+                    "type": "IdentifierType",
+                    "label": "Library of Congress Name authority records"
+                  }
+                }
+              ],
+              "type": "Person"
+            },
+            "roles": [],
+            "primary": false,
+            "type": "Contributor"
+          }
+        ]
+      },
+      "aspectRatio": 0.75,
+      "id": "ddhyyzq8",
+      "type": "Image"
+    },
+    {
+      "locations": [
+        {
+          "url": "https://iiif.wellcomecollection.org/image/V0049214/info.json",
+          "credit": "Wellcome Collection",
+          "license": {
+            "id": "pdm",
+            "type": "License",
+            "label": "Public Domain Mark",
+            "url": "https://creativecommons.org/share-your-work/public-domain/pdm/"
+          },
+          "accessConditions": [
+            {
+              "method": {
+                "id": "view-online",
+                "type": "AccessMethod",
+                "label": "View online"
+              },
+              "status": {
+                "id": "open",
+                "type": "AccessStatus",
+                "label": "Open"
+              },
+              "type": "AccessCondition"
+            }
+          ],
+          "locationType": {
+            "id": "iiif-image",
+            "type": "LocationType",
+            "label": "IIIF Image API"
+          },
+          "type": "DigitalLocation"
+        }
+      ],
+      "source": {
+        "id": "h9nwz8ja",
+        "title": "An election banquet. Engraving by W. Hogarth, 1755.",
+        "type": "Work",
+        "contributors": [
+          {
+            "agent": {
+              "id": "xubtakxu",
+              "label": "William Hogarth",
+              "identifiers": [
+                {
+                  "value": "n80126106",
+                  "type": "Identifier",
+                  "identifierType": {
+                    "id": "lc-names",
+                    "type": "IdentifierType",
+                    "label": "Library of Congress Name authority records"
+                  }
+                }
+              ],
+              "type": "Person"
+            },
+            "roles": [],
+            "primary": true,
+            "type": "Contributor"
+          }
+        ]
+      },
+      "aspectRatio": 1.2658227848101267,
+      "id": "ngqdmtbx",
+      "type": "Image"
+    },
+    {
+      "locations": [
+        {
+          "url": "https://iiif.wellcomecollection.org/image/V0049241/info.json",
+          "credit": "Wellcome Collection",
+          "license": {
+            "id": "pdm",
+            "type": "License",
+            "label": "Public Domain Mark",
+            "url": "https://creativecommons.org/share-your-work/public-domain/pdm/"
+          },
+          "accessConditions": [
+            {
+              "method": {
+                "id": "view-online",
+                "type": "AccessMethod",
+                "label": "View online"
+              },
+              "status": {
+                "id": "open",
+                "type": "AccessStatus",
+                "label": "Open"
+              },
+              "type": "AccessCondition"
+            }
+          ],
+          "locationType": {
+            "id": "iiif-image",
+            "type": "LocationType",
+            "label": "IIIF Image API"
+          },
+          "type": "DigitalLocation"
+        }
+      ],
+      "source": {
+        "id": "jq7dcus4",
+        "title": "Scholars at a lecture. Engraving by W. Hogarth.",
+        "type": "Work",
+        "contributors": [
+          {
+            "agent": {
+              "id": "xubtakxu",
+              "label": "William Hogarth",
+              "identifiers": [
+                {
+                  "value": "n80126106",
+                  "type": "Identifier",
+                  "identifierType": {
+                    "id": "lc-names",
+                    "type": "IdentifierType",
+                    "label": "Library of Congress Name authority records"
+                  }
+                }
+              ],
+              "type": "Person"
+            },
+            "roles": [],
+            "primary": true,
+            "type": "Contributor"
+          }
+        ]
+      },
+      "aspectRatio": 0.835,
+      "id": "qjb7jkdz",
+      "type": "Image"
+    },
+    {
+      "locations": [
+        {
+          "url": "https://iiif.wellcomecollection.org/image/L0013091/info.json",
+          "credit": "Wellcome Collection",
+          "license": {
+            "id": "cc-by",
+            "type": "License",
+            "label": "Attribution 4.0 International (CC BY 4.0)",
+            "url": "http://creativecommons.org/licenses/by/4.0/"
+          },
+          "accessConditions": [
+            {
+              "method": {
+                "id": "view-online",
+                "type": "AccessMethod",
+                "label": "View online"
+              },
+              "status": {
+                "id": "open",
+                "type": "AccessStatus",
+                "label": "Open"
+              },
+              "type": "AccessCondition"
+            }
+          ],
+          "locationType": {
+            "id": "iiif-image",
+            "type": "LocationType",
+            "label": "IIIF Image API"
+          },
+          "type": "DigitalLocation"
+        }
+      ],
+      "source": {
+        "id": "b6k47mqj",
+        "title": "'A midnight modern conversation', after William Hogarth.",
+        "type": "Work",
+        "contributors": [
+          {
+            "agent": {
+              "id": "yvgt4znu",
+              "label": "T. Cook",
+              "identifiers": [
+                {
+                  "value": "t. cook",
+                  "type": "Identifier",
+                  "identifierType": {
+                    "id": "label-derived",
+                    "type": "IdentifierType",
+                    "label": "Identifier derived from the label of the referent"
+                  }
+                }
+              ],
+              "type": "Agent"
+            },
+            "roles": [],
+            "primary": true,
+            "type": "Contributor"
+          }
+        ]
+      },
+      "aspectRatio": 1.2987012987012987,
+      "id": "gnuumgra",
+      "type": "Image"
+    }
+  ],
+  "nextPage": "https://api.wellcomecollection.org/catalogue/v2/images?include=source.contributors&page=2&pageSize=10&query=hogarth"
+}

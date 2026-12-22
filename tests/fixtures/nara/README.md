@@ -23,3 +23,12 @@ tests use a short HTML string for it instead of storing the page.
 
 License goldens live in `tests/fixtures/licenses/nara/`; each holds a `note` (all synthetic), the record as `input`
 and the expected `License`.
+
+## Image lane (v0.3), also synthetic
+
+| File | Stands for | Contents |
+|---|---|---|
+| `search_photographs.json` | `/records/search?q=…&typeOfMaterials=Photographs and other Graphic Materials&availableOnline=true&page=1&limit=10` | 8 records (NAIDs 100000101–100000108): unrestricted JPG + TIFF photo, `Restricted - Partly` with a `Copyright` restriction, `Unrestricted` with a `©` title, TIFF-only drawing, JPG on a non-allowlisted `http://` host, a moving-images record, a PDF-only record, an unrestricted GIF; `total.value` 512 |
+| `details_100000101.json` | `/records/search?naId_is=100000101` | the first record of `search_photographs.json` |
+
+Image URLs follow the swagger example `https://nara-media-001.s3.amazonaws.com/arcmedia/media/images/…`.

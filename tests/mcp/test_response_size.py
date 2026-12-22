@@ -5,7 +5,7 @@ import pytest
 from mcp import Client
 from openfootage import licenses
 from openfootage.licenses import AttributionParts
-from openfootage.models import Caveat, Confidence, LicenseSummary, Origin, RightsBasis, SearchHit, SearchQuery, SearchResult
+from openfootage.models import Caveat, Confidence, LicenseSummary, MediaType, Origin, RightsBasis, SearchHit, SearchQuery, SearchResult
 from openfootage.service import FootageService
 from tests.mcp.support import make_server
 
@@ -36,8 +36,10 @@ def realistic_hit(index: int, title_len: int) -> SearchHit:
     return SearchHit(
         source="nasa",
         clip_id=clip_id,
+        media_type=MediaType.VIDEO,
         title=title,
         duration_s=2902.0,
+        width=1920,
         height=1080,
         license=LicenseSummary(id=lic.id, commercial_use=lic.commercial_use, confidence=lic.confidence, caveats=tuple(sorted(lic.caveats))),
         page_url=page_url,

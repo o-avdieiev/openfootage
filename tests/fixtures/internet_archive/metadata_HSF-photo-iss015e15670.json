@@ -1,0 +1,78 @@
+{
+ "files": [
+  {
+   "name": "HSF-photo-iss015e15670_files.xml",
+   "source": "original",
+   "format": "Metadata",
+   "md5": "e9110016c5b2f79aab8d4b6ba50f3ca7",
+   "summation": "md5"
+  },
+  {
+   "name": "HSF-photo-iss015e15670_meta.xml",
+   "source": "original",
+   "format": "Metadata",
+   "mtime": "1735319005",
+   "size": "1119",
+   "md5": "f02e7fc6930a9f4b6f7e9c21400749f4",
+   "crc32": "fe38e408",
+   "sha1": "a5e5250a223d90356e6897eec0d466554d7594f0"
+  },
+  {
+   "name": "HSF-photo-iss015e15670_reviews.xml",
+   "source": "original",
+   "mtime": "1736661154",
+   "size": "607",
+   "md5": "949ec5b8a901c4733e7be0ca1e9846b8",
+   "crc32": "3169892d",
+   "sha1": "4214729aa9af9b431b7c0449f876f31f15bce100",
+   "format": "Metadata"
+  },
+  {
+   "name": "__ia_thumb.jpg",
+   "source": "original",
+   "mtime": "1711516130",
+   "size": "10808",
+   "md5": "096a64296d255602d562bc976c0631a0",
+   "crc32": "830f6e75",
+   "sha1": "9b24b968450fef7ff997ab8da6f1cb644ecde80e",
+   "format": "Item Tile"
+  },
+  {
+   "name": "iss015e15670.jpg",
+   "source": "original",
+   "format": "JPEG",
+   "md5": "c239701289ec038209821430e821978e",
+   "mtime": "1209330956",
+   "size": "307635",
+   "crc32": "aa88b96c",
+   "sha1": "ea492b5af1b2a4243222f83d3999dda1a4d42671",
+   "rotation": "0"
+  },
+  {
+   "name": "iss015e15670_thumb.jpg",
+   "source": "derivative",
+   "format": "JPEG Thumb",
+   "original": "iss015e15670.jpg",
+   "md5": "af02f2d5f7d4795e91a6adb6f988cd52",
+   "mtime": "1260850292",
+   "size": "5384",
+   "crc32": "a6560c75",
+   "sha1": "e607b686696815fe01ffc4f94253c0dd8987da71"
+  }
+ ],
+ "metadata": {
+  "identifier": "HSF-photo-iss015e15670",
+  "mediatype": "image",
+  "title": "photo-iss015e15670",
+  "description": "ISS015-E-15670 (2 July 2007) --- Cosmonaut Fyodor N. Yurchikhin, Expedition 15 commander representing Russia's Federal Space Agency, works with an Extravehicular Mobility Unit (EMU) spacesuit in the Q",
+  "creator": "NASA",
+  "date": "2007",
+  "collection": [
+   "nasa",
+   "humanspaceflightcollection"
+  ]
+ },
+ "server": "ia600601.us.archive.org",
+ "dir": "/20/items/HSF-photo-iss015e15670",
+ "files_count": 7
+}
