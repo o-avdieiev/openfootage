@@ -100,7 +100,9 @@ Status: implemented (v0.1); still images since v0.3. Enabled by default. No API 
 - `GET /metadata/<url-encoded id>` returns `{"location": ...}`; the location (on `images-assets.nasa.gov` only) is
   fetched for `QuickTime:Duration` (`H:MM:SS` or `12.5 s`) → `duration_s`, `QuickTime:ImageWidth/ImageHeight`
   (integers or digit strings) → clip and `orig` size, `File:FileSize` (`54 MB`, `1632 MiB`) → `orig` bytes.
-  Any metadata failure still returns details, with those fields unknown.
+  Any metadata failure still returns details, with those fields unknown. The rights fields were then not checked, so
+  the confidence is `inferred` instead of `source-default` and `source_statement` says so. Search results never read
+  the metadata file; call details before relying on a licence.
 - `best` = `orig`; `smallest` = `mobile`, else `preview`, else `small`, else the generic choice.
 - Images: renditions are the `~orig`, `~large`, `~medium`, `~small` files (`.jpg`, `.png`, `.gif`, `.webp`, `.tif`);
   `~thumb` (the search preview) is not offered. Width, height and bytes come from the record's links (`large`

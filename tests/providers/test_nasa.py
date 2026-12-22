@@ -247,6 +247,20 @@ class TestNasaContract(ProviderContract):
         assert details.renditions[0].bytes is None
         assert details.renditions[0].id == "orig"
 
+    @pytest.mark.parametrize("failure", ["pointer 500", "file 500", "file not an object", "off allowlist", "no location"])
+    async def test_unread_metadata_lowers_the_confidence(self, provider: Provider, respx_mock: respx.MockRouter, failure: str) -> None:
+        bodies: dict[str, JsonValue | httpx.Response] = {"file 500": httpx.Response(500), "file not an object": ["x"]}
+        routes = route_image_details(respx_mock, metadata=bodies.get(failure))
+        if failure == "pointer 500":
+            routes["pointer"].respond(500)
+        elif failure == "off allowlist":
+            routes["pointer"].respond(200, json={"location": "https://evil.example/metadata.json"})
+        elif failure == "no location":
+            routes["pointer"].respond(200, json={})
+        lic = (await provider.details(IMAGE_ID)).clip.license
+        assert lic.confidence is Confidence.INFERRED
+        assert lic.source_statement == nasa.UNCHECKED_STATEMENT
+
     @pytest.mark.parametrize("pointer", [{"location": "https://evil.example/metadata.json"}, {"nothing": True}])
     async def test_metadata_pointer_off_allowlist_is_ignored(
         self, provider: Provider, respx_mock: respx.MockRouter, pointer: dict[str, Any]

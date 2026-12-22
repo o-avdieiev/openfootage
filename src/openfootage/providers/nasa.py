@@ -84,6 +84,7 @@ _ORG_WORD_RE: Final = re.compile(
     re.IGNORECASE,
 )
 _AUTHOR_MAX: Final = 80
+UNCHECKED_STATEMENT: Final = "NASA's metadata file could not be read, so its copyright and use-restriction fields were not checked."
 # Metadata fields that may carry a rights statement or a credit (exiftool names; never the ICC profile's copyright).
 _RIGHTS_FIELDS: Final = ("XMP:Rights", "EXIF:Copyright", "IPTC:CopyrightNotice", "AVAIL:Copyright")
 _CREDIT_FIELDS: Final = ("XMP:Credit", "IPTC:Credit")
@@ -256,6 +257,7 @@ class _Metadata:
     """The fields of an asset's ``metadata.json`` that the provider uses; any of them may be missing."""
 
     def __init__(self, body: JsonValue = None) -> None:
+        self.checked = isinstance(body, dict)
         fields = body if isinstance(body, dict) else {}
         self.duration_s = parse_duration(fields.get("QuickTime:Duration"))
         self.width = _first_int(fields, "QuickTime:ImageWidth", "File:ImageWidth", "EXIF:ExifImageWidth")
@@ -271,6 +273,8 @@ class _Metadata:
         return tuple(text for text in self.rights if not rights_are_neutral(text, media_type))
 
     def statement(self, media_type: MediaType) -> str | None:
+        if not self.checked:
+            return UNCHECKED_STATEMENT
         shown = (*self.restrictive_rights(media_type), *self.rights)[:1]
         parts = [*shown, *([f"Use restrictions: {self.restrictions}"] if self.restrictions else [])]
         return " / ".join(parts) or None
@@ -305,7 +309,8 @@ class NasaProvider:
     def _page_url(self, nasa_id: str) -> str:
         return PAGE_URL + quote(nasa_id, safe="")
 
-    def _license(self, data: _NasaData, title: str, page_url: str, meta: _Metadata) -> License:
+    def _license(self, data: _NasaData, title: str, page_url: str, metadata: _Metadata | None) -> License:
+        meta = metadata or _Metadata()
         media_type = _MEDIA_TYPES.get((data.media_type or "").lower(), MediaType.VIDEO)
         rights = meta.restrictive_rights(media_type)
         credits = (
@@ -335,14 +340,16 @@ class NasaProvider:
             # Credit the party that triggered the downgrade when there is no explicit credit line.
             author = author or next((c for c in credits[1:] if c and licenses.credit_caveats([c])), None)
         parts = AttributionParts(title=title, author=author or SOURCE_NAME, source_name=SOURCE_NAME, page_url=page_url)
+        # Fields that were asked for and could not be read may hold a restriction, so the claim rests on less evidence.
+        confidence = Confidence.INFERRED if metadata is not None and not metadata.checked else Confidence.SOURCE_DEFAULT
         return licenses.build_license(
             license_id=license_id,
             basis=basis,
-            confidence=Confidence.SOURCE_DEFAULT,
+            confidence=confidence,
             parts=parts,
             caveats=caveats,
             jurisdiction_note=note,
-            source_statement=meta.statement(media_type),
+            source_statement=metadata.statement(media_type) if metadata is not None else None,
         )
 
     def _clip(self, item: _NasaItem, metadata: _Metadata | None = None, lane: MediaType | None = None) -> Clip | None:
@@ -387,7 +394,7 @@ class NasaProvider:
             page_url=page_url,
             creator=_clean(data.secondary_creator) or _clean(data.photographer) or SOURCE_NAME,
             date=data.date_created[:10] if data.date_created else None,
-            license=self._license(data, title, page_url, meta),
+            license=self._license(data, title, page_url, metadata),
         )
 
     def _collection(self, body: JsonValue) -> tuple[dict[str, JsonValue], list[JsonValue]]:
