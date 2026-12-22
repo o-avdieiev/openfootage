@@ -43,7 +43,12 @@ SAFE_EXTENSIONS: Final = frozenset(
 FALLBACK_EXTENSION: Final = "bin"
 SIDECAR_SUFFIX: Final = ".license.json"
 SLUG_MAX_CHARS: Final = 60
-SNIFF_BYTES: Final = 512  # enough for an SVG root element after an XML prolog, BOM or whitespace
+SNIFF_BYTES: Final = 2048  # enough for an SVG root element after an XML prolog, editor comments and a DOCTYPE
+# Atomic groups: the bytes are untrusted, and a comment that may span others would backtrack exponentially.
+_SVG_ROOT_RE: Final = re.compile(
+    rb"(?:\xef\xbb\xbf)?(?>\s++|<\?.*?\?>|<!--.*?-->|<!DOCTYPE\s+svg\b[^>\[]*+(?:\[.*?\]\s*+)?>)*+<svg(?=[\s/>])",
+    re.DOTALL | re.IGNORECASE,
+)
 CHUNK_BYTES: Final = 1024 * 1024
 DOWNLOAD_TIMEOUT_S: Final = 30.0
 WINDOWS_RESERVED: Final = frozenset({"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))})
@@ -133,8 +138,8 @@ def sniff_image(head: bytes, mime: str = "") -> str | None:
     """Identify an image format from its first bytes, or return None.
 
     AVIF needs an ``ftyp`` box with an AVIF brand (so an MP4 never passes as an image). SVG is text: it is accepted only
-    when the server declared ``image/svg+xml`` and the first non-BOM, non-whitespace bytes open an XML prolog or an
-    ``<svg`` element within the sniffed bytes. openfootage never parses or renders the SVG.
+    when the server declared ``image/svg+xml`` and the root element is ``<svg`` within the sniffed bytes, after at most a
+    prolog, comments and an SVG DOCTYPE (so no XHTML page passes). openfootage never parses or renders the SVG.
     """
     if head.startswith(b"\xff\xd8\xff"):
         return "jpeg"
@@ -148,7 +153,7 @@ def sniff_image(head: bytes, mime: str = "") -> str | None:
         return "tiff"
     if head[4:8] == b"ftyp" and head[8:12] in AVIF_BRANDS:
         return "avif"
-    if mime == SVG_MIME and head[:SNIFF_BYTES].removeprefix(b"\xef\xbb\xbf").lstrip().startswith((b"<?xml", b"<svg")):
+    if mime == SVG_MIME and _SVG_ROOT_RE.match(head[:SNIFF_BYTES]):
         return "svg"
     return None
 

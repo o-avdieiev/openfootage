@@ -47,7 +47,12 @@ HTML: Final = b"<!DOCTYPE html><html><body>Not found</body></html>"
         (SVG, "image/svg+xml", "svg"),
         (b'<?xml version="1.0"?>\n<svg/>', "image/svg+xml", "svg"),
         (b"\xef\xbb\xbf \n\t<svg/>", "image/svg+xml", "svg"),
-        (b" " * 600 + b"<svg/>", "image/svg+xml", None),
+        (b'<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><script/></html>', "image/svg+xml", None),
+        (b'<?xml version="1.0"?><!-- drawing --><svg:svg/>', "image/svg+xml", None),
+        (b'<?xml version="1.0"?><html><svg/></html>', "image/svg+xml", None),
+        (b"<!-- x -->" * 60 + b'<!DOCTYPE svg PUBLIC "a" "b" [<!ENTITY n "u">]>\n<svg>', "image/svg+xml", "svg"),
+        (b"<!-- x -->" * 200 + b"<html>", "image/svg+xml", None),  # must not backtrack
+        (b" " * 2100 + b"<svg/>", "image/svg+xml", None),
         (SVG, "image/png", None),
         (SVG, "", None),
         (HTML, "image/svg+xml", None),
@@ -58,7 +63,7 @@ def test_sniff_image(head: bytes, mime: str, kind: str | None) -> None:
 
 
 def test_sniff_bytes_cover_the_svg_window() -> None:
-    assert dl.SNIFF_BYTES == 512
+    assert dl.SNIFF_BYTES == 2048
 
 
 IMAGE_URL: Final = MEDIA_URL.replace(".mp4", ".jpg")
