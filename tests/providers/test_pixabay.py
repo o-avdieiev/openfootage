@@ -459,6 +459,39 @@ class TestPixabayContract(ProviderContract):
             await provider.details(IMAGE_ID_2372461)
         assert exc.value.code is ErrorCode.UPSTREAM_ERROR
 
+    async def test_image_details_bad_key_is_not_a_missing_image(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route_image_details(respx_mock, httpx.Response(400, text=text("error_400_bad_key.txt")))
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.details(IMAGE_ID_2372461)
+        assert exc.value.code is ErrorCode.API_KEY_REJECTED
+
+    async def test_image_details_other_400_is_an_upstream_error(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route_image_details(respx_mock, httpx.Response(400, text='[ERROR 400] "id" is out of valid range.'))
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.details(IMAGE_ID_2372461)
+        assert exc.value.code is ErrorCode.UPSTREAM_ERROR
+
+    async def test_image_download_refreshes_a_cached_expired_url(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        old = load("image_details_2372461.json")
+        new = json.loads(json.dumps(old).replace("/get/", "/get/fresh-"))
+        assert new != old
+        route = route_image_details(respx_mock, httpx.Response(200, json=old))
+        cached = await provider.details(IMAGE_ID_2372461)
+        route.respond(200, json=new)
+        assert (await provider.details(IMAGE_ID_2372461)) == cached
+        target = await provider.resolve_download(IMAGE_ID_2372461, "best")
+        assert "/get/fresh-" in target.url
+        assert route.call_count == 2
+        # The new answer replaces the cached one.
+        assert "/get/fresh-" in (await provider.details(IMAGE_ID_2372461)).renditions[0].url
+        assert route.call_count == 2
+
+    async def test_video_download_uses_the_cached_details(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        clip_id = self.details_fixture(respx_mock)
+        await provider.details(clip_id)
+        await provider.resolve_download(clip_id, "best")
+        assert len(respx_mock.calls) == 1
+
     async def test_video_id_does_not_hit_image_api(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         video = respx_mock.get(url__regex=SEARCH_ID).respond(200, json=load("details_4006.json"))
         image = route_image_details(respx_mock)

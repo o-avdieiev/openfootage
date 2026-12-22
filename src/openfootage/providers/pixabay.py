@@ -63,8 +63,9 @@ _IMAGE_DATE_RE: Final = re.compile(r"/photo/(\d{4})/(\d{2})/(\d{2})/")
 _IMAGE_EXTENSIONS: Final = {"jpg": "jpg", "jpeg": "jpg", "png": "png"}
 _IMAGE_HOSTS: Final = frozenset({"pixabay.com", "cdn.pixabay.com"})
 _ORIENTATIONS: Final = {"landscape": "horizontal", "portrait": "vertical"}  # Pixabay has no square filter
-_REJECTED_KEY_STATUSES: Final = frozenset({400, 401, 403})
-_IMAGE_ID_KEY_STATUSES: Final = frozenset({401, 403})  # an image id lookup answers 400 for an unknown id
+_REJECTED_KEY_STATUSES: Final = frozenset({401, 403})
+_BAD_KEY: Final = "invalid or missing api key"
+_NO_SUCH_ITEM: Final = "does not exist"
 
 
 class _PixabayFile(BaseModel):
@@ -188,7 +189,7 @@ class PixabayProvider:
         deadline: float | None = None,
         *,
         url: str = API,
-        key_statuses: frozenset[int] = _REJECTED_KEY_STATUSES,
+        refresh: bool = False,
     ) -> JsonValue:
         params = {"key": self._key(), **params}
         try:
@@ -199,12 +200,13 @@ class PixabayProvider:
                 params=params,
                 deadline=deadline,
                 accept=_has_hits,
+                error_body=True,
                 cache_ttl_s=CACHE_TTL_S,
+                refresh=refresh,
             )
         except HttpStatusError as exc:
-            # Errors are plain text. The provider keeps q, per_page and page inside their documented ranges, so the
-            # 400 left is the key's ("[ERROR 400] Invalid or missing API key").
-            if exc.status in key_statuses:
+            # Errors are plain text, and one status (400) means a bad key, an unknown image or a bad parameter.
+            if exc.status in _REJECTED_KEY_STATUSES or (exc.status == 400 and _BAD_KEY in exc.text.lower()):
                 raise ProviderError(ErrorCode.API_KEY_REJECTED, source=self.info.id, env_var=ENV_VAR) from None
             raise
 
@@ -389,22 +391,17 @@ class PixabayProvider:
 
     # --- details -------------------------------------------------------------------------------------------------
 
-    async def details(self, clip_id: str) -> ClipDetails:
+    async def _details(self, clip_id: str, *, refresh: bool = False) -> ClipDetails:
         clip_id = validate_clip_id(self.info, clip_id)
         media_type, native_id = _native_id(clip_id)
         is_image = media_type is MediaType.IMAGE
         not_found = ProviderError(ErrorCode.CLIP_NOT_FOUND, source=self.info.id, clip_id=clip_id)
         try:
-            if is_image:
-                body = await self._get({"id": native_id}, url=IMAGE_API, key_statuses=_IMAGE_ID_KEY_STATUSES)
-            else:
-                body = await self._get({"id": native_id})
+            body = await self._get({"id": native_id}, url=IMAGE_API if is_image else API, refresh=refresh)
         except HttpStatusError as exc:
-            # Verified live: videos answer an unknown id with 404 "[ERROR 404] Video #<id> does not exist.", images with
-            # 400 "[ERROR 400] Image #<id> does not exist.". The bodies are text and not readable here, so an image 400
-            # (the same status as a bad key) is reported as not found; a bad key already fails the search that found
-            # the id.
-            if exc.status == 404 or (is_image and exc.status == 400):
+            # Verified live: an unknown video is 404 "[ERROR 404] Video #<id> does not exist.", an unknown image
+            # 400 "[ERROR 400] Image #<id> does not exist.".
+            if exc.status == 404 or (exc.status == 400 and _NO_SUCH_ITEM in exc.text.lower()):
                 raise not_found from None
             raise
         for raw in self._hits(body):
@@ -414,8 +411,12 @@ class PixabayProvider:
                 return ClipDetails(clip=self._clip(hit, media_type), renditions=renditions)
         raise not_found
 
+    async def details(self, clip_id: str) -> ClipDetails:
+        return await self._details(clip_id)
+
     async def resolve_download(self, clip_id: str, rendition: str) -> DownloadTarget:
-        details = await self.details(clip_id)
+        # Image URLs expire after 24 hours, the lifetime of a cached answer, so a download asks again. Video URLs last.
+        details = await self._details(clip_id, refresh=clip_id.startswith(IMAGE_ID_PREFIX))
         chosen = pick_rendition(details.renditions, rendition, source=self.info.id, media_type=details.clip.media_type)
         return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
 

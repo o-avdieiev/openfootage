@@ -31,6 +31,7 @@ REDIRECT_STATUSES: Final = frozenset({301, 302, 303, 307, 308})
 RETRY_BASE_S: Final = 0.5
 RETRY_CAP_S: Final = 4.0
 REASON_MAX: Final = 80
+ERROR_TEXT_MAX: Final = 500
 
 
 def user_agent(settings: Settings) -> str:
@@ -108,11 +109,15 @@ class Politeness:
 
 
 class HttpStatusError(ProviderError):
-    """A non-retryable HTTP status; ``body`` carries the parsed JSON body when the caller asked for it."""
+    """A non-retryable HTTP status; ``body`` (parsed JSON) and ``text`` are filled when the caller asked for the body.
 
-    def __init__(self, *, source: str, status: int, url: str, body: JsonValue | None = None) -> None:
+    Compare ``text`` with known messages only. It is upstream text, so it is never shown or logged.
+    """
+
+    def __init__(self, *, source: str, status: int, url: str, body: JsonValue | None = None, text: str = "") -> None:
         self.status = status
         self.body = body
+        self.text = text
         super().__init__(ErrorCode.UPSTREAM_ERROR, source=source, status=status, detail=f"HTTP {status} from {redact_url(url)}")
 
 
@@ -248,12 +253,14 @@ class HttpClient:
             return _Retryable(error, response.headers.get("Retry-After"))
         if not 200 <= status < 300:
             body: JsonValue | None = None
+            text = ""
             if request.error_body:
+                text = response.content[:ERROR_TEXT_MAX].decode("utf-8", "replace")
                 try:
                     body = json.loads(response.content)
                 except ValueError:
                     body = None
-            raise HttpStatusError(source=provider_id, status=status, url=shown, body=body)
+            raise HttpStatusError(source=provider_id, status=status, url=shown, body=body, text=text)
         try:
             parsed: JsonValue = json.loads(response.content)
         except ValueError:
@@ -275,6 +282,7 @@ class HttpClient:
         error_body: bool = False,
         headers: Mapping[str, str] | None = None,
         cache_ttl_s: float | None = None,
+        refresh: bool = False,
     ) -> JsonValue:
         """GET a JSON document with politeness, retries and caching.
 
@@ -284,10 +292,11 @@ class HttpClient:
         ``headers`` are sent with the request but are never logged and never part of the cache key (header-borne API
         keys). ``cache_ttl_s`` overrides the cache TTL for this request: ``0`` never reads or stores the cache (sources
         whose terms forbid storing responses); a positive value replaces the global TTL unless caching is disabled.
+        ``refresh`` skips the cached answer but stores the new one, for answers that carry short-lived URLs.
         """
         request = _Request("GET", url, params, None, headers, accept, error_body)
         key = request_key(provider_id, url, params)
-        return await self._request(provider_id, politeness, request, key, deadline, cache_ttl_s)
+        return await self._request(provider_id, politeness, request, key, deadline, cache_ttl_s, refresh=refresh)
 
     async def post_json(
         self,
@@ -334,10 +343,18 @@ class HttpClient:
         return await self._request(provider_id, politeness, request, "", deadline, 0)
 
     async def _request(
-        self, provider_id: str, politeness: Politeness, request: _Request, key: str, deadline: float | None, cache_ttl_s: float | None
+        self,
+        provider_id: str,
+        politeness: Politeness,
+        request: _Request,
+        key: str,
+        deadline: float | None,
+        cache_ttl_s: float | None,
+        *,
+        refresh: bool = False,
     ) -> JsonValue:
         use_cache = self._cache is not None and (cache_ttl_s is None or cache_ttl_s > 0)
-        if self._cache is not None and use_cache:
+        if self._cache is not None and use_cache and not refresh:
             cached = self._cache.get(key)
             if cached is not None:
                 result: JsonValue = json.loads(cached)

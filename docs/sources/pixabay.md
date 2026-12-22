@@ -82,10 +82,8 @@ Errors are an HTTP status with a plain-text body (verified live):
 | 400 | `[ERROR 400] Image #<id> does not exist.` (image details, verified live) | `clip_not_found` |
 | 429 | — | `rate_limited` |
 
-The HTTP client does not keep text bodies, so every 400 (and any 401/403) is reported as `api_key_rejected`; the
-other 400 causes are prevented before the request. The exception is an image id lookup: its 400 means an unknown
-image, so it is `clip_not_found` (only 401/403 there are `api_key_rejected`; a bad key already fails the search that
-produced the id).
+The provider tells the 400s apart by their text: "Invalid or missing API key" (and any 401/403) is
+`api_key_rejected`, "does not exist" is `clip_not_found`, anything else is `upstream_error`.
 
 ## License mapping
 
@@ -122,9 +120,9 @@ produced the id).
     (`imageSize` is the original's size).
   - `fullHDURL`, `imageURL` (original) and `vectorURL` need approved full API access and are not used.
 - Download hosts: `cdn.pixabay.com` and `pixabay.com` (exact hosts in `/get/` URLs; verified by a live download).
-- The 24-hour response cache and the 24-hour URL lifetime coincide: a details response served from cache near the
-  end of its day can carry an expired URL, which fails the download (`download_failed`); asking again after the cache
-  entry expires fetches a fresh URL.
+- The 24-hour response cache and the 24-hour URL lifetime coincide, so a cached answer can carry an expired URL. An
+  image download therefore always asks the API again (one request) and stores the new answer. Video URLs do not
+  expire; their downloads use the cached details.
 
 ## Verification items
 
