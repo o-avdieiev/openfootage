@@ -61,10 +61,30 @@ _IMAGE_RENDITION_RE: Final = re.compile(r"~(orig|large|medium|small)\.(jpe?g|png
 _IMAGE_RENDITION_ORDER: Final = ("orig", "large", "medium", "small")
 _MEDIA_TYPES: Final = {"video": MediaType.VIDEO, "image": MediaType.IMAGE}
 # NASA's own pointer to its media guidelines, present in the copyright fields of most photos. It states no third
-# party's rights, so it is removed before looking for a copyright notice; anything else in the field still counts.
+# party's rights. Only the two known guideline pages count, and the URL must end there: text glued to it, another path
+# or another host is rights text of its own.
 _GUIDELINES_POINTER_RE: Final = re.compile(
-    r"for\s+copyright\s+and\s+restrictions\s+refer\s+to\s*[-:\u2013]?\s*https?://(?:www\.)?nasa\.gov/\S*", re.IGNORECASE
+    r"for\s+copyright\s+and\s+restrictions\s+refer\s+to\s*[-:\u2013]?\s*https?://(?:www\.)?nasa\.gov/"
+    r"(?:multimedia/guidelines(?:/index\.html)?|nasa-brand-center/images-and-media)/?\.?(?=\s|$)",
+    re.IGNORECASE,
 )
+# A rights field is accepted only when it is recognised in full. These words turn a name into an organisation.
+_NEUTRAL_RIGHTS: Final = frozenset({"public domain", "no copyright", "not copyrighted", "none", "n/a", "na"})
+_CREDIT_LABEL_RE: Final = re.compile(r"^(?:(?:photo|image|video)\s*)?(?:credits?|courtesy(?:\s+of)?)?\s*:?\s*", re.IGNORECASE)
+_NASA_PARTY_RE: Final = re.compile(
+    r"NASA(?:['\u2019]s)?(?:[ -](?:HQ|Headquarters|JSC|KSC|GSFC|MSFC|LaRC|ARC|AFRC|GRC|SSC|WFF"
+    r"|(?:Johnson|Kennedy|Goddard|Marshall|Langley|Ames|Armstrong|Dryden|Glenn|Stennis|Wallops)"
+    r"(?: (?:(?:Space Flight|Space|Flight Research|Research) Center|Flight Facility))?))?"
+)
+_PERSON_RE: Final = re.compile(r"[A-Z][\w'\u2019-]*\.?(?: [A-Z]\.)? [A-Z][\w'\u2019-]*\.?")
+_ORG_WORD_RE: Final = re.compile(
+    r"\b(?:agency|archives?|associates|center|centre|collection|company|corp|corporation|films?|foundation|gallery|geographic"
+    r"|group|images?|inc|institute|laborator(?:y|ies)|labs?|llc|ltd|magazine|media|museum|national|network|news|observatory"
+    r"|photos?|photography|pictures|press|productions?|rights|society|solutions|space|studios?|systems|technologies|television"
+    r"|tv|usage|use|video)\b",
+    re.IGNORECASE,
+)
+_AUTHOR_MAX: Final = 80
 # Metadata fields that may carry a rights statement or a credit (exiftool names; never the ICC profile's copyright).
 _RIGHTS_FIELDS: Final = ("XMP:Rights", "EXIF:Copyright", "IPTC:CopyrightNotice", "AVAIL:Copyright")
 _CREDIT_FIELDS: Final = ("XMP:Credit", "IPTC:Credit")
@@ -142,11 +162,35 @@ def display_credit(description: str | None) -> str | None:
     return _clean(html.unescape(_DISPLAY_CREDIT_END.split(raw.strip(), maxsplit=1)[0]).rstrip("."))
 
 
-def rights_notice(text: str | None) -> bool:
-    """A copyright notice in a rights field, ignoring NASA's own pointer to its media guidelines."""
-    if not text:
+def _is_nasa_credit(text: str) -> bool:
+    """NASA itself, alone or with staff names or JPL ("NASA/Bill Ingalls"); every party must be recognised."""
+    parties = licenses.credit_parties(_CREDIT_LABEL_RE.sub("", text.strip(" ().|-")))
+    if not any(_NASA_PARTY_RE.fullmatch(p) for p in parties) or licenses.has_copyright_notice(text):
         return False
-    return licenses.has_copyright_notice(_GUIDELINES_POINTER_RE.sub(" ", text))
+    return all(
+        _NASA_PARTY_RE.fullmatch(p) or licenses.is_contractor(p) or (_PERSON_RE.fullmatch(p) and not _ORG_WORD_RE.search(p))
+        for p in parties
+    )
+
+
+def rights_beside_pointer(text: str) -> str:
+    """What a rights field says besides NASA's pointer to its media guidelines."""
+    return " ".join(_GUIDELINES_POINTER_RE.sub(" ", text).split())
+
+
+def rights_are_neutral(text: str, media_type: MediaType) -> bool:
+    """Whether a rights field, read in full, leaves NASA's public-domain default intact.
+
+    Neutral: the guidelines pointer, a NASA credit, or an explicit "public domain". Anything unrecognised is not. For
+    video a field holding the pointer *and* other text is never neutral, whatever the text: v0.2 downgraded those
+    records, and a rule change must not loosen them.
+    """
+    rest = rights_beside_pointer(text)
+    if not rest:
+        return True
+    if media_type is not MediaType.IMAGE and licenses.has_copyright_notice(text):
+        return False
+    return rest.strip(" .").lower() in _NEUTRAL_RIGHTS or _is_nasa_credit(rest)
 
 
 def courtesy_lines(description: str | None) -> list[str]:
@@ -218,17 +262,18 @@ class _Metadata:
         self.width = _first_int(fields, "QuickTime:ImageWidth", "File:ImageWidth", "EXIF:ExifImageWidth")
         self.height = _first_int(fields, "QuickTime:ImageHeight", "File:ImageHeight", "EXIF:ExifImageHeight")
         self.bytes = parse_size(fields.get("File:FileSize"))
-        statements = [text for key in _RIGHTS_FIELDS if (text := _text(fields.get(key)))]
-        self.rights = statements[0] if statements else None
+        self.rights = tuple(text for key in _RIGHTS_FIELDS if (text := _text(fields.get(key))))
         restrictions = _text(fields.get("AVAIL:UseRestrictions"))
         self.restrictions = None if restrictions is None or restrictions.lower() in _NO_RESTRICTIONS else restrictions
-        # Restrictive evidence in any rights field counts, not only in the one shown as the statement.
-        self.notice = any(rights_notice(text) for text in statements)
         self.credits = tuple(text for key in _CREDIT_FIELDS if (text := _text(fields.get(key))))
 
-    @property
-    def statement(self) -> str | None:
-        parts = [p for p in (self.rights, self.restrictions and f"Use restrictions: {self.restrictions}") if p]
+    def restrictive_rights(self, media_type: MediaType) -> tuple[str, ...]:
+        """Rights fields that are not neutral; evidence in any field counts, not only in the first."""
+        return tuple(text for text in self.rights if not rights_are_neutral(text, media_type))
+
+    def statement(self, media_type: MediaType) -> str | None:
+        shown = (*self.restrictive_rights(media_type), *self.rights)[:1]
+        parts = [*shown, *([f"Use restrictions: {self.restrictions}"] if self.restrictions else [])]
         return " / ".join(parts) or None
 
 
@@ -262,16 +307,23 @@ class NasaProvider:
         return PAGE_URL + quote(nasa_id, safe="")
 
     def _license(self, data: _NasaData, title: str, page_url: str, meta: _Metadata) -> License:
-        credit = credit_line(data.description)
+        media_type = _MEDIA_TYPES.get((data.media_type or "").lower(), MediaType.VIDEO)
+        rights = meta.restrictive_rights(media_type)
         credits = (
-            credit,
+            credit_line(data.description),
             *courtesy_lines(data.description),
             _clean(data.secondary_creator),
             _clean(data.photographer),
             *(_clean(c) for c in meta.credits),
+            *(rest for text in rights if len(rest := rights_beside_pointer(text).strip(" .")) <= _AUTHOR_MAX),
         )
-        caveats = set(_BASE_CAVEATS) | licenses.credit_caveats(credits)
-        if meta.notice or meta.restrictions or licenses.has_copyright_notice(data.description):
+        caveats = set(_BASE_CAVEATS) | licenses.credit_caveats((*credits, *meta.rights))
+        notices = (data.description, *meta.credits)
+        if (
+            rights
+            or meta.restrictions
+            or any(licenses.has_copyright_notice(text) or licenses.has_restriction_notice(text) for text in notices)
+        ):
             caveats.add(Caveat.THIRD_PARTY_CONTENT)
         if (data.center or "").strip().upper() == "JPL":
             caveats.add(Caveat.CONTRACTOR_MADE)
@@ -291,7 +343,7 @@ class NasaProvider:
             parts=parts,
             caveats=caveats,
             jurisdiction_note=note,
-            source_statement=meta.statement,
+            source_statement=meta.statement(media_type),
         )
 
     def _clip(self, item: _NasaItem, metadata: _Metadata | None = None, lane: MediaType | None = None) -> Clip | None:

@@ -62,10 +62,19 @@ Status: implemented (v0.1); still images since v0.3. Enabled by default. No API 
 - A copyright notice (`©`, `(c) <year>`, "copyright" not negated as in "not protected by copyright") in the
   description or in any metadata rights field (`XMP:Rights`, `EXIF:Copyright`, `IPTC:CopyrightNotice`,
   `AVAIL:Copyright`; never `ICC_Profile:ProfileCopyright`, which is the colour profile's) adds `third_party_content`.
-  NASA's own pointer `For copyright and restrictions refer to <nasa.gov URL>`, present in the rights fields of most
-  photos (verified live on `NHQ202409270001`), is removed before that check: it names no third party. Any other text
-  in the field still counts.
-- Metadata credits (`XMP:Credit`, `IPTC:Credit`) are added to the credits above, and a non-empty
+- Each metadata rights field is read **in full** and must be recognised, otherwise it adds `third_party_content`.
+  Neutral values are:
+  - NASA's own pointer `For copyright and restrictions refer to <URL>` where the URL is exactly
+    `nasa.gov/multimedia/guidelines[/index.html]` or `nasa.gov/nasa-brand-center/images-and-media/` (present in most
+    photos, verified live on `NHQ202409270001`). Text joined to the URL, another path or another host is not the pointer;
+  - a NASA credit in which every party is NASA, a NASA centre, JPL (which adds `contractor_made`) or a staff member's
+    name next to NASA (`NASA/Keegan Barber`); a name on its own is not enough;
+  - `public domain`, `no copyright`, `not copyrighted`, `none`, `n/a`.
+  A photo's field may combine the pointer with a NASA credit. A **video's** may not: any text besides the pointer
+  downgrades it, as in v0.2.
+- `all rights reserved`, `not for commercial use`, `permission required`, `used with permission` and `editorial use` in
+  the description or a metadata credit add `third_party_content`.
+- Metadata credits (`XMP:Credit`, `IPTC:Credit`) and rights fields are added to the credits above, and a non-empty
   `AVAIL:UseRestrictions` other than `none` adds `third_party_content` (details only).
 - `third_party_content` or `contractor_made` switches the id to `LicenseRef-openfootage-nasa-media-guidelines`
   (basis `agency-policy`, `attribution_required=true`, commercial use and derivatives unknown, confidence capped at
@@ -74,7 +83,7 @@ Status: implemented (v0.1); still images since v0.3. Enabled by default. No API 
 - Attribution author = the credit line up to the first HTML tag or paragraph gap (HTML entities unescaped; GSFC
   image descriptions are one-line HTML), else (for downgraded items) the creator field naming the third party, else
   `NASA`. Third parties are still looked for in the whole credit segment.
-- `source_statement` = the first non-empty rights field above (plus `Use restrictions: …`), in details only.
+- `source_statement` = the first rights field that is not neutral, else the first non-empty one (plus `Use restrictions: …`), in details only.
 - Downgrade rate over the recorded search fixtures: 9 of 21 records (8 JPL records, 1 crediting Northrop Grumman).
   The fixtures lean towards Mars missions, so treat this as an upper-range example, not a library-wide figure.
 

@@ -513,7 +513,7 @@ def test_parse_size(value: JsonValue, expected: int | None) -> None:
 
 def test_metadata_numbers_as_strings_or_ints() -> None:
     meta = nasa._Metadata({"QuickTime:ImageWidth": "654", "QuickTime:ImageHeight": 480, "XMP:Rights": "  "})
-    assert (meta.width, meta.height, meta.rights) == (654, 480, None)
+    assert (meta.width, meta.height, meta.rights) == (654, 480, ())
     assert nasa._Metadata({"QuickTime:ImageWidth": 0, "QuickTime:ImageHeight": True}).width is None
     assert nasa._Metadata([1, 2]).duration_s is None
 
@@ -701,11 +701,78 @@ def test_display_credit(description: str, expected: str | None) -> None:
     assert nasa.display_credit(description) == expected
 
 
-def test_nasa_guidelines_boilerplate_is_not_a_notice() -> None:
-    assert not nasa.rights_notice(
-        "(NASA/K. B.)\n\nFor copyright and restrictions refer to - http://www.nasa.gov/multimedia/guidelines/index.html"
-    )
-    assert not nasa.rights_notice("For copyright and restrictions refer to https://www.nasa.gov/nasa-brand-center/images-and-media/")
-    assert nasa.rights_notice("For copyright and restrictions refer to http://example.com/terms")
-    assert nasa.rights_notice("© ESA. For copyright and restrictions refer to http://www.nasa.gov/x")
-    assert not nasa.rights_notice(None)
+POINTER = "For copyright and restrictions refer to - http://www.nasa.gov/multimedia/guidelines/index.html"
+BRAND_POINTER = "For copyright and restrictions refer to https://www.nasa.gov/nasa-brand-center/images-and-media/"
+
+
+def _license_with_rights(rights: str, media_type: str, field: str = "XMP:Rights") -> License:
+    provider = NasaProvider.__new__(NasaProvider)
+    record = {"nasa_id": "review-b1", "title": "T", "media_type": media_type, "center": "HQ"}
+    clip = provider._clip(nasa._NasaItem.model_validate({"data": [record]}), nasa._Metadata({field: rights}))
+    assert clip is not None
+    return clip.license
+
+
+@pytest.mark.parametrize("media_type", ["video", "image"])
+@pytest.mark.parametrize("field", ["XMP:Rights", "EXIF:Copyright", "IPTC:CopyrightNotice", "AVAIL:Copyright"])
+@pytest.mark.parametrize(
+    "rights",
+    [
+        f"ESA/Hubble. {POINTER}",
+        f"Photo: SpaceX. {POINTER}",
+        f"{POINTER} Courtesy of Getty Images",
+        f"All rights reserved. {POINTER}",
+        f"Not for commercial use. {POINTER}",
+        f"Permission required. {POINTER}",
+        f"{POINTER};(c)2019",
+        f"{POINTER}|Copyright_ESA",
+        f"{POINTER}_Copyright_ESA",
+        f"{POINTER}?owner=ESA",
+        f"(c) 2019 ESA. {POINTER}",
+        f"NASA/Blue Sky Films {POINTER}",
+        POINTER.replace("www.nasa.gov", "www.nasa.gov.evil.com"),
+        POINTER.replace("www.nasa.gov", "example.com"),
+        "For copyright and restrictions refer to http://www.nasa.gov/partners/esa-owns-this",
+        "Blue Sky Films",
+        "Robert Markowitz",
+        "NASA/ESA",
+        "NASA. Usage limited to editorial.",
+    ],
+)
+def test_other_rights_text_is_never_permissive(rights: str, media_type: str, field: str) -> None:
+    lic = _license_with_rights(rights, media_type, field)
+    assert lic.id == licenses.NASA_MEDIA_GUIDELINES
+    assert lic.commercial_use is None
+    assert lic.confidence is Confidence.INFERRED
+
+
+@pytest.mark.parametrize("media_type", ["video", "image"])
+@pytest.mark.parametrize("rights", [POINTER, POINTER + ".", BRAND_POINTER, POINTER.replace(" - ", "\n"), "NASA", "NASA/Bill Ingalls"])
+def test_guidelines_pointer_or_nasa_credit_alone_is_neutral(rights: str, media_type: str) -> None:
+    lic = _license_with_rights(rights, media_type)
+    assert lic.id == licenses.US_GOV_PD
+    assert lic.commercial_use is True
+
+
+@pytest.mark.parametrize(
+    "credit",
+    ["(NASA/Keegan Barber)", "Photo Credit: NASA/Bill Ingalls.", "Robert Markowitz / NASA-Johnson Space Center", "NASA and Mary E. Smith"],
+)
+def test_nasa_staff_credit_with_pointer_is_neutral_for_images_only(credit: str) -> None:
+    assert _license_with_rights(f"{credit} {POINTER}", "image").commercial_use is True
+    # v0.2 downgraded every video whose rights field held more than the pointer; that never gets looser.
+    assert _license_with_rights(f"{credit} {POINTER}", "video").commercial_use is None
+
+
+def test_restrictive_field_is_the_statement_shown() -> None:
+    provider = NasaProvider.__new__(NasaProvider)
+    item = nasa._NasaItem.model_validate({"data": [{"nasa_id": "review-b1", "title": "T", "media_type": "image"}]})
+    clip = provider._clip(item, nasa._Metadata({"XMP:Rights": POINTER, "EXIF:Copyright": "ESA/Hubble"}))
+    assert clip is not None
+    assert clip.license.source_statement == "ESA/Hubble"
+    assert "courtesy ESA/Hubble" in clip.license.attribution_text
+
+
+@pytest.mark.parametrize("text", ["All rights reserved.", "Not for commercial use.", "Editorial use only, permission required."])
+def test_restrictive_phrase_in_description_is_third_party(text: str) -> None:
+    assert _license_for(center="KSC", description=f"Launch. {text}").commercial_use is None

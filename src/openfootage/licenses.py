@@ -106,6 +106,12 @@ _NON_GOV_RE: Final = re.compile(r"\b(?:" + "|".join(re.escape(org) for org in NO
 _CONTRACTOR_RE: Final = re.compile(r"\b(?:" + "|".join(re.escape(org) for org in CONTRACTOR_ORGS) + r")\b", re.IGNORECASE)
 _TOKEN_SPLIT_RE: Final = re.compile(r"\s*(?:/|,|;|&|\band\b|\bfor\b)\s*", re.IGNORECASE)
 _COPYRIGHT_RE: Final = re.compile(r"©|\(c\)\s*\d{4}|\bcopyright(?:ed)?\b", re.IGNORECASE)
+# Explicit limits that need no copyright symbol. Specific phrases only: prose such as "with permission to land" is common.
+_RESTRICTION_RE: Final = re.compile(
+    r"\ball rights reserved\b|\b(?:not for|no|non)[ -]commercial use\b|\bpermission (?:is )?(?:required|needed)\b"
+    r"|\bused (?:with|by) permission\b|\beditorial use\b",
+    re.IGNORECASE,
+)
 _NEGATION_RE: Final = re.compile(r"\b(?:not|no|without|non)\b[^.©]{0,40}$", re.IGNORECASE)
 
 _SHORT_NAMES: Final = {
@@ -263,6 +269,15 @@ def apply_caveat_downgrade(license: License) -> License:
     return license.model_copy(update={"commercial_use": None, "confidence": confidence})
 
 
+def credit_parties(credit: str) -> list[str]:
+    """The parties of a shared credit, split on ``/ , ; &`` and the words "and"/"for"."""
+    return [token for token in _TOKEN_SPLIT_RE.split(credit) if token]
+
+
+def is_contractor(party: str) -> bool:
+    return _CONTRACTOR_RE.fullmatch(party.strip()) is not None
+
+
 def credit_caveats(credits: Iterable[str | None]) -> frozenset[Caveat]:
     """Classify credit tokens: curated non-government organisations and JPL/Caltech; every other token is the agency's."""
     caveats: set[Caveat] = set()
@@ -280,6 +295,11 @@ def has_copyright_notice(text: str | None) -> bool:
     if not text:
         return False
     return any(_NEGATION_RE.search(text[max(0, m.start() - 60) : m.start()]) is None for m in _COPYRIGHT_RE.finditer(text))
+
+
+def has_restriction_notice(text: str | None) -> bool:
+    """An explicit use limit: "all rights reserved", "not for commercial use", "permission required", "editorial use"."""
+    return bool(text) and _RESTRICTION_RE.search(text or "") is not None
 
 
 def is_restrictive(license_id: str, basis: RightsBasis) -> bool:

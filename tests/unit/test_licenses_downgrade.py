@@ -128,3 +128,21 @@ def test_gov_hosted_keeps_a_provider_specific_note() -> None:
     )
     assert lic.id == L.GOV_HOSTED
     assert lic.jurisdiction_note == "Custom note."
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("All rights reserved.", True),
+        ("Not for commercial use", True),
+        ("Permission is required", True),
+        ("Used with permission.", True),
+        ("Editorial use only", True),
+        ("NASA/Bill Ingalls", False),
+        ("The crew asked for permission to land.", False),
+        ("", False),
+        (None, False),
+    ],
+)
+def test_restriction_notice(text: str | None, expected: bool) -> None:
+    assert L.has_restriction_notice(text) is expected
