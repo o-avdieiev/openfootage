@@ -1,0 +1,23 @@
+{
+  "input": {
+    "fixture": "tests/fixtures/europeana/record_image_fotothek_by_sa.json",
+    "clip_id": "188~item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ",
+    "media_type": "image"
+  },
+  "expected": {
+    "id": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "version": "4.0",
+    "basis": "cc-license",
+    "confidence": "explicit-per-item",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": true,
+    "share_alike": true,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Leuchtturm\" by Starke, Werner (Herstellung) (Fotograf) is licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Source: https://www.europeana.eu/item/188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

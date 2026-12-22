@@ -1,0 +1,349 @@
+{
+  "apikey": "REDACTED",
+  "success": true,
+  "itemsCount": 8,
+  "totalResults": 2570,
+  "items": [
+    {
+      "id": "/2058701/File_Flottsund_lighthouse_jpg",
+      "type": "IMAGE",
+      "title": [
+        "Flottsund lighthouse",
+        "Flottsund lighthouse"
+      ],
+      "dcTitleLangAware": {
+        "def": [
+          "Flottsund lighthouse"
+        ],
+        "en": [
+          "Flottsund lighthouse"
+        ]
+      },
+      "dcCreator": [
+        "Irishjames",
+        "Irishjames",
+        "Irishjames"
+      ],
+      "dcCreatorLangAware": {
+        "sv": [
+          "Irishjames"
+        ],
+        "def": [
+          "Irishjames"
+        ],
+        "en": [
+          "Irishjames"
+        ]
+      },
+      "dataProvider": [
+        "Wikimedia Commons Community"
+      ],
+      "rights": [
+        "http://creativecommons.org/licenses/by-sa/3.0/"
+      ],
+      "edmIsShownBy": [
+        "https://upload.wikimedia.org/wikipedia/commons/b/b5/Flottsund_lighthouse.jpg"
+      ],
+      "edmIsShownAt": [
+        "https://commons.wikimedia.org/wiki/File:Flottsund_lighthouse.jpg"
+      ],
+      "edmPreview": [
+        "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2Fb%2Fb5%2FFlottsund_lighthouse.jpg&type=IMAGE"
+      ],
+      "year": [
+        "2011"
+      ],
+      "guid": "https://www.europeana.eu/item/2058701/File_Flottsund_lighthouse_jpg?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+    },
+    {
+      "id": "/2020735/DR_23453",
+      "type": "IMAGE",
+      "title": [
+        "Kõpu tuletorn",
+        "Kõpu lighthouse",
+        "Welsh Lighthouse"
+      ],
+      "dcTitleLangAware": {
+        "en": [
+          "Welsh Lighthouse"
+        ],
+        "et": [
+          "Kõpu tuletorn"
+        ]
+      },
+      "dataProvider": [
+        "Estonian National Heritage Board"
+      ],
+      "rights": [
+        "http://creativecommons.org/publicdomain/zero/1.0/"
+      ],
+      "edmIsShownBy": [
+        "http://register.muinas.ee/content/monument/regular/8782.jpg"
+      ],
+      "edmIsShownAt": [
+        "http://register.muinas.ee/?menuID=monument&action=view&id=23453"
+      ],
+      "edmPreview": [
+        "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fregister.muinas.ee%2Fcontent%2Fmonument%2Fregular%2F8782.jpg&type=IMAGE"
+      ],
+      "guid": "https://www.europeana.eu/item/2020735/DR_23453?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+    },
+    {
+      "id": "/188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ",
+      "type": "IMAGE",
+      "title": [
+        "Leuchtturm",
+        "Lighthouse"
+      ],
+      "dcTitleLangAware": {
+        "de": [
+          "Leuchtturm"
+        ],
+        "en": [
+          "Lighthouse"
+        ]
+      },
+      "dcCreator": [
+        "Starke, Werner (Herstellung) (Fotograf)"
+      ],
+      "dcCreatorLangAware": {
+        "zxx": [
+          "Starke, Werner (Herstellung) (Fotograf)"
+        ]
+      },
+      "dataProvider": [
+        "Deutsche Fotothek"
+      ],
+      "rights": [
+        "http://creativecommons.org/licenses/by-sa/4.0/"
+      ],
+      "edmIsShownBy": [
+        "http://fotothek.slub-dresden.de/fotos/df_ld_0023155.jpg"
+      ],
+      "edmIsShownAt": [
+        "http://www.deutschefotothek.de/documents/obj/87507160"
+      ],
+      "edmPreview": [
+        "https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Ffotothek.slub-dresden.de%2Ffotos%2Fdf_ld_0023155.jpg&type=IMAGE"
+      ],
+      "guid": "https://www.europeana.eu/item/188/item_7ED26GS5XHRLG7DZ4HT5G5OHORZHHXSQ?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+    },
+    {
+      "id": "/401/item_KJ37DYDMWWHGHRQDNXFOTJF46Y2ECW22",
+      "type": "IMAGE",
+      "title": [
+        "Tuletorn",
+        "lighthouse"
+      ],
+      "dcTitleLangAware": {
+        "en": [
+          "lighthouse"
+        ],
+        "et": [
+          "Tuletorn"
+        ]
+      },
+      "dcCreator": [
+        "Vint, Tõnis (autor)"
+      ],
+      "dcCreatorLangAware": {
+        "et": [
+          "Vint, Tõnis (autor)"
+        ]
+      },
+      "dataProvider": [
+        "Art Museum of Estonia"
+      ],
+      "rights": [
+        "http://creativecommons.org/publicdomain/zero/1.0/"
+      ],
+      "edmIsShownBy": [
+        "https://www.muis.ee/digitaalhoidla/api/meedia/originaal?id=cb7175d0-ff0d-4ef3-9a0d-937ca3abfa9f"
+      ],
+      "edmIsShownAt": [
+        "https://www.muis.ee/museaalView/1931343"
+      ],
+      "edmPreview": [
+        "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fwww.muis.ee%2Fdigitaalhoidla%2Fapi%2Fmeedia%2Foriginaal%3Fid%3Dcb7175d0-ff0d-4ef3-9a0d-937ca3abfa9f&type=IMAGE"
+      ],
+      "year": [
+        "1971"
+      ],
+      "guid": "https://www.europeana.eu/item/401/item_KJ37DYDMWWHGHRQDNXFOTJF46Y2ECW22?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+    },
+    {
+      "id": "/2020903/KMS851",
+      "type": "IMAGE",
+      "title": [
+        "Eddystone Lighthouse"
+      ],
+      "dcTitleLangAware": {
+        "en": [
+          "Eddystone Lighthouse"
+        ]
+      },
+      "dcCreator": [
+        "332_person"
+      ],
+      "dcCreatorLangAware": {
+        "def": [
+          "332_person"
+        ]
+      },
+      "dataProvider": [
+        "National Gallery of Denmark"
+      ],
+      "rights": [
+        "http://creativecommons.org/publicdomain/mark/1.0/"
+      ],
+      "edmIsShownBy": [
+        "https://iip-thumb.smk.dk/iiif/jp2/kms851.tif.jp2/full/full/0/native.jpg"
+      ],
+      "edmIsShownAt": [
+        "https://open.smk.dk/artwork/image/kms851"
+      ],
+      "edmPreview": [
+        "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fiip-thumb.smk.dk%2Fiiif%2Fjp2%2Fkms851.tif.jp2%2Ffull%2Ffull%2F0%2Fnative.jpg&type=IMAGE"
+      ],
+      "year": [
+        "1846"
+      ],
+      "guid": "https://www.europeana.eu/item/2020903/KMS851?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+    },
+    {
+      "id": "/916121/S_OLM_photo_OLM_91_102_5928",
+      "type": "IMAGE",
+      "title": [
+        "Lighthouse.",
+        "Fyr.",
+        "Fyr."
+      ],
+      "dcTitleLangAware": {
+        "sv": [
+          "Fyr."
+        ],
+        "def": [
+          "Fyr."
+        ],
+        "en": [
+          "Lighthouse."
+        ]
+      },
+      "dcCreator": [
+        "Borg, Knut",
+        "Borg, Knut",
+        "Borg, Knut"
+      ],
+      "dcCreatorLangAware": {
+        "sv": [
+          "Borg, Knut"
+        ],
+        "def": [
+          "Borg, Knut"
+        ],
+        "en": [
+          "Borg, Knut"
+        ]
+      },
+      "dataProvider": [
+        "Örebro County Museum"
+      ],
+      "rights": [
+        "http://creativecommons.org/publicdomain/mark/1.0/"
+      ],
+      "edmIsShownBy": [
+        "https://mm.dimu.org/image/022wYWioPYAc?dimension=1200x1200"
+      ],
+      "edmIsShownAt": [
+        "https://digitaltmuseum.se/021016232301"
+      ],
+      "edmPreview": [
+        "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fmm.dimu.org%2Fimage%2F022wYWioPYAc%3Fdimension%3D1200x1200&type=IMAGE"
+      ],
+      "guid": "https://www.europeana.eu/item/916121/S_OLM_photo_OLM_91_102_5928?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+    },
+    {
+      "id": "/91616/arme_object_AM062494",
+      "type": "IMAGE",
+      "title": [
+        "Fyrpil",
+        "Lighthouse",
+        "Fyrpil"
+      ],
+      "dcTitleLangAware": {
+        "sv": [
+          "Fyrpil"
+        ],
+        "def": [
+          "Fyrpil"
+        ],
+        "en": [
+          "Lighthouse"
+        ]
+      },
+      "dataProvider": [
+        "Army Museum"
+      ],
+      "rights": [
+        "http://creativecommons.org/licenses/by/4.0/"
+      ],
+      "edmIsShownBy": [
+        "https://mm.dimu.org/image/022sB3HevPzW?dimension=1200x1200"
+      ],
+      "edmIsShownAt": [
+        "https://digitaltmuseum.se/011024418753"
+      ],
+      "edmPreview": [
+        "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fmm.dimu.org%2Fimage%2F022sB3HevPzW%3Fdimension%3D1200x1200&type=IMAGE"
+      ],
+      "guid": "https://www.europeana.eu/item/91616/arme_object_AM062494?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+    },
+    {
+      "id": "/15508/https___id_kulturpool_at_747edaa0_4f06_4538_af28_93ff6b9f2b9d_cho",
+      "type": "IMAGE",
+      "title": [
+        "The Windmill"
+      ],
+      "dcTitleLangAware": {
+        "de": [
+          "The Windmill"
+        ]
+      },
+      "dcCreator": [
+        "http://data.europeana.eu/agent/38803",
+        "http://data.europeana.eu/agent/60289",
+        "SamuelMiddiman",
+        "https://d-nb.info/gnd/118689185",
+        "https://d-nb.info/gnd/1047400103"
+      ],
+      "dcCreatorLangAware": {
+        "def": [
+          "http://data.europeana.eu/agent/38803",
+          "http://data.europeana.eu/agent/60289",
+          "SamuelMiddiman",
+          "https://d-nb.info/gnd/118689185",
+          "https://d-nb.info/gnd/1047400103"
+        ]
+      },
+      "dataProvider": [
+        "The Albertina Museum"
+      ],
+      "rights": [
+        "http://creativecommons.org/publicdomain/mark/1.0/"
+      ],
+      "edmIsShownBy": [
+        "https://sammlungenonline.albertina.at/internal/media/dispatcher/474908"
+      ],
+      "edmIsShownAt": [
+        "https://sammlungenonline.albertina.at/objects/607447"
+      ],
+      "edmPreview": [
+        "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fsammlungenonline.albertina.at%2Finternal%2Fmedia%2Fdispatcher%2F474908&type=IMAGE"
+      ],
+      "year": [
+        "1777"
+      ],
+      "guid": "https://www.europeana.eu/item/15508/https___id_kulturpool_at_747edaa0_4f06_4538_af28_93ff6b9f2b9d_cho?utm_source=api&utm_medium=api&utm_campaign=REDACTED"
+    }
+  ]
+}

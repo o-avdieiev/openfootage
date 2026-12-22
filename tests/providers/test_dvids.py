@@ -11,10 +11,10 @@ from pydantic import JsonValue, SecretStr
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError
-from openfootage.http import HttpClient
-from openfootage.models import Caveat, Confidence, License, RightsBasis
+from openfootage.http import HttpClient, create_client
+from openfootage.models import Caveat, Confidence, License, MediaType, RightsBasis
 from openfootage.providers import dvids
-from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch
+from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch, validate_clip_id
 from openfootage.providers.dvids import DvidsProvider
 from tests.providers.contract import ProviderContract
 
@@ -23,14 +23,24 @@ GOLDENS = Path(__file__).resolve().parents[1] / "fixtures" / "licenses" / "dvids
 API = "https://api.dvidshub.net"
 TEST_KEY = "dvids-test-key-not-real"
 VIDEO_ID = "284392"
+IMAGE_ID = "image-366678"
 
 
 def load(name: str) -> Any:  # noqa: ANN401 - fixtures are edited freely in tests
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
-def search_request(offset: int = 0, size: int = 10, filters: MetadataFilters | None = None) -> ProviderSearch:
-    return ProviderSearch(query="apollo", offset=offset, size=size, filters=filters or MetadataFilters(), deadline=time.monotonic() + 60)
+def search_request(
+    offset: int = 0, size: int = 10, filters: MetadataFilters | None = None, media_type: MediaType = MediaType.VIDEO
+) -> ProviderSearch:
+    return ProviderSearch(
+        query="apollo",
+        offset=offset,
+        size=size,
+        filters=filters or MetadataFilters(),
+        deadline=time.monotonic() + 60,
+        media_type=media_type,
+    )
 
 
 def route_asset(respx_mock: respx.MockRouter, body: JsonValue | httpx.Response = None) -> respx.Route:
@@ -64,6 +74,14 @@ class TestDvidsContract(ProviderContract):
 
     def route_search(self, respx_mock: respx.MockRouter, response: httpx.Response) -> respx.Route:
         return respx_mock.get(url__startswith=f"{API}/search").mock(return_value=response)
+
+    def image_search_fixture(self) -> JsonValue:
+        result: JsonValue = load("search_images.json")
+        return result
+
+    def image_details_fixture(self, respx_mock: respx.MockRouter) -> str:
+        route_asset(respx_mock, load("asset_image_366678.json"))
+        return IMAGE_ID
 
     def expected_native_params(self, offset: int, size: int) -> list[dict[str, str]]:
         first, start = divmod(offset, size)
@@ -437,3 +455,152 @@ def test_golden_directory_is_populated() -> None:
 def test_license_goldens(path: Path) -> None:
     case = json.loads(path.read_text(encoding="utf-8"))
     assert _clip_license(case["input"]) == License.model_validate_json(json.dumps(case["expected"]))
+
+
+# --- images ----------------------------------------------------------------------------------------------------------
+
+
+def _image_provider() -> DvidsProvider:
+    return DvidsProvider.__new__(DvidsProvider)
+
+
+def test_supports_video_and_image() -> None:
+    assert DvidsProvider.info.media_types == frozenset({MediaType.VIDEO, MediaType.IMAGE})
+
+
+@pytest.mark.parametrize("clip_id", ["image-366678", "284392"])
+def test_clip_id_pattern_accepts_both_types(clip_id: str) -> None:
+    assert validate_clip_id(DvidsProvider.info, clip_id) == clip_id
+
+
+@pytest.mark.parametrize("clip_id", ["image-0", "image-", "image:1", "video-1", "graphics-1", "IMAGE-1"])
+def test_clip_id_pattern_rejects(clip_id: str) -> None:
+    with pytest.raises(OpenFootageError):
+        validate_clip_id(DvidsProvider.info, clip_id)
+
+
+class TestDvidsImages:
+    pytestmark = TestDvidsContract.pytestmark
+
+    @pytest.fixture
+    def provider(self) -> DvidsProvider:
+        settings = Settings(dvids_api_key=SecretStr(TEST_KEY))
+        return DvidsProvider(HttpClient(create_client(settings)), settings)
+
+    async def test_image_search_params(self, provider: DvidsProvider, respx_mock: respx.MockRouter) -> None:
+        route = respx_mock.get(url__startswith=f"{API}/search").respond(200, json=load("search_empty.json"))
+        filters = MetadataFilters(min_height=1080, min_duration_s=10, max_duration_s=60, orientation="portrait")
+        await provider.search(search_request(filters=filters, media_type=MediaType.IMAGE))
+        params = route.calls.last.request.url.params
+        assert params["type"] == "image"
+        assert params["aspect_ratio"] == "portrait"
+        # Video-only filters never reach the image lane.
+        assert "hd" not in params
+        assert "from_duration" not in params
+        assert "to_duration" not in params
+
+    async def test_video_lane_passes_orientation(self, provider: DvidsProvider, respx_mock: respx.MockRouter) -> None:
+        route = respx_mock.get(url__startswith=f"{API}/search").respond(200, json=load("search_empty.json"))
+        await provider.search(search_request(filters=MetadataFilters(orientation="landscape")))
+        assert route.calls.last.request.url.params["aspect_ratio"] == "landscape"
+
+    async def test_image_search_maps_records(self, provider: DvidsProvider, respx_mock: respx.MockRouter) -> None:
+        respx_mock.get(url__startswith=f"{API}/search").respond(200, json=load("search_images.json"))
+        page = await provider.search(search_request(media_type=MediaType.IMAGE))
+        assert page.native_count == len(page.clips) == 6
+        assert page.total == 1000
+        clips = page.clips
+        assert [c.unusable_reason for c in clips] == [None] * 6
+        first = clips[0]
+        assert first.clip_id == "image-10163048"
+        assert first.media_type is MediaType.IMAGE
+        assert first.duration_s is None
+        assert (first.width, first.height) == (6224, 4672)
+        assert first.page_url == "https://www.dvidshub.net/image/10163048/creech-afb-hosts-farp-training-with-nellis-f-16s-and-c-130j"
+        assert first.creator == "SrA Renee Blundon"
+        assert first.license.id == licenses.US_GOV_PD
+        assert first.license.confidence is Confidence.INFERRED
+        assert first.license.source_statement == dvids.DOW_STATEMENT
+        # Contractor credit and an allied navy downgrade; a copyright notice makes the licence unknown.
+        contractor, allied, notice = clips[2].license, clips[3].license, clips[4].license
+        assert Caveat.CONTRACTOR_MADE in contractor.caveats or Caveat.THIRD_PARTY_CONTENT in contractor.caveats
+        assert contractor.commercial_use is None
+        assert contractor.id != licenses.US_GOV_PD
+        assert Caveat.THIRD_PARTY_CONTENT in allied.caveats
+        assert allied.commercial_use is None
+        assert notice.id == licenses.UNKNOWN
+        assert clips[5].page_url.startswith("https://www.dvidshub.net/image/900204/")
+
+    async def test_other_types_in_the_image_lane_are_unusable(self, provider: DvidsProvider, respx_mock: respx.MockRouter) -> None:
+        results = [
+            {"id": "video:638996", "type": "video", "title": "Disney and Veterans"},
+            {"id": "graphics:900205", "type": "graphics", "title": "Infographic"},
+            {"id": "image:900206", "type": "video", "title": "Mislabelled"},
+        ]
+        respx_mock.get(url__startswith=f"{API}/search").respond(200, json={"page_info": {"total_results": 3}, "results": results})
+        page = await provider.search(search_request(media_type=MediaType.IMAGE))
+        assert [c.unusable_reason for c in page.clips] == ["not an image (video)", "not an image (graphics)", "not an image (video)"]
+
+    async def test_image_details(self, provider: DvidsProvider, respx_mock: respx.MockRouter) -> None:
+        route = route_asset(respx_mock, load("asset_image_366678.json"))
+        details = await provider.details(IMAGE_ID)
+        assert route.calls.last.request.url.params["id"] == "image:366678"
+        clip = details.clip
+        assert clip.clip_id == IMAGE_ID
+        assert clip.media_type is MediaType.IMAGE
+        assert clip.duration_s is None
+        assert (clip.width, clip.height) == (4080, 2720)
+        assert clip.title == "Tanks"
+        assert clip.creator == "Master Sgt. Christopher Matt"
+        assert clip.date == "2011-01-30"
+        assert clip.page_url == "https://www.dvidshub.net/image/366678/tanks"
+        assert clip.license.id == licenses.US_GOV_PD
+        (rendition,) = details.renditions
+        assert (rendition.id, rendition.container, rendition.width, rendition.height) == ("original", "jpg", 4080, 2720)
+        assert rendition.url == "https://d34w7g4gy10iej.cloudfront.net/photos/1102/366678.jpg"
+        target = await provider.resolve_download(IMAGE_ID, "best")
+        assert target.suggested_ext == "jpg"
+
+    @pytest.mark.parametrize(
+        ("change", "renditions"),
+        [
+            ({"image": "http://d34w7g4gy10iej.cloudfront.net/photos/1102/366678.png"}, 1),  # upgraded to https
+            ({"image": "https://evil.cloudfront.net/photos/1102/366678.jpg"}, 0),
+            ({"image": "https://d34w7g4gy10iej.cloudfront.net/photos/1102/366678"}, 0),  # no file type
+            ({"image": None}, 0),
+            ({"dimensions": None}, 1),
+            ({"dimensions": {"width": "", "height": "0"}}, 1),
+        ],
+    )
+    async def test_image_rendition_edges(
+        self, provider: DvidsProvider, respx_mock: respx.MockRouter, change: dict[str, Any], renditions: int
+    ) -> None:
+        body = load("asset_image_366678.json")
+        body["results"].update(change)
+        route_asset(respx_mock, body)
+        details = await provider.details(IMAGE_ID)
+        assert len(details.renditions) == renditions
+        assert (details.clip.unusable_reason is None) is (renditions == 1)
+        if not renditions:
+            assert details.clip.unusable_reason == "no image file on an allowlisted host"
+
+    async def test_image_details_wrong_asset(self, provider: DvidsProvider, respx_mock: respx.MockRouter) -> None:
+        body = load("asset_image_366678.json")
+        body["results"]["id"] = "video:366678"
+        route_asset(respx_mock, body)
+        with pytest.raises(OpenFootageError) as exc:
+            await provider.details(IMAGE_ID)
+        assert exc.value.code is ErrorCode.CLIP_NOT_FOUND
+
+    async def test_video_ids_stay_numeric(self, provider: DvidsProvider, respx_mock: respx.MockRouter) -> None:
+        route = route_asset(respx_mock)
+        details = await provider.details(VIDEO_ID)
+        assert route.calls.last.request.url.params["id"] == f"video:{VIDEO_ID}"
+        assert details.clip.media_type is MediaType.VIDEO
+
+
+def test_image_license_golden() -> None:
+    case = json.loads((GOLDENS / "image_plain_pd.json").read_text(encoding="utf-8"))
+    clip = _image_provider()._clip(dvids._DvidsItem.model_validate(case["input"]), position=0)
+    assert clip.media_type is MediaType.IMAGE
+    assert clip.license == License.model_validate_json(json.dumps(case["expected"]))

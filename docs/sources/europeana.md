@@ -70,10 +70,58 @@ MIME type) on an allowlisted host is a rendition: id `<height>p` (`original` whe
 `-2`, `-3`), width/height/bytes from `ebucoreWidth`/`ebucoreHeight`/`ebucoreFileByteSize`, and the clip duration from
 `ebucoreDuration` (milliseconds). Usually one file per record; Openbeelden files are often small (352x288).
 
-Download hosts: `openbeelden.nl`, `filmportal.de` (both verified live serving MP4 over HTTPS). Add others only with a
-recorded fixture.
+Video download hosts: `openbeelden.nl`, `filmportal.de` (both verified live serving MP4 over HTTPS). Image hosts:
+see below. Add others only with a recorded fixture or a live probe.
+
+## Images (v0.3)
+
+Lanes: video and image; one lane per request. The image lane sends the same search with `qf=TYPE:IMAGE`
+(`media=true&reusability=open&profile=minimal`; 2,570 open results for "lighthouse" on 2026-12-19).
+
+- `media_type=image`, `duration_s=null`. Clip ids use the same `<dataset>~<local>` form; Europeana record ids never
+  repeat across types, and `get_clip_details` takes the media type from the record's `type` (`IMAGE` or `VIDEO`).
+- Search marks an image hit unusable when `edmIsShownBy[0]` is not on an allowlisted host (or is certainly not an image,
+  such as `.pdf` or `.mp4`): `no direct media file on an allowed host`. Many image services have no file extension
+  (`/internal/media/dispatcher/474908`, `?dimension=1200x1200`), so search accepts extensionless URLs on allowed hosts;
+  details then need an `image/*` MIME type or an image extension.
+- Records whose data provider is `Wikimedia Commons Community` are `duplicate of Commons` (the `commons` provider
+  maps the same files from Commons' own per-item licence templates).
+- Renditions: every `webResource` with MIME `image/jpeg|png|gif|webp|tiff` (or, without MIME, an image extension) on an
+  allowlisted host; id `w<width>` (`original` when unknown; repeats `-2`, `-3`), width/height/bytes from the
+  `ebucore*` fields. JPEG 2000 (`image/jp2`) is skipped (browsers cannot render it). The clip's width/height come from
+  the largest rendition.
+- Rights: identical to video, per item. NC/ND keep their flags (non-commercial / no derivatives), NoC-US and every
+  other rightsstatements.org URI are unknown. Seen in image results: PDM, CC0, CC BY 4.0/3.0/2.5, CC BY-SA 4.0/3.0
+  (ported 3.0/nl too).
+
+### Image host allowlist
+
+Tallied over 25 image queries × 100 results (2,500 open records, 2026-12-19); every host was probed with a real file
+over HTTPS, following redirects. Exact hosts only:
+
+| Host | Records | Note |
+|---|---|---|
+| `fotothek.slub-dresden.de` | 330 | links are `http://`; HTTPS verified (302 to a path on the same host) |
+| `collections.smvk.se` | 281 | |
+| `mm.dimu.org`, `ems.dimu.org` | 264 | DigitaltMuseum; serves JPEG bytes labelled `image/webp` (magic check decides) |
+| `media.jhn.ngo` + `s3.eu-central-1.wasabisys.com` | 159 | National Library of Israel proxy redirects to that exact Wasabi host |
+| `dryades.units.it` | 105 | links are `http://`; HTTPS verified |
+| `collections.ajtte.com` | 88 | |
+| `lh3.googleusercontent.com` | 56 | Rijksmuseum (exact host only) |
+| `iiif.wellcomecollection.org`, `sammlungenonline.albertina.at` | 84 | |
+| `upload.wikimedia.org` | 39 | Commons-community records are skipped anyway |
+| `pub.raa.se`, `izw-medienarchiv.baw.de`, `iiif.universiteitleiden.nl`, `architekturmuseum.ub.tu-berlin.de`, `metadata.j-story.org` | 85 | |
+| `samlingar.`/`carlotta.goteborgsstadsmuseum.se`, `lib.is` + `repository.teneo.libis.be`, `images.is.ed.ac.uk` + `digital.collections.ed.ac.uk` | 37 | each pair is a redirect chain |
+
+Coverage: about 61 % of the sampled records (target was 70 %). The rest cannot be downloaded safely: `www.muis.ee`
+(222, HTTP 403 to scripts), `blm.kulturhotell.se` (133) and `api.smk.dk` (timeouts), `eliaserver.elia.org.gr` (99, no
+HTTPS), `www.esbirky.cz` (77) and `www.historypin.org` (53, HTTP 404), `mpfinlandrepox.zetcom.app` (67, HTTP 401),
+numeric IP hosts and a long tail under 15 records each. They are counted as `filtered`.
 
 ## Open items
+
+- The two multi-tenant hosts (`lh3.googleusercontent.com`, `s3.eu-central-1.wasabisys.com`) are allowed as exact hosts
+  only; the licence-safety review should confirm that is acceptable.
 
 - rightsstatements.org NoC-US is mapped to unknown here (unlike Internet Archive's `rs-noc-us`): Europeana's providers
   are European archives, and "no copyright in the United States" says nothing about use elsewhere.

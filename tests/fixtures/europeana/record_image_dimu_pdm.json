@@ -1,0 +1,173 @@
+{
+  "apikey": "REDACTED",
+  "success": true,
+  "object": {
+    "about": "/916121/S_OLM_photo_OLM_91_102_5928",
+    "type": "IMAGE",
+    "aggregations": [
+      {
+        "about": "/aggregation/provider/916121/S_OLM_photo_OLM_91_102_5928",
+        "edmRights": {
+          "def": [
+            "http://creativecommons.org/publicdomain/mark/1.0/"
+          ]
+        },
+        "edmIsShownBy": "https://mm.dimu.org/image/022wYWioPYAc?dimension=1200x1200",
+        "edmIsShownAt": "https://digitaltmuseum.se/021016232301",
+        "edmObject": "https://mm.dimu.org/image/022wYWioPYAc?dimension=1200x1200",
+        "edmDataProvider": {
+          "def": [
+            "http://data.europeana.eu/organization/1124"
+          ]
+        },
+        "webResources": [
+          {
+            "about": "https://digitaltmuseum.se/021016232301",
+            "textAttributionSnippet": "(en) Lighthouse - https://www.europeana.eu/item/916121/S_OLM_photo_OLM_91_102_5928. (en) Borg, Knut. Örebro läns museum - https://digitaltmuseum.se/021016232301. Public Domain Mark - http://creativecommons.org/publicdomain/mark/1.0/",
+            "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='en'><a href='http://data.europeana.eu/item/916121/S_OLM_photo_OLM_91_102_5928' target='_blank' rel='noopener'>Lighthouse</a></dd><dt>Creator</dt><dd lang='en'>Borg, Knut</dd><dt>Institution</dt><dd lang=''><a href='https://digitaltmuseum.se/021016232301' target='_blank' rel='noopener'>Örebro läns museum</a></dd><dt>Country</dt><dd lang=''>Sweden</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/publicdomain/mark/1.0/' target='_blank' rel='noopener'><span class='icon-pd'/>Public Domain Mark</a></dd></dl>",
+            "ebucoreHasMimeType": "text/html",
+            "ebucoreFileByteSize": 96132
+          },
+          {
+            "about": "https://mm.dimu.org/image/022wYWioPYAc?dimension=600x600",
+            "textAttributionSnippet": "(en) Lighthouse - https://www.europeana.eu/item/916121/S_OLM_photo_OLM_91_102_5928. (en) Borg, Knut. Örebro läns museum - https://digitaltmuseum.se/021016232301. Public Domain Mark - http://creativecommons.org/publicdomain/mark/1.0/",
+            "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='en'><a href='http://data.europeana.eu/item/916121/S_OLM_photo_OLM_91_102_5928' target='_blank' rel='noopener'>Lighthouse</a></dd><dt>Creator</dt><dd lang='en'>Borg, Knut</dd><dt>Institution</dt><dd lang=''><a href='https://digitaltmuseum.se/021016232301' target='_blank' rel='noopener'>Örebro läns museum</a></dd><dt>Country</dt><dd lang=''>Sweden</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/publicdomain/mark/1.0/' target='_blank' rel='noopener'><span class='icon-pd'/>Public Domain Mark</a></dd></dl>",
+            "dctermsIsReferencedBy": [
+              "https://iiif.europeana.eu/presentation/916121/S_OLM_photo_OLM_91_102_5928/manifest"
+            ],
+            "ebucoreHasMimeType": "image/jpeg",
+            "ebucoreFileByteSize": 128168,
+            "ebucoreWidth": 540,
+            "ebucoreHeight": 550,
+            "edmHasColorSpace": "grayscale",
+            "edmComponentColor": [
+              "#A9A9A9",
+              "#000000",
+              "#C0C0C0",
+              "#D3D3D3",
+              "#808080",
+              "#2F4F4F"
+            ],
+            "ebucoreOrientation": "portrait"
+          },
+          {
+            "about": "https://mm.dimu.org/image/022wYWioPYAc?dimension=1200x1200",
+            "textAttributionSnippet": "(en) Lighthouse - https://www.europeana.eu/item/916121/S_OLM_photo_OLM_91_102_5928. (en) Borg, Knut. Örebro läns museum - https://digitaltmuseum.se/021016232301. Public Domain Mark - http://creativecommons.org/publicdomain/mark/1.0/",
+            "htmlAttributionSnippet": "<link rel='stylesheet' type='text/css' href='null'/><dl class='europeana-attribution' lang='en'><dt>Title</dt><dd lang='en'><a href='http://data.europeana.eu/item/916121/S_OLM_photo_OLM_91_102_5928' target='_blank' rel='noopener'>Lighthouse</a></dd><dt>Creator</dt><dd lang='en'>Borg, Knut</dd><dt>Institution</dt><dd lang=''><a href='https://digitaltmuseum.se/021016232301' target='_blank' rel='noopener'>Örebro läns museum</a></dd><dt>Country</dt><dd lang=''>Sweden</dd><dt>Rights</dt><dd><a href='http://creativecommons.org/publicdomain/mark/1.0/' target='_blank' rel='noopener'><span class='icon-pd'/>Public Domain Mark</a></dd></dl>",
+            "dctermsIsReferencedBy": [
+              "https://iiif.europeana.eu/presentation/916121/S_OLM_photo_OLM_91_102_5928/manifest"
+            ],
+            "ebucoreHasMimeType": "image/jpeg",
+            "ebucoreFileByteSize": 128168,
+            "ebucoreWidth": 540,
+            "ebucoreHeight": 550,
+            "edmHasColorSpace": "grayscale",
+            "edmComponentColor": [
+              "#A9A9A9",
+              "#000000",
+              "#C0C0C0",
+              "#D3D3D3",
+              "#808080",
+              "#2F4F4F"
+            ],
+            "ebucoreOrientation": "portrait"
+          },
+          {
+            "about": "https://iiif.europeana.eu/presentation/916121/S_OLM_photo_OLM_91_102_5928/manifest",
+            "rdfType": "http://iiif.io/api/presentation/3#Manifest"
+          }
+        ]
+      }
+    ],
+    "europeanaAggregation": {
+      "edmPreview": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fmm.dimu.org%2Fimage%2F022wYWioPYAc%3Fdimension%3D1200x1200&type=IMAGE",
+      "edmLandingPage": "https://www.europeana.eu/item/916121/S_OLM_photo_OLM_91_102_5928"
+    },
+    "organizations": [
+      {
+        "about": "http://data.europeana.eu/organization/1124",
+        "prefLabel": {
+          "sv": [
+            "Örebro läns museum"
+          ],
+          "en": [
+            "Örebro County Museum"
+          ]
+        }
+      },
+      {
+        "about": "http://data.europeana.eu/organization/1615",
+        "prefLabel": {
+          "sv": [
+            "K-samsök"
+          ],
+          "en": [
+            "Swedish Open Cultural Heritage"
+          ]
+        }
+      }
+    ],
+    "proxies": [
+      {
+        "about": "/proxy/europeana/916121/S_OLM_photo_OLM_91_102_5928",
+        "europeanaProxy": true,
+        "dcTitle": {
+          "sv": [
+            "Fyr."
+          ],
+          "en": [
+            "Lighthouse."
+          ]
+        },
+        "dcCreator": {
+          "sv": [
+            "Borg, Knut"
+          ],
+          "en": [
+            "Borg, Knut"
+          ]
+        },
+        "dctermsCreated": {
+          "sv": [
+            "1959-01-01 - 1959-01-01"
+          ],
+          "def": [
+            "#1959-01-01%2F1959-01-01"
+          ],
+          "en": [
+            "1959-01-01 - 1959-01-01"
+          ]
+        },
+        "dcRights": {
+          "en": [
+            "Public Domain Mark"
+          ]
+        }
+      },
+      {
+        "about": "/proxy/provider/916121/S_OLM_photo_OLM_91_102_5928",
+        "europeanaProxy": false,
+        "dcTitle": {
+          "def": [
+            "Fyr."
+          ]
+        },
+        "dcCreator": {
+          "def": [
+            "Borg, Knut"
+          ]
+        },
+        "dctermsCreated": {
+          "def": [
+            "1959-01-01 - 1959-01-01"
+          ]
+        },
+        "dcRights": {
+          "def": [
+            "Public Domain Mark"
+          ]
+        }
+      }
+    ]
+  }
+}

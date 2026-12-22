@@ -1,0 +1,36 @@
+{
+  "results": {
+    "id": "image:366678",
+    "title": "Tanks",
+    "description": "A U.S. Marine Corps M1A1 Abrams Tank with 2nd Tank Platoon, Delta Company, 1st Tank Battalion, attached to Battalion Landing Team 3/8, 26th Marine Expeditionary Unit, Regimental Combat Team 2, provides over watch out across the desert at Combat Outpost Ouellette, Helmand province, Afghanistan, Jan. 30. Delta Company, 1st Tank Battalion, was the first U.S. tank company to deploy to Afghanistan Elements of the 26th Marine Expeditionary Unit deployed to Afghanistan to provide regional security in Helmand province in support of the International Security Assistance Force.",
+    "keywords": "26th MEU, Fire Support, joint operations, BLT 3/8, Battalion Landing Team 3/8, ISAF, NATO, Joint Task Force, International Security Assistance Force, artillery",
+    "date_published": "2011-02-13T11:18:00-05:00",
+    "date": "2011-01-30T00:00:00-05:00",
+    "unit_name": "26th Marine Expeditionary Unit",
+    "branch": "Marines",
+    "timestamp": "2026-08-12T20:20:59-04:00",
+    "image": "https://d34w7g4gy10iej.cloudfront.net/photos/1102/366678.jpg",
+    "thumbnail": "https://d1ldvf68ux039x.cloudfront.net/thumbs/photos/1102/366678/122x92_q95.jpg",
+    "url": "https://www.dvidshub.net/image/366678/tanks",
+    "credit": [
+      {
+        "id": 1046562,
+        "name": "Christopher Matt",
+        "rank": "Master Sgt.",
+        "url": "https://www.dvidshub.net/portfolio/1046562"
+      }
+    ],
+    "location": {
+      "city": "Combat Outpost Ouellette",
+      "state": "",
+      "country": "Afghanistan",
+      "country_abbreviation": "AF"
+    },
+    "dimensions": {
+      "width": "4080",
+      "height": "2720"
+    },
+    "rating": 3,
+    "virin": "110130-M-4471M-045"
+  }
+}
