@@ -26,18 +26,27 @@ openfootage is an [MCP](https://modelcontextprotocol.io) server and a command-li
 
 ## Sources
 
-| id | Source | Default | License notes |
-|---|---|---|---|
-| `nasa` | [NASA Image and Video Library](https://images.nasa.gov) | on | US government works, public domain in the US. NASA insignia, endorsement and likeness rules still apply. JPL, contractor and partner material is flagged and reported under NASA's media guidelines (credit required, commercial use unknown). |
-| `commons` | [Wikimedia Commons](https://commons.wikimedia.org) | on | Per-file Creative Commons licenses and public-domain tags, reviewed by the community. |
-| `internet_archive` | [Internet Archive](https://archive.org) | on | Only the Prelinger, FedFlix, US government films and NASA collections. Rights are as asserted by uploaders. |
-| `loc` | [Library of Congress](https://www.loc.gov) | **off** | Search results carry no rights field, so every hit is "unknown" until you open its details. Enable it with `OPENFOOTAGE_ENABLED_SOURCES`. |
-| `pexels` | [Pexels](https://www.pexels.com/videos/) | with `OPENFOOTAGE_PEXELS_API_KEY` | Pexels License: commercial use and edits, no attribution required; no sale of unaltered copies, people and trademark limits. Not yet verified live. |
-| `pixabay` | [Pixabay](https://pixabay.com/videos/) | with `OPENFOOTAGE_PIXABAY_API_KEY` | Pixabay Content License: commercial use and edits, no attribution required; no standalone resale. AI-generated videos are noted in the rights statement. |
-| `noaa_oer` | [NOAA Ocean Exploration video](https://www.ncei.noaa.gov/access/ocean-exploration/video/) | on | US government works (source default). Partner collections, credits naming anyone but NOAA, and copyright notices downgrade it. 360p MP4 only. |
-| `europeana` | [Europeana](https://www.europeana.eu) (Openbeelden, filmportal.de) | with `OPENFOOTAGE_EUROPEANA_API_KEY` | Per-item rights URIs: CC0, PDM, CC BY/BY-SA usable; NC/ND kept restrictive; rightsstatements.org statements unknown. Records that only link to YouTube or Vimeo are unusable. |
-| `nara` | [US National Archives Catalog](https://catalog.archives.gov) | with `OPENFOOTAGE_NARA_API_KEY` | Only an `Unrestricted` use status with no restriction or copyright evidence counts as "no known restrictions" (inferred); never mapped to US government work. Not yet verified live. |
-| `dvids` | [DVIDS](https://www.dvidshub.net) | with `OPENFOOTAGE_DVIDS_API_KEY` | US military video: inferred US government work, downgraded by contractor, company, allied-military or courtesy credits; a copyright notice makes it unknown. |
+| id | Source | Media | Default | License notes |
+|---|---|---|---|---|
+| `nasa` | [NASA Image and Video Library](https://images.nasa.gov) | video, image | on | US government works, public domain in the US. NASA insignia, endorsement and likeness rules still apply. JPL, contractor and partner material, and any rights text NASA's own pointer does not explain, is reported under NASA's media guidelines (credit required, commercial use unknown). |
+| `commons` | [Wikimedia Commons](https://commons.wikimedia.org) | video, image | on | Per-file Creative Commons licenses and public-domain tags, reviewed by the community. |
+| `internet_archive` | [Internet Archive](https://archive.org) | video, image | on | Only the Prelinger, FedFlix, US government films and NASA collections. Rights are as asserted by uploaders. |
+| `loc` | [Library of Congress](https://www.loc.gov) | video, image | **off** | Search results carry no rights field, so every hit is "unknown" until you open its details. There, only an unqualified "No known restrictions" statement counts. Enable it with `OPENFOOTAGE_ENABLED_SOURCES`. |
+| `pexels` | [Pexels](https://www.pexels.com) | video, image | with `OPENFOOTAGE_PEXELS_API_KEY` | Pexels License: commercial use and edits, no attribution required; no sale of unaltered copies, people and trademark limits. Not yet verified live. |
+| `pixabay` | [Pixabay](https://pixabay.com) | video, image | with `OPENFOOTAGE_PIXABAY_API_KEY` | Pixabay Content License: commercial use and edits, no attribution required; no standalone resale. AI-generated items are flagged and hidden by default. |
+| `noaa_oer` | [NOAA Ocean Exploration video](https://www.ncei.noaa.gov/access/ocean-exploration/video/) | video | on | US government works (source default). Partner collections, credits naming anyone but NOAA, and copyright notices downgrade it. 360p MP4 only. |
+| `europeana` | [Europeana](https://www.europeana.eu) | video, image | with `OPENFOOTAGE_EUROPEANA_API_KEY` | Per-item rights URIs: CC0, PDM, CC BY/BY-SA usable; NC/ND kept restrictive; rightsstatements.org statements unknown. Only files on verified museum, library and archive hosts are usable. |
+| `nara` | [US National Archives Catalog](https://catalog.archives.gov) | video, image | with `OPENFOOTAGE_NARA_API_KEY` | Only an `Unrestricted` use status with no restriction or copyright evidence counts as "no known restrictions" (inferred); never mapped to US government work. Not yet verified live. |
+| `dvids` | [DVIDS](https://www.dvidshub.net) | video, image | with `OPENFOOTAGE_DVIDS_API_KEY` | US military media: inferred US government work, downgraded by contractor, company, allied-military or courtesy credits; a copyright notice makes it unknown. |
+| `openverse` | [Openverse](https://openverse.org) | image | with `OPENFOOTAGE_OPENVERSE_CLIENT_ID` **and** `OPENFOOTAGE_OPENVERSE_CLIENT_SECRET` | Per-item CC licenses and public-domain marks as Openverse reports them (uploader-asserted, or collection default for museums). Off without both credentials: anonymous access allows only 10 searches a day. |
+| `unsplash` | [Unsplash](https://unsplash.com) | image | with `OPENFOOTAGE_UNSPLASH_API_KEY` | Unsplash License: commercial use and edits; the API guidelines require a credit; no sale of unaltered copies. Only photos explicitly marked as not premium are usable. Not yet verified live. |
+| `smithsonian` | [Smithsonian Open Access](https://www.si.edu/openaccess) | image | with `OPENFOOTAGE_SMITHSONIAN_API_KEY` | CC0 images only: the record and the image must both say CC0, with no copyright notice. |
+| `aic` | [Art Institute of Chicago](https://www.artic.edu) | image | on | Images of public-domain works, released under CC0 (per-item flag). |
+| `cleveland` | [Cleveland Museum of Art](https://www.clevelandart.org) | image | on | CC0 Open Access works only (per-item flag). |
+| `wellcome` | [Wellcome Collection](https://wellcomecollection.org) | image | on | Per-image license: Public Domain Mark, CC0 and CC BY usable, NC/ND kept restrictive, in-copyright unknown. |
+| `coverr` | [Coverr](https://coverr.co) | video | with `OPENFOOTAGE_COVERR_API_KEY` | Coverr License: commercial use; the free API tier needs one credit link per post. Only items explicitly marked as not premium are usable. Not yet verified live. |
+
+Openverse image search is provided through the [Openverse](https://openverse.org) API; check each license on the item's own page.
 
 Per-source notes (terms, rate limits, mapping rules): [docs/sources](docs/sources/README.md). Run `list_sources` (or `openfootage sources`) to see what is enabled on your machine and why a source is off.
 
@@ -213,7 +222,19 @@ Errors go to stderr as `Error: <message>`; source warnings are printed with the 
 
 ## Configuration
 
-Every setting is optional and comes from an environment variable. [.env.example](.env.example) lists them all. openfootage does not read `.env` files itself: set the variables in your shell, or in the `env` block of your MCP client config.
+Every setting is optional and comes from an environment variable. [.env.example](.env.example) lists them all. openfootage does not read `.env` files itself. Supply settings and API keys in one of these ways:
+
+- in the `env` block of your MCP client config:
+
+  ```json
+  "env": {
+    "OPENFOOTAGE_PIXABAY_API_KEY": "<your key>",
+    "OPENFOOTAGE_SMITHSONIAN_API_KEY": "<your key>"
+  }
+  ```
+
+- from an uncommitted `.env` file, in a checkout of this repository: `uv run --env-file .env openfootage serve` (or `search`, `sources`, …). Copy [.env.example](.env.example) to start one;
+- as variables in your shell.
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -237,9 +258,9 @@ Every setting is optional and comes from an environment variable. [.env.example]
 | `OPENFOOTAGE_COVERR_API_KEY` | none | Free Coverr API key (requested by email). Without it the `coverr` source is disabled. |
 | `OPENFOOTAGE_SMITHSONIAN_API_KEY` | none | Free api.data.gov key for Smithsonian Open Access. Without it the `smithsonian` source is disabled. |
 | `OPENFOOTAGE_OPENVERSE_CLIENT_ID` | none | Openverse registered client id. Needed together with the secret below. |
-| `OPENFOOTAGE_OPENVERSE_CLIENT_SECRET` | none | Openverse registered client secret. Without it the `openverse` source is disabled. |
+| `OPENFOOTAGE_OPENVERSE_CLIENT_SECRET` | none | Openverse registered client secret. Without both values the `openverse` source does not work. |
 
-API keys are secrets: set them in your shell or your MCP client's `env` block, never in a file you commit. openfootage never logs them or puts them in errors, cursors, cache keys or sidecars. A source whose key is missing is listed by `list_sources` as disabled with `missing API key: set OPENFOOTAGE_<X>_API_KEY`; a key the source refuses gives the `api_key_rejected` error.
+API keys are secrets: never put them in a file you commit, including a shared `.mcp.json`. openfootage never logs them or puts them in errors, cursors, cache keys or sidecars. A source whose key is missing is listed by `list_sources` as disabled with `missing API key: set OPENFOOTAGE_<X>_API_KEY`; a key the source refuses gives the `api_key_rejected` error.
 
 ## How licenses are reported
 
@@ -277,7 +298,7 @@ openfootage follows SemVer from 0.1.0. During 0.x, tool names and existing param
 
 ## Trademarks and affiliation
 
-openfootage is an independent project. It is not affiliated with, sponsored by or endorsed by NASA, the Wikimedia Foundation, the Internet Archive or the Library of Congress. Their names are used only to identify the sources openfootage searches, and this project uses none of their logos. NASA's name and insignia must not be used to suggest endorsement; the `trademark_insignia` and `no_endorsement` caveats exist for this reason.
+openfootage is an independent project. It is not affiliated with, sponsored by or endorsed by NASA, the Wikimedia Foundation, the Internet Archive, the Library of Congress, Openverse or any other archive, museum, agency or stock site listed under [Sources](#sources). Their names are used only to identify the sources openfootage searches, and this project uses none of their logos. NASA's name and insignia must not be used to suggest endorsement; the `trademark_insignia` and `no_endorsement` caveats exist for this reason.
 
 ## Privacy
 

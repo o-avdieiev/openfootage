@@ -34,6 +34,7 @@ Every location (image service and IIIF presentation) is mapped; they must agree.
 | `cc-by`, `cc-by-sa`, `cc-by-nd`, `cc-by-nc`, `cc-by-nc-sa`, `cc-by-nc-nd` | the CC licence from `license.url` (version from the URL), only when the URL names the same licence; NC/ND are hidden by `commercial_only` |
 | `inc`, `ogl`, `opl`, anything else; or an id/URL mismatch | unknown |
 | locations with different licences | unknown ("conflicting licences") |
+| a location that cannot be read | unknown |
 
 Goldens: `tests/fixtures/licenses/wellcome/`. `inc` (in copyright) images are served with open access, so they are
 searchable but always unknown.
