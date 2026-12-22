@@ -13,7 +13,7 @@ from openfootage.cache import TTLCache
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError
 from openfootage.http import HttpClient, create_client
-from openfootage.models import Caveat, Confidence, License, RightsBasis
+from openfootage.models import Caveat, Confidence, License, MediaType, RightsBasis
 from openfootage.providers import BUILTIN_PROVIDERS, nara
 from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch
 from openfootage.providers.nara import NaraProvider
@@ -46,8 +46,10 @@ def make(settings: Settings | None = None, cache: TTLCache[str, bytes] | None = 
     return NaraProvider(HttpClient(create_client(settings), cache=cache, sleep=_no_sleep), settings)
 
 
-def search_request(offset: int = 0, size: int = 10, query: str = "apollo") -> ProviderSearch:
-    return ProviderSearch(query=query, offset=offset, size=size, filters=MetadataFilters(), deadline=time.monotonic() + 60)
+def search_request(offset: int = 0, size: int = 10, query: str = "apollo", media_type: MediaType = MediaType.VIDEO) -> ProviderSearch:
+    return ProviderSearch(
+        query=query, offset=offset, size=size, filters=MetadataFilters(), deadline=time.monotonic() + 60, media_type=media_type
+    )
 
 
 def synthetic_page(first: int, count: int, total: int) -> Any:  # noqa: ANN401 - edited freely in tests
@@ -89,6 +91,14 @@ class TestNaraContract(ProviderContract):
 
     def route_search(self, respx_mock: respx.MockRouter, response: httpx.Response) -> respx.Route:
         return respx_mock.get(url__regex=SEARCH_Q).mock(return_value=response)
+
+    def image_search_fixture(self) -> JsonValue:
+        result: JsonValue = load("search_photographs.json")
+        return result
+
+    def image_details_fixture(self, respx_mock: respx.MockRouter) -> str:
+        respx_mock.get(url__regex=SEARCH_ID).respond(200, json=load("details_100000101.json"))
+        return "100000101"
 
     def expected_native_params(self, offset: int, size: int) -> list[dict[str, str]]:
         first, start = divmod(offset, size)
@@ -389,6 +399,10 @@ def test_unrestricted_is_the_only_commercial_mapping() -> None:
             assert lic.confidence is Confidence.INFERRED
             assert lic.caveats == {Caveat.NO_ENDORSEMENT, Caveat.MUSIC_RIGHTS}
             assert "NAID 100000001" in lic.attribution_text
+        elif path.stem == "image_unrestricted":
+            assert lic.commercial_use is True
+            assert lic.confidence is Confidence.INFERRED
+            assert lic.caveats == {Caveat.NO_ENDORSEMENT, Caveat.PUBLICITY_LIKENESS}
         else:
             assert lic.commercial_use is None, path.stem
             assert lic.basis is RightsBasis.UNKNOWN, path.stem
@@ -476,3 +490,111 @@ def test_creator_falls_back_and_thumbnail_must_be_allowlisted() -> None:
     clip = make()._clip(nara._Record.model_validate(record))
     assert clip is not None
     assert (clip.creator, clip.title) == ("National Archives", "NAID 100000001")
+
+
+# --- images ----------------------------------------------------------------------------------------------------------
+
+
+def test_supports_video_and_image() -> None:
+    assert NaraProvider.info.media_types == frozenset({MediaType.VIDEO, MediaType.IMAGE})
+
+
+async def test_image_search_asks_for_photographs(respx_mock: respx.MockRouter) -> None:
+    route = respx_mock.get(url__regex=SEARCH_Q).respond(200, json=load("search_photographs.json"))
+    page = await make().search(search_request(media_type=MediaType.IMAGE))
+    params = route.calls.last.request.url.params
+    assert params["typeOfMaterials"] == "Photographs and other Graphic Materials"
+    assert params["availableOnline"] == "true"
+    assert page.total == 512
+    assert page.native_count == len(page.clips) == 8
+
+
+async def test_image_search_maps_records(respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(url__regex=SEARCH_Q).respond(200, json=load("search_photographs.json"))
+    page = await make().search(search_request(media_type=MediaType.IMAGE))
+    by_id = {clip.clip_id: clip for clip in page.clips}
+    assert [clip.unusable_reason for clip in page.clips] == [
+        None,
+        None,
+        None,
+        None,
+        "image file is not on an allowlisted host",
+        "not an image (moving images record)",
+        "no online image file",
+        None,
+    ]
+    for clip in page.clips:
+        assert clip.media_type is MediaType.IMAGE
+        assert clip.duration_s is None
+    photo = by_id["100000101"]
+    assert photo.license.id == "LicenseRef-openfootage-no-known-restrictions"
+    assert photo.license.confidence is Confidence.INFERRED
+    assert Caveat.MUSIC_RIGHTS not in photo.license.caveats
+    assert photo.license.caveats == {Caveat.NO_ENDORSEMENT, Caveat.PUBLICITY_LIKENESS}
+    assert photo.thumbnail_url == "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000101-1.jpg"
+    assert photo.date == "1969-07-20"
+    # Restrictive evidence wins exactly as for video: a Copyright restriction or a notice gives unknown.
+    assert by_id["100000102"].license.id == "LicenseRef-openfootage-unknown"
+    assert by_id["100000103"].license.id == "LicenseRef-openfootage-unknown"
+    assert by_id["100000108"].date == "1944-06"
+
+
+async def test_image_details_and_downloads(respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(url__regex=SEARCH_ID).respond(200, json=load("details_100000101.json"))
+    provider = make()
+    details = await provider.details("100000101")
+    assert details.clip.media_type is MediaType.IMAGE
+    assert details.clip.duration_s is None
+    assert [(r.id, r.container, r.bytes) for r in details.renditions] == [("file-1", "jpg", 2400000), ("file-2", "tif", 48000000)]
+    # TIFF is larger but does not render in a browser: best and smallest both pick the JPEG.
+    assert (await provider.resolve_download("100000101", "best")).rendition.id == "file-1"
+    assert (await provider.resolve_download("100000101", "smallest")).rendition.id == "file-1"
+    tif = await provider.resolve_download("100000101", "file-2")
+    assert tif.suggested_ext == "tif"
+
+
+async def test_image_details_infer_type_from_files(respx_mock: respx.MockRouter) -> None:
+    body = load("search_photographs.json")
+    hits = body["body"]["hits"]["hits"]
+    body["body"]["hits"]["hits"] = [h for h in hits if h["_source"]["record"]["naId"] == 100000104]
+    del body["body"]["hits"]["hits"][0]["_source"]["record"]["generalRecordsTypes"]
+    respx_mock.get(url__regex=SEARCH_ID).respond(200, json=body)
+    details = await make().details("100000104")
+    assert details.clip.media_type is MediaType.IMAGE
+    assert [r.container for r in details.renditions] == ["tif"]
+    assert (await make().resolve_download("100000104", "best")).rendition.container == "tif"  # nothing else exists
+
+
+async def test_video_record_details_stay_video(respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(url__regex=SEARCH_ID).respond(200, json=load("details_100000001.json"))
+    details = await make().details("100000001")
+    assert details.clip.media_type is MediaType.VIDEO
+    assert [r.container for r in details.renditions] == ["mp4"]  # the still JPG of a film is not a rendition
+
+
+def test_image_license_golden() -> None:
+    case = json.loads((GOLDENS / "image_unrestricted.json").read_text(encoding="utf-8"))
+    clip = make()._clip(nara._Record.model_validate(case["input"]))
+    assert clip is not None
+    assert clip.media_type is MediaType.IMAGE
+
+
+@pytest.mark.parametrize(
+    ("record", "expected"),
+    [
+        ({"naId": 1}, MediaType.VIDEO),  # nothing to go by: the v0.2 meaning
+        ({"naId": 1, "generalRecordsTypes": ["Maps and Charts"]}, MediaType.IMAGE),
+        ({"naId": 1, "digitalObjects": [{"objectFilename": "a.mov"}]}, MediaType.VIDEO),
+        ({"naId": 1, "digitalObjects": [{"objectFilename": "a.png"}]}, MediaType.IMAGE),
+    ],
+)
+def test_record_media_type(record: dict[str, JsonValue], expected: MediaType) -> None:
+    assert nara.record_media_type(nara._Record.model_validate(record)) is expected
+
+
+async def test_photograph_in_the_video_lane_is_unusable(respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(url__regex=SEARCH_Q).respond(200, json=load("details_100000101.json"))
+    page = await make().search(search_request())
+    (clip,) = page.clips
+    assert clip.media_type is MediaType.VIDEO
+    assert clip.unusable_reason == "not a video (no moving images)"

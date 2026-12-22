@@ -1,0 +1,417 @@
+{
+  "body": {
+    "hits": {
+      "total": {
+        "value": 512,
+        "relation": "eq"
+      },
+      "max_score": 10.0,
+      "hits": [
+        {
+          "_index": "records",
+          "_id": "100000101",
+          "_score": 10.0,
+          "_source": {
+            "record": {
+              "naId": 100000101,
+              "title": "Aircraft carrier at anchor, photograph",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Photographs and other Graphic Materials"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Navy. Naval Photographic Center. 12/1/1959-ca. 1998",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 300001
+                }
+              ],
+              "productionDates": [
+                {
+                  "year": 1969,
+                  "month": 7,
+                  "day": 20
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description: aircraft carrier at anchor, photograph.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000101-1",
+                  "objectType": "Image (JPG)",
+                  "objectFilename": "100000101-1.jpg",
+                  "objectFileSize": 2400000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/images/100000101/100000101-1.jpg",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000101-1.jpg"
+                },
+                {
+                  "objectId": "100000101-2",
+                  "objectType": "Image (TIFF)",
+                  "objectFilename": "100000101-2.tif",
+                  "objectFileSize": 48000000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/images/100000101/100000101-2.tif"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000102",
+          "_score": 10.0,
+          "_source": {
+            "record": {
+              "naId": 100000102,
+              "title": "Press photograph of a parade",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Photographs and other Graphic Materials"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Navy. Naval Photographic Center. 12/1/1959-ca. 1998",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 300001
+                }
+              ],
+              "productionDates": [
+                {
+                  "year": 1969,
+                  "month": 7,
+                  "day": 20
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description: press photograph of a parade.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000102-1",
+                  "objectType": "Image (JPG)",
+                  "objectFilename": "100000102-1.jpg",
+                  "objectFileSize": 900000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/images/100000102/100000102-1.jpg",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000102-1.jpg"
+                }
+              ],
+              "useRestriction": {
+                "status": "Restricted - Partly",
+                "note": "Copyright held by a news agency.",
+                "specificUseRestrictions": [
+                  "Copyright"
+                ]
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000103",
+          "_score": 10.0,
+          "_source": {
+            "record": {
+              "naId": 100000103,
+              "title": "Studio portrait © 1952 Example Studio",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Photographs and other Graphic Materials"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Navy. Naval Photographic Center. 12/1/1959-ca. 1998",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 300001
+                }
+              ],
+              "productionDates": [
+                {
+                  "year": 1969,
+                  "month": 7,
+                  "day": 20
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description: studio portrait © 1952 example studio.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000103-1",
+                  "objectType": "Image (JPG)",
+                  "objectFilename": "100000103-1.jpg",
+                  "objectFileSize": 700000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/images/100000103/100000103-1.jpg",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000103-1.jpg"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000104",
+          "_score": 10.0,
+          "_source": {
+            "record": {
+              "naId": 100000104,
+              "title": "Lighthouse survey drawing",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Architectural and Engineering Drawings"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Navy. Naval Photographic Center. 12/1/1959-ca. 1998",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 300001
+                }
+              ],
+              "productionDates": [
+                {
+                  "year": 1931
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description: lighthouse survey drawing.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000104-1",
+                  "objectType": "Image (TIFF)",
+                  "objectFilename": "100000104-1.tif",
+                  "objectFileSize": 30000000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/images/100000104/100000104-1.tif"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000105",
+          "_score": 10.0,
+          "_source": {
+            "record": {
+              "naId": 100000105,
+              "title": "Harbor photograph on a partner server",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Photographs and other Graphic Materials"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Navy. Naval Photographic Center. 12/1/1959-ca. 1998",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 300001
+                }
+              ],
+              "productionDates": [
+                {
+                  "year": 1969,
+                  "month": 7,
+                  "day": 20
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description: harbor photograph on a partner server.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000105-1",
+                  "objectType": "Image (JPG)",
+                  "objectFilename": "100000105-1.jpg",
+                  "objectFileSize": 500000,
+                  "objectUrl": "http://www.example-library.gov/photos/100000105.jpg"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000106",
+          "_score": 10.0,
+          "_source": {
+            "record": {
+              "naId": 100000106,
+              "title": "Film of a harbor",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Moving Images"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Navy. Naval Photographic Center. 12/1/1959-ca. 1998",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 300001
+                }
+              ],
+              "productionDates": [
+                {
+                  "year": 1969,
+                  "month": 7,
+                  "day": 20
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description: film of a harbor.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000106-1",
+                  "objectType": "Video (.mp4)",
+                  "objectFilename": "100000106.mp4",
+                  "objectFileSize": 90000000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/videos/100000106/100000106.mp4"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000107",
+          "_score": 10.0,
+          "_source": {
+            "record": {
+              "naId": 100000107,
+              "title": "Report with photographs",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Photographs and other Graphic Materials"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Navy. Naval Photographic Center. 12/1/1959-ca. 1998",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 300001
+                }
+              ],
+              "productionDates": [
+                {
+                  "year": 1969,
+                  "month": 7,
+                  "day": 20
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description: report with photographs.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000107-1",
+                  "objectType": "Portable Document File (PDF)",
+                  "objectFilename": "100000107.pdf",
+                  "objectFileSize": 4000000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/images/100000107/100000107.pdf"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        },
+        {
+          "_index": "records",
+          "_id": "100000108",
+          "_score": 10.0,
+          "_source": {
+            "record": {
+              "naId": 100000108,
+              "title": "Animated map of troop movements",
+              "levelOfDescription": "item",
+              "generalRecordsTypes": [
+                "Photographs and other Graphic Materials"
+              ],
+              "creators": [
+                {
+                  "heading": "Department of the Navy. Naval Photographic Center. 12/1/1959-ca. 1998",
+                  "creatorType": "Most Recent",
+                  "authorityType": "organization",
+                  "naId": 300001
+                }
+              ],
+              "productionDates": [
+                {
+                  "year": 1944,
+                  "month": 6
+                }
+              ],
+              "scopeAndContentNote": "Synthetic description: animated map of troop movements.",
+              "accessRestriction": {
+                "status": "Unrestricted"
+              },
+              "digitalObjects": [
+                {
+                  "objectId": "100000108-1",
+                  "objectType": "Image (GIF)",
+                  "objectFilename": "100000108-1.gif",
+                  "objectFileSize": 120000,
+                  "objectUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/images/100000108/100000108-1.gif",
+                  "thumbnailUrl": "https://nara-media-001.s3.amazonaws.com/arcmedia/media/thumbnails/100000108-1.jpg"
+                }
+              ],
+              "useRestriction": {
+                "status": "Unrestricted"
+              }
+            },
+            "metadata": {
+              "ingestTime": "2024-03-01T00:00:00Z"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
