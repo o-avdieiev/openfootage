@@ -1,0 +1,25 @@
+{
+  "@context": "http://iiif.io/api/image/2/context.json",
+  "@id": "https://iiif.wellcomecollection.org/image/L0011861",
+  "protocol": "http://iiif.io/api/image",
+  "width": 1182,
+  "height": 1674,
+  "sizes": [
+    {
+      "width": 723,
+      "height": 1024
+    },
+    {
+      "width": 282,
+      "height": 400
+    },
+    {
+      "width": 141,
+      "height": 200
+    },
+    {
+      "width": 71,
+      "height": 100
+    }
+  ]
+}

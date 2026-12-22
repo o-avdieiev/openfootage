@@ -1,0 +1,123 @@
+{
+  "note": "recorded GET /catalogue/v2/images/hwjyh7rg (2026-12-19): inc on an open image",
+  "input": {
+    "locations": [
+      {
+        "url": "https://iiif.wellcomecollection.org/image/b28684722_0002.jp2/info.json",
+        "license": {
+          "id": "inc",
+          "type": "License",
+          "label": "In copyright",
+          "url": "http://rightsstatements.org/vocab/InC/1.0/"
+        },
+        "accessConditions": [
+          {
+            "method": {
+              "id": "view-online",
+              "type": "AccessMethod",
+              "label": "View online"
+            },
+            "status": {
+              "id": "open",
+              "type": "AccessStatus",
+              "label": "Open"
+            },
+            "type": "AccessCondition"
+          }
+        ],
+        "locationType": {
+          "id": "iiif-image",
+          "type": "LocationType",
+          "label": "IIIF Image API"
+        },
+        "type": "DigitalLocation"
+      },
+      {
+        "url": "https://iiif.wellcomecollection.org/presentation/v2/b28684722",
+        "license": {
+          "id": "inc",
+          "type": "License",
+          "label": "In copyright",
+          "url": "http://rightsstatements.org/vocab/InC/1.0/"
+        },
+        "accessConditions": [
+          {
+            "method": {
+              "id": "view-online",
+              "type": "AccessMethod",
+              "label": "View online"
+            },
+            "status": {
+              "id": "open",
+              "type": "AccessStatus",
+              "label": "Open"
+            },
+            "type": "AccessCondition"
+          }
+        ],
+        "locationType": {
+          "id": "iiif-presentation",
+          "type": "LocationType",
+          "label": "IIIF Presentation API"
+        },
+        "type": "DigitalLocation"
+      }
+    ],
+    "source": {
+      "id": "yc66x48w",
+      "title": "The anatomy of accidents. No.6, Inside story.",
+      "type": "Work",
+      "contributors": [
+        {
+          "agent": {
+            "id": "rwfk6zft",
+            "label": "Duncan, Flockhart & Co.",
+            "identifiers": [
+              {
+                "value": "duncan, flockhart & co.,",
+                "type": "Identifier",
+                "identifierType": {
+                  "id": "label-derived",
+                  "type": "IdentifierType",
+                  "label": "Identifier derived from the label of the referent"
+                }
+              }
+            ],
+            "type": "Organisation"
+          },
+          "roles": [
+            {
+              "label": "author,",
+              "type": "ContributionRole"
+            },
+            {
+              "label": "publisher",
+              "type": "ContributionRole"
+            }
+          ],
+          "primary": false,
+          "type": "Contributor"
+        }
+      ]
+    },
+    "aspectRatio": 0.675,
+    "id": "hwjyh7rg",
+    "type": "Image"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"The anatomy of accidents. No.6, Inside story.\" — Wellcome Collection, https://wellcomecollection.org/works/yc66x48w/images?id=hwjyh7rg (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": "In copyright"
+  }
+}

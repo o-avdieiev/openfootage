@@ -1,0 +1,7 @@
+{
+  "errorType": "http",
+  "httpStatus": 404,
+  "label": "Not Found",
+  "description": "Image not found for identifier zzzzzzzz",
+  "type": "Error"
+}

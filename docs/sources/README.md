@@ -14,6 +14,9 @@ One page per source: terms of use, rate limits (with links), search and license 
 | `europeana` | [Europeana](europeana.md) | on with key (`OPENFOOTAGE_EUROPEANA_API_KEY`) | offset | 100 / 1,000 | `openbeelden.nl`, `filmportal.de` | Openbeelden and filmportal.de; per-item rights; records without a direct file are unusable. |
 | `nara` | [US National Archives Catalog](nara.md) | on with `OPENFOOTAGE_NARA_API_KEY` | page | 100 / 10,000 | `nara-media-001.s3.amazonaws.com` | API key by email; 10,000 queries per month; nothing cached (NARA terms). Not verified live yet. |
 | `dvids` | [DVIDS](dvids.md) | on with `OPENFOOTAGE_DVIDS_API_KEY` | page | 50 / 1,000 | `d34w7g4gy10iej.cloudfront.net` | US military and federal video; inferred US government work licence, downgraded by third-party credits. Past 1,000 results DVIDS silently repeats the last page, so the provider stops there. |
+| `aic` | [Art Institute of Chicago](aic.md) | on | page | 100 / 1,000 | `www.artic.edu` | Images only; public-domain works (CC0 images) only; IIIF up to 1686 px. Downloads need the `AIC-User-Agent` header (core support pending). |
+| `cleveland` | [Cleveland Museum of Art](cleveland.md) | on | offset | 100 / none seen | `openaccess-cdn.clevelandart.org` | Images only; CC0 works only; print JPEG ~3400 px, TIFF masters by explicit id. |
+| `wellcome` | [Wellcome Collection](wellcome.md) | on | page | 100 / 10,000 | `iiif.wellcomecollection.org` | Images only; per-image licence (PDM, CC0, CC BY; NC and in-copyright hidden); IIIF sizes from `info.json`. |
 
 The license rules for every source are summarised in [licensing-model.md](../licensing-model.md#per-source-mapping).
 

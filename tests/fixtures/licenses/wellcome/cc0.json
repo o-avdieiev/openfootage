@@ -1,0 +1,63 @@
+{
+  "note": "synthetic variant of avd5pgjb: licence id cc-0 (seen in the API's licence filter, not in a recorded item)",
+  "input": {
+    "locations": [
+      {
+        "url": "https://iiif.wellcomecollection.org/image/L0011861/info.json",
+        "credit": "Wellcome Collection",
+        "license": {
+          "id": "cc-0",
+          "type": "License",
+          "label": "Creative Commons Zero",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        "accessConditions": [
+          {
+            "method": {
+              "id": "view-online",
+              "type": "AccessMethod",
+              "label": "View online"
+            },
+            "status": {
+              "id": "open",
+              "type": "AccessStatus",
+              "label": "Open"
+            },
+            "type": "AccessCondition"
+          }
+        ],
+        "locationType": {
+          "id": "iiif-image",
+          "type": "LocationType",
+          "label": "IIIF Image API"
+        },
+        "type": "DigitalLocation"
+      }
+    ],
+    "source": {
+      "id": "dze9tnju",
+      "title": "Sketches of anatomy",
+      "type": "Work",
+      "contributors": []
+    },
+    "aspectRatio": 0.705,
+    "id": "avd5pgjb",
+    "type": "Image"
+  },
+  "expected": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "version": "1.0",
+    "basis": "cc0",
+    "confidence": "explicit-per-item",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Sketches of anatomy\" — courtesy Wellcome Collection (CC0 1.0). Source: https://wellcomecollection.org/works/dze9tnju/images?id=avd5pgjb",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

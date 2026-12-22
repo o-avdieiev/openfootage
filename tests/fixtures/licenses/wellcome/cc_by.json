@@ -1,0 +1,63 @@
+{
+  "note": "recorded GET /catalogue/v2/images/ts7gybyc (2026-12-19): cc-by with an http:// licence URL",
+  "input": {
+    "locations": [
+      {
+        "url": "https://iiif.wellcomecollection.org/image/L0004605/info.json",
+        "credit": "Wellcome Collection",
+        "license": {
+          "id": "cc-by",
+          "type": "License",
+          "label": "Attribution 4.0 International (CC BY 4.0)",
+          "url": "http://creativecommons.org/licenses/by/4.0/"
+        },
+        "accessConditions": [
+          {
+            "method": {
+              "id": "view-online",
+              "type": "AccessMethod",
+              "label": "View online"
+            },
+            "status": {
+              "id": "open",
+              "type": "AccessStatus",
+              "label": "Open"
+            },
+            "type": "AccessCondition"
+          }
+        ],
+        "locationType": {
+          "id": "iiif-image",
+          "type": "LocationType",
+          "label": "IIIF Image API"
+        },
+        "type": "DigitalLocation"
+      }
+    ],
+    "source": {
+      "id": "tfm3zjpu",
+      "title": "Gin Lane by William Hogarth.",
+      "type": "Work",
+      "contributors": []
+    },
+    "aspectRatio": 0.8175,
+    "id": "ts7gybyc",
+    "type": "Image"
+  },
+  "expected": {
+    "id": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "version": "4.0",
+    "basis": "cc-license",
+    "confidence": "explicit-per-item",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": true,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Gin Lane by William Hogarth.\" by Wellcome Collection is licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://wellcomecollection.org/works/tfm3zjpu/images?id=ts7gybyc",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

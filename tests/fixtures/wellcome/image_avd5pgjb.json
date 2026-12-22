@@ -1,0 +1,44 @@
+{
+  "locations": [
+    {
+      "url": "https://iiif.wellcomecollection.org/image/L0011861/info.json",
+      "credit": "Wellcome Collection",
+      "license": {
+        "id": "pdm",
+        "type": "License",
+        "label": "Public Domain Mark",
+        "url": "https://creativecommons.org/share-your-work/public-domain/pdm/"
+      },
+      "accessConditions": [
+        {
+          "method": {
+            "id": "view-online",
+            "type": "AccessMethod",
+            "label": "View online"
+          },
+          "status": {
+            "id": "open",
+            "type": "AccessStatus",
+            "label": "Open"
+          },
+          "type": "AccessCondition"
+        }
+      ],
+      "locationType": {
+        "id": "iiif-image",
+        "type": "LocationType",
+        "label": "IIIF Image API"
+      },
+      "type": "DigitalLocation"
+    }
+  ],
+  "source": {
+    "id": "dze9tnju",
+    "title": "Sketches of anatomy",
+    "type": "Work",
+    "contributors": []
+  },
+  "aspectRatio": 0.705,
+  "id": "avd5pgjb",
+  "type": "Image"
+}

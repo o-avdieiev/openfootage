@@ -1,0 +1,44 @@
+{
+  "locations": [
+    {
+      "url": "https://iiif.wellcomecollection.org/image/L0004605/info.json",
+      "credit": "Wellcome Collection",
+      "license": {
+        "id": "cc-by",
+        "type": "License",
+        "label": "Attribution 4.0 International (CC BY 4.0)",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "accessConditions": [
+        {
+          "method": {
+            "id": "view-online",
+            "type": "AccessMethod",
+            "label": "View online"
+          },
+          "status": {
+            "id": "open",
+            "type": "AccessStatus",
+            "label": "Open"
+          },
+          "type": "AccessCondition"
+        }
+      ],
+      "locationType": {
+        "id": "iiif-image",
+        "type": "LocationType",
+        "label": "IIIF Image API"
+      },
+      "type": "DigitalLocation"
+    }
+  ],
+  "source": {
+    "id": "tfm3zjpu",
+    "title": "Gin Lane by William Hogarth.",
+    "type": "Work",
+    "contributors": []
+  },
+  "aspectRatio": 0.8175,
+  "id": "ts7gybyc",
+  "type": "Image"
+}

@@ -1,0 +1,7 @@
+{
+  "errorType": "http",
+  "httpStatus": 400,
+  "label": "Bad Request",
+  "description": "pageSize: must be between 1 and 100",
+  "type": "Error"
+}
