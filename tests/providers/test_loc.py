@@ -13,10 +13,10 @@ from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError
 from openfootage.http import HttpClient, create_client
 from openfootage.licenses import NO_KNOWN_RESTRICTIONS, UNKNOWN
-from openfootage.models import Confidence, License, RightsBasis
+from openfootage.models import Confidence, License, MediaType, RightsBasis
 from openfootage.providers import BUILTIN_PROVIDERS
 from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch
-from openfootage.providers.loc import ITEM_URL, SEARCH_URL, LocProvider, clip_id_from_url
+from openfootage.providers.loc import IMAGE_SEARCH_URL, ITEM_URL, SEARCH_URL, LocProvider, clip_id_from_url
 from openfootage.registry import Registry
 from tests.providers.contract import ProviderContract
 
@@ -24,6 +24,8 @@ FIXTURES: Final = Path(__file__).parent.parent / "fixtures" / "loc"
 GOLDENS: Final = Path(__file__).parent.parent / "fixtures" / "licenses" / "loc"
 PD_FILM: Final = "00694211"
 WEBCAST: Final = "2021689967"
+FSA_PHOTO: Final = "2017759848"
+CARD_IMAGE: Final = "afc9999005.10348"
 
 
 def fixture(name: str) -> JsonValue:
@@ -45,8 +47,10 @@ def make_provider(settings: Settings | None = None) -> LocProvider:
     return LocProvider(HttpClient(create_client(settings), cache=cache, sleep=_no_sleep), settings)
 
 
-def search_request(query: str = "apollo", offset: int = 0, size: int = 25) -> ProviderSearch:
-    return ProviderSearch(query=query, offset=offset, size=size, filters=MetadataFilters(), deadline=time.monotonic() + 60)
+def search_request(query: str = "apollo", offset: int = 0, size: int = 25, media_type: MediaType = MediaType.VIDEO) -> ProviderSearch:
+    return ProviderSearch(
+        query=query, offset=offset, size=size, filters=MetadataFilters(), deadline=time.monotonic() + 60, media_type=media_type
+    )
 
 
 class TestLocContract(ProviderContract):
@@ -76,6 +80,16 @@ class TestLocContract(ProviderContract):
 
     def error_200_fixture(self) -> JsonValue:
         return fixture("error_503.json")
+
+    def image_search_fixture(self) -> JsonValue:
+        return fixture("search_photos_dust_bowl.json")
+
+    def route_image_search(self, respx_mock: respx.MockRouter, response: httpx.Response) -> respx.Route:
+        return respx_mock.get(IMAGE_SEARCH_URL).mock(return_value=response)
+
+    def image_details_fixture(self, respx_mock: respx.MockRouter) -> str:
+        route_item(respx_mock, CARD_IMAGE, "item_afc9999005.10348.json")
+        return CARD_IMAGE
 
 
 # --- registry -------------------------------------------------------------------------------------------------------
@@ -435,4 +449,183 @@ async def test_no_known_restrictions_only_as_item_statement(
     body["item"]["rights_advisory"] = advisory
     respx_mock.get(ITEM_URL.format(clip_id=PD_FILM)).respond(200, json=body)
     lic = (await make_provider().details(PD_FILM)).clip.license
+    assert lic.id == expected
+
+
+# --- image lane -----------------------------------------------------------------------------------------------------
+
+
+def test_image_lane_declared() -> None:
+    assert LocProvider.info.media_types == {MediaType.VIDEO, MediaType.IMAGE}
+    assert LocProvider.info.default_enabled is False
+    assert LocProvider.info.min_interval_s >= 3.0  # 20 requests per minute
+
+
+@pytest.mark.respx(assert_all_mocked=True)
+async def test_image_search_params_and_mapping(respx_mock: respx.MockRouter) -> None:
+    route = respx_mock.get(IMAGE_SEARCH_URL).respond(200, json=fixture("search_photos_dust_bowl.json"))
+    page = await make_provider().search(search_request("dust bowl", size=6, media_type=MediaType.IMAGE))
+    assert route.call_count == 1
+    params = route.calls.last.request.url.params
+    assert (params["q"], params["fa"], params["fo"], params["c"], params["sp"]) == ("dust bowl", "online-format:image", "json", "6", "1")
+    assert page.native_count == 6
+    assert page.total == 148
+    assert page.exhausted is False
+    by_id = {c.clip_id: c for c in page.clips}
+    fsa = by_id[FSA_PHOTO]
+    assert fsa.media_type is MediaType.IMAGE
+    assert fsa.duration_s is None
+    assert (fsa.width, fsa.height) == (1024, 920)
+    assert fsa.title == 'Kansas "dust bowl" farmer'
+    assert fsa.unusable_reason is None
+    assert fsa.license.id == UNKNOWN  # search results carry no rights
+    assert (by_id[CARD_IMAGE].width, by_id[CARD_IMAGE].height) == (1485, 904)
+
+
+@pytest.mark.respx(assert_all_mocked=True)
+async def test_image_lane_non_image_record_is_unusable(respx_mock: respx.MockRouter) -> None:
+    body = fixture("search_photos_dust_bowl.json")
+    assert isinstance(body, dict) and isinstance(body["results"], list)
+    first = body["results"][0]
+    assert isinstance(first, dict)
+    first["online_format"] = ["online text"]
+    first["image_url"] = ["https://tile.loc.gov/x.jpg#h=x&w=1"]
+    respx_mock.get(IMAGE_SEARCH_URL).respond(200, json=body)
+    page = await make_provider().search(search_request(size=6, media_type=MediaType.IMAGE))
+    assert page.clips[0].unusable_reason == "not an image (online text)"
+    assert (page.clips[0].width, page.clips[0].height) == (None, None)
+
+
+@pytest.mark.respx(assert_all_mocked=True)
+async def test_fsa_photo_details_files_and_rights(respx_mock: respx.MockRouter) -> None:
+    route_item(respx_mock, FSA_PHOTO, "item_2017759848.json")
+    provider = make_provider()
+    details = await provider.details(FSA_PHOTO)
+    clip = details.clip
+    assert clip.media_type is MediaType.IMAGE
+    assert clip.duration_s is None
+    assert (clip.width, clip.height) == (1024, 920)
+    by_id = {r.id: r for r in details.renditions}
+    assert list(by_id) == ["8b27282u.tif", "8b27282a.tif", "8b27282_150px.jpg", "8b27282t.gif", "8b27282r.jpg", "8b27282v.jpg"]
+    assert (by_id["8b27282u.tif"].container, by_id["8b27282u.tif"].width, by_id["8b27282u.tif"].bytes) == ("tif", None, 24927534)
+    assert (by_id["8b27282v.jpg"].width, by_id["8b27282v.jpg"].height) == (1024, 920)
+    best = await provider.resolve_download(FSA_PHOTO, "best")
+    smallest = await provider.resolve_download(FSA_PHOTO, "smallest")
+    master = await provider.resolve_download(FSA_PHOTO, "8b27282a.tif")
+    assert best.rendition.id == "8b27282v.jpg"  # TIFF masters only by explicit id
+    assert smallest.rendition.id == "8b27282_150px.jpg"
+    assert master.suggested_ext == "tif"
+    lic = clip.license
+    assert lic == golden("fsa_no_known_restrictions.json")
+    assert lic.id == NO_KNOWN_RESTRICTIONS
+    assert lic.confidence is Confidence.INFERRED
+    assert lic.attribution_text.startswith('"Kansas "dust bowl" farmer" — courtesy Library of Congress, Prints & Photographs Division')
+
+
+@pytest.mark.respx(assert_all_mocked=True)
+async def test_iiif_image_details(respx_mock: respx.MockRouter) -> None:
+    route_item(respx_mock, CARD_IMAGE, "item_afc9999005.10348.json")
+    provider = make_provider()
+    details = await provider.details(CARD_IMAGE)
+    base = "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10348:0544"
+    assert [(r.id, r.url, r.width, r.height) for r in details.renditions] == [
+        ("max", f"{base}/full/pct:100/0/default.jpg", 1485, 904),
+        ("pct50", f"{base}/full/pct:50/0/default.jpg", 742, 452),
+        ("pct25", f"{base}/full/pct:25/0/default.jpg", 371, 226),
+    ]
+    assert details.clip.media_type is MediaType.IMAGE
+    assert details.clip.license.id == NO_KNOWN_RESTRICTIONS  # "No known restrictions on use or reproduction."
+    assert (await provider.resolve_download(CARD_IMAGE, "best")).rendition.id == "max"
+    assert (await provider.resolve_download(CARD_IMAGE, "smallest")).rendition.id == "pct25"
+
+
+@pytest.mark.respx(assert_all_mocked=True)
+async def test_iiif_without_full_size_keeps_plain_files_only(respx_mock: respx.MockRouter) -> None:
+    body = fixture("item_afc9999005.10348.json")
+    assert isinstance(body, dict) and isinstance(body["resources"], list)
+    resource = body["resources"][0]
+    assert isinstance(resource, dict) and isinstance(resource["files"], list)
+    group = resource["files"][0]
+    assert isinstance(group, list)
+    for record in group:
+        assert isinstance(record, dict)
+        record["width"] = record["height"] = 0
+    resource["files"].append([{"mimetype": "image/png", "url": "https://tile.loc.gov/storage-services/x/a.png", "width": True}])
+    respx_mock.get(ITEM_URL.format(clip_id=CARD_IMAGE)).respond(200, json=body)
+    details = await make_provider().details(CARD_IMAGE)
+    assert [(r.id, r.container, r.width) for r in details.renditions] == [("a.png", "png", None)]
+
+
+@pytest.mark.respx(assert_all_mocked=True)
+async def test_restricted_image_is_view_only(respx_mock: respx.MockRouter) -> None:
+    body = fixture("item_2017759848.json")
+    assert isinstance(body, dict) and isinstance(body["resources"], list)
+    resource = body["resources"][0]
+    assert isinstance(resource, dict)
+    resource["download_restricted"] = True
+    respx_mock.get(ITEM_URL.format(clip_id=FSA_PHOTO)).respond(200, json=body)
+    provider = make_provider()
+    assert (await provider.details(FSA_PHOTO)).renditions == ()
+    with pytest.raises(OpenFootageError) as exc:
+        await provider.resolve_download(FSA_PHOTO, "best")
+    assert "view-only" in exc.value.model_message()
+
+
+@pytest.mark.respx(assert_all_mocked=True)
+async def test_image_files_on_foreign_hosts_or_unknown_types_are_ignored(respx_mock: respx.MockRouter) -> None:
+    body = fixture("item_2017759848.json")
+    assert isinstance(body, dict) and isinstance(body["resources"], list)
+    resource = body["resources"][0]
+    assert isinstance(resource, dict)
+    resource["files"] = [
+        [
+            {"mimetype": "image/jpeg", "url": "https://evil.example/a.jpg"},
+            {"mimetype": "image/jp2", "url": "https://tile.loc.gov/storage-services/a.jp2"},
+            {"mimetype": "image/jpeg", "url": "https://evil.example/iiif/x/full/pct:100/0/default.jpg", "width": 10, "height": 10},
+            {"mimetype": "image/jpeg", "url": "https://tile.loc.gov/storage-services/b.jpg", "size": True},
+            {"mimetype": 5, "url": "https://tile.loc.gov/storage-services/c.jpg"},
+        ]
+    ]
+    respx_mock.get(ITEM_URL.format(clip_id=FSA_PHOTO)).respond(200, json=body)
+    details = await make_provider().details(FSA_PHOTO)
+    assert [(r.id, r.bytes) for r in details.renditions] == [("b.jpg", None)]
+
+
+@pytest.mark.parametrize(
+    ("item", "resources", "expected"),
+    [
+        ({"online_format": ["image"]}, [], MediaType.IMAGE),
+        ({"original_format": ["photo, print, drawing"]}, [], MediaType.IMAGE),
+        ({"online_format": ["video", "image"]}, [], MediaType.VIDEO),
+        ({"original_format": ["film, video"], "online_format": ["image"]}, [], MediaType.VIDEO),
+        ({"online_format": ["image"]}, [{"files": [[{"mimetype": "video/mp4", "url": "https://tile.loc.gov/a.mp4"}]]}], MediaType.VIDEO),
+        ({}, [], MediaType.VIDEO),
+    ],
+)
+def test_item_media_type(item: dict[str, list[str]], resources: list[dict[str, JsonValue]], expected: MediaType) -> None:
+    from openfootage.providers import loc
+
+    parsed = loc._ItemBody.model_validate({"item": item, "resources": resources})
+    assert loc._item_media_type(parsed.item, parsed.resources) is expected
+
+
+@pytest.mark.parametrize(
+    ("advisory", "expected"),
+    [
+        ("No known restrictions. For information, see U.S. Farm Security Administration", NO_KNOWN_RESTRICTIONS),
+        ("No known restrictions on use or reproduction.", NO_KNOWN_RESTRICTIONS),
+        ("No known restrictions", NO_KNOWN_RESTRICTIONS),
+        ("No known restrictions on images made by the U.S. Government; images copied from other sources may be restricted.", UNKNOWN),
+        ("No known restrictions on publication in the United States only", UNKNOWN),
+        ("Rights status not evaluated.", UNKNOWN),
+    ],
+)
+@pytest.mark.respx(assert_all_mocked=True)
+async def test_image_rights_advisory_variants(respx_mock: respx.MockRouter, advisory: str, expected: str) -> None:
+    body = fixture("item_2017759848.json")
+    assert isinstance(body, dict) and isinstance(body["item"], dict)
+    body["item"]["rights"] = ["See the rights advisory."]
+    body["item"]["rights_advisory"] = advisory
+    respx_mock.get(ITEM_URL.format(clip_id=FSA_PHOTO)).respond(200, json=body)
+    lic = (await make_provider().details(FSA_PHOTO)).clip.license
     assert lic.id == expected

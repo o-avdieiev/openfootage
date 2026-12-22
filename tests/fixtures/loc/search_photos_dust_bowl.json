@@ -1,0 +1,199 @@
+{
+ "results": [
+  {
+   "id": "http://www.loc.gov/item/afc9999005.10348/",
+   "title": "Dust bowl refugees",
+   "date": "1940-03-22",
+   "contributor": [
+    "lyttleton, elizabeth",
+    "lomax, alan",
+    "guthrie, woody"
+   ],
+   "online_format": [
+    "image"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "image_url": [
+    "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10348:0544/full/pct:50.0/0/default.jpg",
+    "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10348:0544/full/pct:50.0/0/default.jpg#h=452&w=742",
+    "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10348:0544/full/pct:100.0/0/default.jpg#h=904&w=1485"
+   ],
+   "url": "https://www.loc.gov/item/afc9999005.10348/",
+   "access_restricted": false,
+   "resources": [
+    {
+     "caption": "Card catalog image",
+     "files": 1,
+     "image": "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10348:0544/full/pct:50.0/0/default.jpg",
+     "url": "https://www.loc.gov/resource/afc.afc9999005-10348/"
+    }
+   ]
+  },
+  {
+   "id": "http://www.loc.gov/item/afc9999005.10354/",
+   "title": "Dust bowl blues",
+   "date": "1940-03-27",
+   "contributor": [
+    "lyttleton, elizabeth",
+    "lomax, alan",
+    "guthrie, woody"
+   ],
+   "online_format": [
+    "image"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "image_url": [
+    "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10354:0550/full/pct:50.0/0/default.jpg",
+    "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10354:0550/full/pct:50.0/0/default.jpg#h=452&w=742",
+    "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10354:0550/full/pct:100.0/0/default.jpg#h=904&w=1485"
+   ],
+   "url": "https://www.loc.gov/item/afc9999005.10354/",
+   "access_restricted": false,
+   "resources": [
+    {
+     "caption": "Card catalog image",
+     "files": 1,
+     "image": "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10354:0550/full/pct:50.0/0/default.jpg",
+     "url": "https://www.loc.gov/resource/afc.afc9999005-10354/"
+    }
+   ]
+  },
+  {
+   "id": "http://www.loc.gov/item/afc9999005.10358/",
+   "title": "Dust bowl refugees",
+   "date": "1940-03-27",
+   "contributor": [
+    "lyttleton, elizabeth",
+    "lomax, alan",
+    "guthrie, woody"
+   ],
+   "online_format": [
+    "image"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "image_url": [
+    "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10358:0554/full/pct:50.0/0/default.jpg",
+    "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10358:0554/full/pct:50.0/0/default.jpg#h=452&w=742",
+    "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10358:0554/full/pct:100.0/0/default.jpg#h=904&w=1485"
+   ],
+   "url": "https://www.loc.gov/item/afc9999005.10358/",
+   "access_restricted": false,
+   "resources": [
+    {
+     "caption": "Card catalog image",
+     "files": 1,
+     "image": "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10358:0554/full/pct:50.0/0/default.jpg",
+     "url": "https://www.loc.gov/resource/afc.afc9999005-10358/"
+    }
+   ]
+  },
+  {
+   "id": "http://www.loc.gov/item/afc9999005.10318/",
+   "title": "Talkin' dust bowl blues",
+   "date": "1940-03-21",
+   "contributor": [
+    "lyttleton, elizabeth",
+    "lomax, alan",
+    "guthrie, woody"
+   ],
+   "online_format": [
+    "image"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "image_url": [
+    "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10318:0514/full/pct:50.0/0/default.jpg",
+    "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10318:0514/full/pct:50.0/0/default.jpg#h=452&w=742",
+    "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10318:0514/full/pct:100.0/0/default.jpg#h=904&w=1485"
+   ],
+   "url": "https://www.loc.gov/item/afc9999005.10318/",
+   "access_restricted": false,
+   "resources": [
+    {
+     "caption": "Card catalog image",
+     "files": 1,
+     "image": "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10318:0514/full/pct:50.0/0/default.jpg",
+     "url": "https://www.loc.gov/resource/afc.afc9999005-10318/"
+    }
+   ]
+  },
+  {
+   "id": "http://www.loc.gov/item/afc9999005.10316/",
+   "title": "Dialogue on the dust bowl",
+   "date": "1940-03-21",
+   "contributor": [
+    "lyttleton, elizabeth",
+    "lomax, alan",
+    "guthrie, woody"
+   ],
+   "online_format": [
+    "image"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "image_url": [
+    "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10316:0512/full/pct:50.0/0/default.jpg",
+    "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10316:0512/full/pct:50.0/0/default.jpg#h=452&w=742",
+    "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10316:0512/full/pct:100.0/0/default.jpg#h=904&w=1485"
+   ],
+   "url": "https://www.loc.gov/item/afc9999005.10316/",
+   "access_restricted": false,
+   "resources": [
+    {
+     "caption": "Card catalog image",
+     "files": 1,
+     "image": "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10316:0512/full/pct:50.0/0/default.jpg",
+     "url": "https://www.loc.gov/resource/afc.afc9999005-10316/"
+    }
+   ]
+  },
+  {
+   "id": "http://www.loc.gov/item/2017759848/",
+   "title": "Kansas \"dust bowl\" farmer",
+   "date": "1936-01-01",
+   "contributor": [
+    "rothstein, arthur"
+   ],
+   "description": [
+    "1 negative : nitrate ; 2 1/4 x 2 1/4 inches or smaller."
+   ],
+   "online_format": [
+    "image"
+   ],
+   "original_format": [
+    "photo, print, drawing"
+   ],
+   "image_url": [
+    "https://tile.loc.gov/storage-services/service/pnp/fsa/8b27000/8b27200/8b27282_150px.jpg#h=135&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/fsa/8b27000/8b27200/8b27282t.gif#h=142&w=150",
+    "https://tile.loc.gov/storage-services/service/pnp/fsa/8b27000/8b27200/8b27282r.jpg#h=575&w=640",
+    "https://tile.loc.gov/storage-services/service/pnp/fsa/8b27000/8b27200/8b27282v.jpg#h=920&w=1024"
+   ],
+   "url": "https://www.loc.gov/item/2017759848/",
+   "access_restricted": false,
+   "resources": [
+    {
+     "caption": "digital file from original neg.",
+     "files": 1,
+     "image": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b27000/8b27200/8b27282_150px.jpg",
+     "url": "https://www.loc.gov/resource/fsa.8b27282/"
+    }
+   ]
+  }
+ ],
+ "pagination": {
+  "current": 1,
+  "next": "https://www.loc.gov/photos/?c=6&fa=online-format:image&fo=json&q=dust+bowl&sp=2",
+  "of": 148,
+  "perpage": 6,
+  "total": 25
+ }
+}

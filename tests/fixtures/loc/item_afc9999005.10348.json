@@ -1,0 +1,70 @@
+{
+ "item": {
+  "id": "http://www.loc.gov/item/afc9999005.10348/",
+  "title": "Dust bowl refugees",
+  "date": "1940-03-22",
+  "contributor_names": [
+   "Lomax, Alan (1915-2002) (Recordist)",
+   "Lomax, Alan (1915-2002) (Speaker)",
+   "Guthrie, Woody (1912-1967) (Performer)",
+   "Lyttleton, Elizabeth (Recordist)"
+  ],
+  "rights": [
+   "<p>The contents of the Traditional Music and Spoken Word Card Catalog are in the public domain and are free to use and reuse.</p>\n<p>Credit line: American Folklife Center, Library of Congress</p>\n<p>More about <a href=\"/legal/\">Copyright and other Restrictions</a></p>\n<p>For guidance about compiling full citations consult <a href=\"/programs/teachers/getting-started-with-primary-sources/citing/\">Citing Primary Sources</a>.</p>"
+  ],
+  "rights_advisory": "No known restrictions on use or reproduction.",
+  "access_restricted": false,
+  "url": "https://www.loc.gov/item/afc9999005.10348/",
+  "image_url": [
+   "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10348:0544/full/pct:50.0/0/default.jpg",
+   "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10348:0544/full/pct:50.0/0/default.jpg#h=452&w=742",
+   "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10348:0544/full/pct:100.0/0/default.jpg#h=904&w=1485"
+  ],
+  "online_format": [
+   "image"
+  ],
+  "original_format": [
+   "photo, print, drawing"
+  ]
+ },
+ "resources": [
+  {
+   "caption": "Card catalog image",
+   "files": [
+    [
+     {
+      "height": "904",
+      "info": "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10348:0544/info.json",
+      "levels": "6",
+      "mimetype": "image/jp2",
+      "other_name": "0544.jp2",
+      "size": 67024,
+      "url": "https://tile.loc.gov/storage-services/public/afc/afc9999005-10348/0544.jp2",
+      "width": "1485"
+     },
+     {
+      "height": 904,
+      "levels": 1,
+      "mimetype": "image/jpeg",
+      "url": "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10348:0544/full/pct:100.0/0/default.jpg",
+      "width": 1485
+     },
+     {
+      "height": 452,
+      "levels": 1,
+      "mimetype": "image/jpeg",
+      "url": "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10348:0544/full/pct:50.0/0/default.jpg",
+      "width": 742
+     }
+    ]
+   ],
+   "image": "https://tile.loc.gov/image-services/iiif/public:afc:afc9999005-10348:0544/full/pct:50.0/0/default.jpg",
+   "paprika_resource_path": "/sets/afc/afc9999005-10348",
+   "representative_index": 0,
+   "resourceOrder": null,
+   "resource_items": null,
+   "url": "https://www.loc.gov/resource/afc.afc9999005-10348/",
+   "version": 2
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "item": {
+  "id": "http://www.loc.gov/item/2017759848/",
+  "title": "Kansas \"dust bowl\" farmer",
+  "date": "1936-01-01",
+  "contributor_names": [
+   "Rothstein, Arthur, 1915-1985, photographer"
+  ],
+  "rights": [
+   "<p>The contents of the Library of Congress Farm Security Administration/Office of War Information Black-and-White Negatives are in the public domain and are free to use and reuse.</p>\r\n<p> Credit Line: Library of Congress, Prints &amp; Photographs Division, Farm Security Administration/Office of War Information Black-and-White Negatives.</p>\r\n<p>For information about reproducing, publishing, and citing material from this collection, as well as access to the original items, see: <a href=\"https://guides.loc.gov/p-and-p-rights-and-restrictions/rights#071_fsab.html\">U.S. Farm Security Administration/Office of War Information Black &amp; White Photographs - Rights and Restrictions Information</a>\r\n</p>\r\n<p>More about <a href=\"/legal/\">Copyright and other Restrictions</a> </p>\r\n<p>For guidance about compiling full citations consult <a href=\"https://www.loc.gov/teachers/usingprimarysources/citing.html\">Citing Primary Sources</a>.</p>"
+  ],
+  "rights_advisory": "No known restrictions. For information, see U.S. Farm Security Administration/Office of War Information Black & White Photographs https://www.loc.gov/rr/print/res/071_fsab.html",
+  "access_restricted": false,
+  "url": "https://www.loc.gov/item/2017759848/",
+  "image_url": [
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b27000/8b27200/8b27282_150px.jpg#h=135&w=150",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b27000/8b27200/8b27282t.gif#h=142&w=150",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b27000/8b27200/8b27282r.jpg#h=575&w=640",
+   "https://tile.loc.gov/storage-services/service/pnp/fsa/8b27000/8b27200/8b27282v.jpg#h=920&w=1024"
+  ],
+  "online_format": [
+   "image"
+  ],
+  "original_format": [
+   "photo, print, drawing"
+  ]
+ },
+ "resources": [
+  {
+   "caption": "digital file from original neg.",
+   "files": [
+    [
+     {
+      "height": 0,
+      "levels": 1,
+      "mimetype": "image/tiff",
+      "size": 24927534,
+      "url": "https://tile.loc.gov/storage-services/master/pnp/fsa/8b27000/8b27200/8b27282u.tif",
+      "width": 0
+     },
+     {
+      "height": 0,
+      "levels": 1,
+      "mimetype": "image/tiff",
+      "size": 49778380,
+      "url": "https://tile.loc.gov/storage-services/master/pnp/fsa/8b27000/8b27200/8b27282a.tif",
+      "width": 0
+     },
+     {
+      "height": 135,
+      "levels": 1,
+      "mimetype": "image/jpeg",
+      "size": 4540,
+      "url": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b27000/8b27200/8b27282_150px.jpg",
+      "width": 150
+     },
+     {
+      "height": 142,
+      "levels": 1,
+      "mimetype": "image/gif",
+      "size": 18312,
+      "url": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b27000/8b27200/8b27282t.gif",
+      "width": 150
+     },
+     {
+      "height": 575,
+      "levels": 1,
+      "mimetype": "image/jpeg",
+      "size": 34951,
+      "url": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b27000/8b27200/8b27282r.jpg",
+      "width": 640
+     },
+     {
+      "height": 920,
+      "levels": 1,
+      "mimetype": "image/jpeg",
+      "size": 278867,
+      "url": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b27000/8b27200/8b27282v.jpg",
+      "width": 1024
+     }
+    ]
+   ],
+   "image": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b27000/8b27200/8b27282_150px.jpg",
+   "url": "https://www.loc.gov/resource/fsa.8b27282/"
+  }
+ ]
+}

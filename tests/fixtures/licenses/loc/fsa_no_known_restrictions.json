@@ -1,0 +1,22 @@
+{
+  "input": {
+    "fixture": "tests/fixtures/loc/item_2017759848.json",
+    "clip_id": "2017759848"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-no-known-restrictions",
+    "url": null,
+    "version": null,
+    "basis": "rightsstatements",
+    "confidence": "inferred",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": "Assessed by the Library of Congress for the United States; status elsewhere may differ.",
+    "caveats": [],
+    "attribution_text": "\"Kansas \"dust bowl\" farmer\" — courtesy Library of Congress, Prints & Photographs Division, Farm Security Administration/Office of War Information Black-and-White Negatives, via Library of Congress (no known restrictions on publication). Source: https://www.loc.gov/item/2017759848/",
+    "alternatives": [],
+    "source_statement": "The contents of the Library of Congress Farm Security Administration/Office of War Information Black-and-White Negatives are in the public domain and are free to use and reuse. Credit Line: Library of Congress, Prints & Photographs Division, Farm Security Administration/Office of War Information Bl…"
+  }
+}
