@@ -97,8 +97,9 @@ _CC_ID_RE: Final = re.compile(r"^CC-(BY(?:-NC)?(?:-SA|-ND)?)-(\d\.\d)(-IGO)?$")
 _COMMONS_CC_RE: Final = re.compile(r"^cc-(by(?:-nc)?(?:-sa|-nd)?)-(\d\.\d)(?:-(.+))?$")
 _PD_FREE_IDS: Final = frozenset({"CC0-1.0", "CC-PDDC", PD_MARK, PD_UNSPECIFIED, US_GOV_PD})
 _RS_IDS: Final = frozenset({RS_NOC_US, NO_KNOWN_RESTRICTIONS})
-_PLATFORM_FREE_IDS: Final = frozenset({PEXELS_LICENSE, PIXABAY_LICENSE, UNSPLASH_LICENSE})
-_PLATFORM_CREDIT_IDS: Final = frozenset({COVERR_LICENSE})
+_PLATFORM_FREE_IDS: Final = frozenset({PEXELS_LICENSE, PIXABAY_LICENSE})
+# The licence itself may not ask for credit, but the API through which openfootage gets the files does.
+_PLATFORM_CREDIT_IDS: Final = frozenset({COVERR_LICENSE, UNSPLASH_LICENSE})
 _DOWNGRADE_CAVEATS: Final = frozenset({Caveat.THIRD_PARTY_CONTENT, Caveat.CONTRACTOR_MADE})
 # Credit (not commercial-use) is all these licences establish: commercial use and derivatives depend on the credited party.
 _CREDIT_ONLY_IDS: Final = frozenset({GOV_HOSTED, NASA_MEDIA_GUIDELINES})

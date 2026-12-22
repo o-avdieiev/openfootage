@@ -45,6 +45,7 @@ SOURCE_STATEMENT: Final = (
     "no compiling to replicate a similar or competing service."
 )
 PREMIUM_STATEMENT: Final = "Unsplash+ (premium) photo: not covered by the free Unsplash License."
+NOT_MARKED_FREE: Final = "not marked as free (no premium flag, or not on the free image host)"
 _CAVEATS: Final = frozenset({Caveat.PUBLICITY_LIKENESS, Caveat.TRADEMARK_INSIGNIA, Caveat.NO_ENDORSEMENT})
 _ORIENTATIONS: Final = {"landscape": "landscape", "portrait": "portrait", "square": "squarish"}
 # Sized JPEG renditions built from ``urls.raw`` (Imgix parameters; ``ixid`` is kept as the guidelines require).
@@ -114,6 +115,16 @@ def _on_image_host(url: str | None) -> bool:
     return url is not None and url.startswith("https://") and url_allowed(url, (IMAGE_HOST,))
 
 
+def is_premium(photo: _Photo) -> bool:
+    return bool(photo.premium or photo.plus)
+
+
+def is_marked_free(photo: _Photo) -> bool:
+    """An explicit ``premium: false`` or ``plus: false`` and a file on the free image host (Unsplash+ uses another one)."""
+    stated = photo.premium is False or photo.plus is False
+    return stated and not is_premium(photo) and _on_image_host(photo.urls.raw if photo.urls else None)
+
+
 def sized_url(raw: str, width: int | None) -> str:
     """A JPEG of ``raw`` at ``width`` pixels (full size when ``None``), keeping every existing parameter (``ixid``)."""
     params = {"fm": "jpg", "q": JPEG_QUALITY}
@@ -128,7 +139,7 @@ class UnsplashProvider:
         name="Unsplash",
         homepage=SITE,
         terms_url="https://unsplash.com/api-terms",
-        license_summary="Unsplash License: free commercial use and edits, no attribution required; no sale of unaltered copies",
+        license_summary="Unsplash License: free commercial use and edits, API photos need a credit; no sale of unaltered copies",
         protocol_version=PROTOCOL_VERSION,
         requires_key=KEY_ENV,
         default_enabled=True,
@@ -173,8 +184,10 @@ class UnsplashProvider:
 
     def _license(self, photo: _Photo, title: str, creator: str | None, page_url: str) -> License:
         parts = AttributionParts(title=title, author=creator, source_name=SOURCE_NAME, page_url=page_url)
-        if photo.premium or photo.plus:
+        if is_premium(photo):
             return licenses.unknown_license(parts, source_statement=PREMIUM_STATEMENT, caveats=_CAVEATS)
+        if not is_marked_free(photo):
+            return licenses.unknown_license(parts, source_statement=NOT_MARKED_FREE, caveats=_CAVEATS)
         return licenses.build_license(
             license_id=licenses.UNSPLASH_LICENSE,
             basis=RightsBasis.PLATFORM_LICENSE,
@@ -200,6 +213,7 @@ class UnsplashProvider:
             source=self.info.id,
             clip_id=clip_id,
             media_type=MediaType.IMAGE,
+            unusable_reason=None if is_marked_free(photo) or is_premium(photo) else NOT_MARKED_FREE,
             title=title,
             width=_positive_int(photo.width),
             height=_positive_int(photo.height),
@@ -274,7 +288,7 @@ class UnsplashProvider:
     @staticmethod
     def _renditions(photo: _Photo) -> tuple[Rendition, ...]:
         raw = photo.urls.raw if photo.urls else None
-        if raw is None or not _on_image_host(raw):
+        if raw is None or not is_marked_free(photo):
             return ()
         width, height = _positive_int(photo.width), _positive_int(photo.height)
         renditions = [Rendition(id="full", url=sized_url(raw, None), container="jpg", width=width, height=height)]

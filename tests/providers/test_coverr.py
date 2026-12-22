@@ -174,6 +174,22 @@ class TestCoverrContract(ProviderContract):
         assert details.clip.license.id == licenses.UNKNOWN
         assert details.renditions == ()
 
+    @pytest.mark.parametrize("value", ["absent", None, 0, "", "false"])
+    async def test_without_an_explicit_free_flag_nothing_is_usable(
+        self, provider: Provider, respx_mock: respx.MockRouter, value: object
+    ) -> None:
+        video, page = load(f"video_{VIDEO_ID}.json"), load("search_page.json")
+        for record in (video, page["hits"][0]):
+            record.pop("is_premium")
+            if value != "absent":
+                record["is_premium"] = value
+        route_video(respx_mock, video)
+        details = await provider.details(VIDEO_ID)
+        assert details.clip.license.id == licenses.UNKNOWN
+        assert details.renditions == ()
+        found = (await self.search_with(provider, respx_mock, page)).clips[0]
+        assert found.unusable_reason == coverr.NOT_MARKED_FREE
+
     async def test_details_not_found(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         route_video(respx_mock, httpx.Response(404, json={"error": "Not found"}))
         with pytest.raises(OpenFootageError) as exc:

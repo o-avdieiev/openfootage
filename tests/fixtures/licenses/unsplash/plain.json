@@ -39,7 +39,7 @@
     "confidence": "source-default",
     "commercial_use": true,
     "derivatives_allowed": true,
-    "attribution_required": false,
+    "attribution_required": true,
     "share_alike": false,
     "jurisdiction_note": null,
     "caveats": [

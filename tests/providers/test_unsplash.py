@@ -165,6 +165,30 @@ class TestUnsplashContract(ProviderContract):
             assert clip.license.source_statement == unsplash.PREMIUM_STATEMENT
         assert page.clips[2].license.id == licenses.UNSPLASH_LICENSE
 
+    async def test_without_an_explicit_free_flag_nothing_is_usable(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        photo, page = load("photo.json"), load("search_page.json")
+        for record in (photo, page["results"][0]):
+            record.pop("premium", None)
+            record.pop("plus", None)
+        page["results"][1].update(premium=None, plus=None)
+        route_photo(respx_mock, photo)
+        details = await provider.details(PHOTO_ID)
+        assert details.clip.license.id == licenses.UNKNOWN
+        assert details.renditions == ()
+        with pytest.raises(OpenFootageError):
+            await provider.resolve_download(PHOTO_ID, "best")
+        reasons = [c.unusable_reason for c in (await self.search_with(provider, respx_mock, page)).clips]
+        assert reasons == [unsplash.NOT_MARKED_FREE, unsplash.NOT_MARKED_FREE, None]
+
+    @pytest.mark.parametrize("change", [{"premium": True}, {"plus": True}, {"urls": {"raw": "https://plus.unsplash.com/premium_photo-1"}}])
+    async def test_premium_photo_offers_no_files(
+        self, provider: Provider, respx_mock: respx.MockRouter, change: dict[str, JsonValue]
+    ) -> None:
+        route_photo(respx_mock, {**load("photo.json"), **change})
+        details = await provider.details(PHOTO_ID)
+        assert details.clip.license.id == licenses.UNKNOWN
+        assert details.renditions == ()
+
     async def test_bad_records_are_unusable(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         body = load("search_page.json")
         body["results"][0]["id"] = "x"
@@ -318,6 +342,6 @@ def test_platform_license_flags() -> None:
     lic = License.model_validate_json(json.dumps(case["expected"]))
     assert lic.basis is RightsBasis.PLATFORM_LICENSE
     assert lic.confidence is Confidence.SOURCE_DEFAULT
-    assert (lic.commercial_use, lic.derivatives_allowed, lic.attribution_required) == (True, True, False)
+    assert (lic.commercial_use, lic.derivatives_allowed, lic.attribution_required) == (True, True, True)
     assert lic.caveats == {Caveat.PUBLICITY_LIKENESS, Caveat.TRADEMARK_INSIGNIA, Caveat.NO_ENDORSEMENT}
     assert lic.source_statement == unsplash.SOURCE_STATEMENT

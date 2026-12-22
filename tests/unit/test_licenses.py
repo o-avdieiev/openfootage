@@ -459,7 +459,7 @@ def test_v03_platform_license_ids() -> None:
 
 
 def test_unsplash_license_flags_and_attribution() -> None:
-    assert L.flags_for(L.UNSPLASH_LICENSE, RightsBasis.PLATFORM_LICENSE) == (True, True, False, False)
+    assert L.flags_for(L.UNSPLASH_LICENSE, RightsBasis.PLATFORM_LICENSE) == (True, True, True, False)
     parts = AttributionParts(title="Desert road", author="Jane Doe", source_name="Unsplash", page_url="https://unsplash.com/photos/abc")
     lic = L.build_license(
         license_id=L.UNSPLASH_LICENSE, basis=RightsBasis.PLATFORM_LICENSE, confidence=Confidence.SOURCE_DEFAULT, parts=parts

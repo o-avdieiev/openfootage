@@ -41,6 +41,7 @@ SOURCE_STATEMENT: Final = (
     "Coverr License: free for commercial use; free API tier: one 'Videos by Coverr (coverr.co)' credit per post "
     "(description, not on screen); no resale or re-upload as-is; no Content ID claims; no competing library; no AI training."
 )
+NOT_MARKED_FREE: Final = "not marked as free (is_premium is missing)"
 _CAVEATS: Final = frozenset({Caveat.PUBLICITY_LIKENESS, Caveat.TRADEMARK_INSIGNIA, Caveat.NO_ENDORSEMENT})
 # Flags that take an item out of the Coverr License: premium (watermarked without a premium key) and partner items
 # ("Sponsored by" Shutterstock, iStock, PremiumBeat). The sponsored field name is not documented, so every candidate
@@ -100,6 +101,11 @@ def restrictive_flag(video: _Video) -> str | None:
     return None
 
 
+def is_marked_free(video: _Video) -> bool:
+    """Only an explicit ``is_premium: false`` says that the Coverr License applies; an absent flag proves nothing."""
+    return (video.model_extra or {}).get("is_premium") is False and restrictive_flag(video) is None
+
+
 class CoverrProvider:
     info: ClassVar[ProviderInfo] = ProviderInfo(
         id="coverr",
@@ -153,6 +159,8 @@ class CoverrProvider:
         if flag is not None:
             statement = f"{flag}: premium or sponsored items are not covered by the Coverr License"
             return licenses.unknown_license(parts, source_statement=statement, caveats=caveats - _CAVEATS)
+        if not is_marked_free(video):
+            return licenses.unknown_license(parts, source_statement=NOT_MARKED_FREE, caveats=caveats - _CAVEATS)
         return licenses.build_license(
             license_id=licenses.COVERR_LICENSE,
             basis=RightsBasis.PLATFORM_LICENSE,
@@ -173,9 +181,11 @@ class CoverrProvider:
         title = _clean(video.title) or f"Coverr video {clip_id}"
         parts = AttributionParts(title=title, author=None, source_name=SOURCE_NAME, page_url=page_url)
         duration = video.duration if video.duration is not None and video.duration > 0 else None
+        unmarked = restrictive_flag(video) is None and not is_marked_free(video)
         return Clip(
             source=self.info.id,
             clip_id=clip_id,
+            unusable_reason=NOT_MARKED_FREE if unmarked else None,
             title=title,
             description=_clean(video.description),
             duration_s=duration,
@@ -265,8 +275,8 @@ class CoverrProvider:
         clip = self._clip(video)
         if clip is None or clip.clip_id != clip_id:
             raise ProviderError(ErrorCode.CLIP_NOT_FOUND, source=self.info.id, clip_id=clip_id)
-        # Premium and sponsored files are not licensed (watermarked previews or partner terms): offer none.
-        renditions = self._renditions(video) if restrictive_flag(video) is None else ()
+        # Premium, sponsored and unmarked files are not licensed (watermarked previews or partner terms): offer none.
+        renditions = self._renditions(video) if is_marked_free(video) else ()
         return ClipDetails(clip=clip, renditions=renditions)
 
     async def resolve_download(self, clip_id: str, rendition: str) -> DownloadTarget:

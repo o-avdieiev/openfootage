@@ -25,7 +25,7 @@ API Terms (<https://unsplash.com/api-terms>, the `terms_url`; it answered HTTP 4
   `api.unsplash.com/photos/`) before it returns the download target. If the tracking call fails, the download is not
   handed out. The call counts toward the hourly quota. Following the documentation ("This endpoint is not to be used
   … to direct the user to the downloaded photo"), the file itself comes from the photo's own URL, not from the `url`
-  in the tracking answer — a deviation from the v0.3 plan, which suggested using that `url`.
+  in the tracking answer.
 - **Attribute** Unsplash and the photographer: `attribution_text` reads
   `"<title>" — photo by <name> on Unsplash (Unsplash License). Source: <photo page>`. The guidelines also ask for a
   link to the photographer's profile (`https://unsplash.com/@<username>`); hits carry `creator` and `page_url`, the
@@ -63,13 +63,17 @@ API Terms (<https://unsplash.com/api-terms>, the `terms_url`; it answered HTTP 4
 ## License mapping
 
 - Every free photo: `LicenseRef-openfootage-unsplash-license`, basis `platform-license`, confidence `source-default`;
-  commercial use and edits allowed, no attribution required (credit is a courtesy the guidelines ask for).
+  commercial use and edits allowed, `attribution_required: true` (the licence itself asks for no credit, the API
+  guidelines do).
 - Caveats: `publicity_likeness`, `trademark_insignia`, `no_endorsement`. `source_statement`: "Unsplash License: free
   to use, commercial included; no sale without significant modification; no compiling to replicate a similar or
   competing service."
 - **Unsplash+ (premium)**: a photo with `premium: true` or `plus: true` is **unknown** (not covered by the free
-  licence; statement "Unsplash+ (premium) photo: not covered by the free Unsplash License."). The field names are
-  not in the documentation **[verify with key]**.
+  licence; statement "Unsplash+ (premium) photo: not covered by the free Unsplash License.") and offers no files.
+- **Free must be stated**: a photo counts as free only with an explicit `premium: false` or `plus: false` *and* a file
+  on `images.unsplash.com`. Otherwise it is unknown, unusable in search and offers no files. The field names are not in
+  the documentation **[verify with key]**: if the live API omits them, every Unsplash hit stays hidden (`filtered`)
+  until the mapping is adjusted to what it does send.
 - Goldens: `tests/fixtures/licenses/unsplash/` (`plain`, `premium`, `no_user`; synthetic).
 
 ## Open verification items

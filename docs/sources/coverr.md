@@ -19,8 +19,7 @@ never commit it.
 - **Credit (free Demo API tier).** The licence asks for one "Videos by Coverr (coverr.co)" credit per post, in the
   description or caption (not per clip, not on screen); the API docs also ask apps for one visible "Videos by
   Coverr" link with a `utm_source`. Production keys (Pro and higher) need no credit. openfootage cannot know the
-  tier, so the licence says `attribution_required: true` and the attribution line names Coverr. Put it in the
-  episode description.
+  tier, so the licence says `attribution_required: true` and the attribution line names Coverr.
 - Premium items are watermarked previews without a premium (Production) key and "not licensed for any use";
   "Sponsored by" Shutterstock, iStock and PremiumBeat items are not covered by the Coverr License.
 
@@ -47,9 +46,10 @@ downloads per hour.
 
 | Evidence | Result |
 |---|---|
-| free item | `LicenseRef-openfootage-coverr-license`, basis `platform-license`, `source-default`; commercial use and derivatives true, attribution true; caveats `publicity_likeness`, `trademark_insignia`, `no_endorsement` |
+| `is_premium: false` and no other flag | `LicenseRef-openfootage-coverr-license`, basis `platform-license`, `source-default`; commercial use and derivatives true, attribution true; caveats `publicity_likeness`, `trademark_insignia`, `no_endorsement` |
 | `is_ai_generated: true` | adds the `ai_generated` caveat (hidden by default by `exclude_ai_generated`) |
 | `is_premium`/`premium` or any sponsored/partner flag (`is_sponsored`, `sponsored`, `sponsor`, `is_partner`, `partner`) set | unknown, and details offer no renditions |
+| `is_premium` missing or not the literal `false` | unknown, unusable in search, no renditions: only an explicit flag shows that an item is free. If the live API omits it, every hit stays hidden |
 
 Goldens: `tests/fixtures/licenses/coverr/` (synthetic).
 
