@@ -17,6 +17,7 @@ One page per source: terms of use, rate limits (with links), search and license 
 | `aic` | [Art Institute of Chicago](aic.md) | on | page | 100 / 1,000 | `www.artic.edu` | Images only; public-domain works (CC0 images) only; IIIF up to 1686 px. Downloads need the `AIC-User-Agent` header (core support pending). |
 | `cleveland` | [Cleveland Museum of Art](cleveland.md) | on | offset | 100 / none seen | `openaccess-cdn.clevelandart.org` | Images only; CC0 works only; print JPEG ~3400 px, TIFF masters by explicit id. |
 | `wellcome` | [Wellcome Collection](wellcome.md) | on | page | 100 / 10,000 | `iiif.wellcomecollection.org` | Images only; per-image licence (PDM, CC0, CC BY; NC and in-copyright hidden); IIIF sizes from `info.json`. |
+| `coverr` | [Coverr](coverr.md) | on with `OPENFOOTAGE_COVERR_API_KEY` | page | 50 (unverified) / none documented | `storage.coverr.co` | Video only; Coverr License; free API tier needs one credit link per post (episode description); premium/sponsored items unknown. Built from the docs, not yet verified live. |
 
 The license rules for every source are summarised in [licensing-model.md](../licensing-model.md#per-source-mapping).
 

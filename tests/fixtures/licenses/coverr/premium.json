@@ -1,0 +1,41 @@
+{
+  "note": "synthetic: search_page.json hit 3, is_premium true (watermarked without a premium key; not licensed)",
+  "input": {
+    "id": "Pq4Lm8Nz2W",
+    "created_at": "2024-03-12T08:55:42.710Z",
+    "updated_at": "2024-03-12T08:55:42.710Z",
+    "title": "City Lights at Night",
+    "poster": "https://storage.coverr.co/p/Zz19Kq03PwLmA81bVcX7nQ2RtY6uI0oE",
+    "thumbnail": "https://storage.coverr.co/t/Zz19Kq03PwLmA81bVcX7nQ2RtY6uI0oE",
+    "description": "Time-lapse of a downtown skyline after sunset",
+    "is_vertical": false,
+    "tags": [
+      "synthetic"
+    ],
+    "downloads": 4,
+    "views": 1,
+    "published_at": "2024-03-15T09:27:18.578Z",
+    "aspect_ratio": "16:9",
+    "duration": 14.0,
+    "max_height": 2160,
+    "max_width": 3840,
+    "is_premium": true,
+    "is_ai_generated": false
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"City Lights at Night\" — Coverr, https://coverr.co/videos/Pq4Lm8Nz2W (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": "is_premium: premium or sponsored items are not covered by the Coverr License"
+  }
+}
