@@ -1,0 +1,39 @@
+{
+  "note": "recorded GET /api/artworks/166815 (2026-12-19): share_license_status Copyrighted with a copyright statement",
+  "input": {
+    "id": 166815,
+    "accession_number": "2009.1.a",
+    "share_license_status": "Copyrighted",
+    "title": "One and Three Photographs [Ety.]",
+    "url": "https://clevelandart.org/art/2009.1.a",
+    "copyright": "© Joseph Kosuth / Artists Rights Society (ARS), New York",
+    "creditline": "Purchase from the J. H. Wade Fund",
+    "creators": [
+      {
+        "id": 57669,
+        "name": "Joseph Kosuth",
+        "description": "Joseph Kosuth (American, 1945-)",
+        "role": "artist"
+      }
+    ],
+    "images": {},
+    "creation_date": "1965",
+    "type": "Photograph"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"One and Three Photographs [Ety.]\" — Cleveland Museum of Art, https://clevelandart.org/art/2009.1.a (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": "© Joseph Kosuth / Artists Rights Society (ARS), New York"
+  }
+}
