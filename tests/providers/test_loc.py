@@ -1,7 +1,7 @@
 import json
 import time
 from pathlib import Path
-from typing import Final
+from typing import Any, Final
 
 import httpx
 import pytest
@@ -435,7 +435,8 @@ async def test_resource_without_file_list_has_no_renditions(respx_mock: respx.Mo
         ),
         (["Some films are in copyright.", "Items listed as no known restrictions on publication are free."], None, UNKNOWN),
         (["<p>No known restrictions on publication.</p>"], None, NO_KNOWN_RESTRICTIONS),
-        (["Rights vary; see below."], "No known restrictions on publication.", NO_KNOWN_RESTRICTIONS),
+        (["Rights vary; see below."], "No known restrictions on publication.", UNKNOWN),
+        ([], "No known restrictions on publication.", NO_KNOWN_RESTRICTIONS),
         (["Rights vary."], "Some items have no known restrictions on publication.", UNKNOWN),
     ],
 )
@@ -624,8 +625,47 @@ def test_item_media_type(item: dict[str, list[str]], resources: list[dict[str, J
 async def test_image_rights_advisory_variants(respx_mock: respx.MockRouter, advisory: str, expected: str) -> None:
     body = fixture("item_2017759848.json")
     assert isinstance(body, dict) and isinstance(body["item"], dict)
-    body["item"]["rights"] = ["See the rights advisory."]
+    body["item"]["rights"] = []
     body["item"]["rights_advisory"] = advisory
     respx_mock.get(ITEM_URL.format(clip_id=FSA_PHOTO)).respond(200, json=body)
     lic = (await make_provider().details(FSA_PHOTO)).clip.license
     assert lic.id == expected
+
+
+NKR = "No known restrictions on publication."
+
+
+@pytest.mark.parametrize(
+    ("advisory", "rights"),
+    [
+        ("No known restrictions. Publication may be restricted for images copied from other sources.", []),
+        (f"{NKR} Some images may be restricted.", []),
+        ([NKR, "May be restricted: Copyright 1965 by AP"], []),
+        ("Publication may be restricted. For information, see the collection page.", [NKR]),
+        ("Rights status not evaluated.", [NKR]),
+        ("Rights status not evaluated.", []),
+        (None, [NKR, "Photographs by Life magazine staff are copyrighted; permission required."]),
+        (NKR, ["Photographs by Life magazine staff are copyrighted; permission required."]),
+        (None, [f"<p>{NKR}</p><p>Some items may be restricted.</p>"]),
+        (None, [f"{NKR} Except for images by Life magazine staff."]),
+        ("No known restrictions. For information, see the collection page; some images are restricted.", []),
+        ("No known restrictions. For information, see the collection page. Permission required.", []),
+        ("No known restrictions. For information, see https://example.com/terms", []),
+        (NKR, ["Credit Line: Photo copyrighted by AP"]),
+        (None, ["Credit Line: Library of Congress"]),
+    ],
+)
+@pytest.mark.respx(assert_all_mocked=True)
+async def test_qualified_or_contradictory_rights_are_unknown(
+    respx_mock: respx.MockRouter, advisory: str | list[str] | None, rights: list[str]
+) -> None:
+    body: Any = fixture("item_2017759848.json")
+    body["item"]["rights"] = rights
+    body["item"]["rights_advisory"] = advisory
+    respx_mock.get(ITEM_URL.format(clip_id=FSA_PHOTO)).respond(200, json=body)
+    lic = (await make_provider().details(FSA_PHOTO)).clip.license
+    assert lic.id == UNKNOWN
+    assert lic.commercial_use is None
+    first = advisory[0] if isinstance(advisory, list) else advisory
+    if first:  # the sidecar must show the advisory that decided
+        assert lic.source_statement is not None and lic.source_statement.startswith(first)

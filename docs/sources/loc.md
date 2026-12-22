@@ -67,8 +67,11 @@ by the shared HTTP client and then reported as `rate_limited`.
 
 | Rights text (`item.rights` or `item.rights_advisory`) | License |
 |---|---|
-| `item.rights_advisory`, or the first `item.rights` paragraph, **starts with** "No known restrictions", optionally followed by "on publication" or "on use or reproduction", and then ends the sentence (`.` or end of text). Collection prose that merely mentions the phrase does not count, nor does a qualified statement such as "No known restrictions on images made by the U.S. Government; images copied from other sources may be restricted." | `LicenseRef-openfootage-no-known-restrictions`, basis `rightsstatements`, confidence `inferred`, commercial use and derivatives `true`, attribution unknown, US jurisdiction note |
+| The **whole** rights text is a determination. Every `item.rights_advisory` entry must read exactly "No known restrictions[ on publication\| on use or reproduction].", optionally followed by "For information, see `<page title>` `<loc.gov URL>`". Every `item.rights` paragraph must be that same statement or recorded boilerplate (the "contents … are in the public domain and are free to use and reuse" sentence, the credit line, the reproduction, "More about Copyright" and citation pointers). At least one statement must be the determination. | `LicenseRef-openfootage-no-known-restrictions`, basis `rightsstatements`, confidence `inferred`, commercial use and derivatives `true`, attribution unknown, US jurisdiction note |
+| a qualifying sentence ("Some images may be restricted."), an advisory that disagrees with the rights text, or any unrecognised paragraph | unknown |
 | anything else | unknown, with the stripped text (300 chars) as `source_statement` |
+
+`source_statement` starts with the advisory, so a sidecar shows the text that decided.
 
 Observed statements (2026-12-19):
 
@@ -80,7 +83,7 @@ Observed statements (2026-12-19):
   rightsholders to present" → unknown, and the resource is `download_restricted`.
 - FSA/OWI photographs (e.g. `2017759848`): `rights_advisory` "No known restrictions. For information, see …" → no
   known restrictions. The rights paragraph says the collection is public domain; the item-level advisory is what
-  counts.
+  counts, and the rest of the rights text is recognised boilerplate.
 - American Folklife Center card images (e.g. `afc9999005.10348`): "No known restrictions on use or reproduction." →
   no known restrictions.
 - Anything else (for example "Rights status not evaluated", "Publication may be restricted", a missing advisory, or

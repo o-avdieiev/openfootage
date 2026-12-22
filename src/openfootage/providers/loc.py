@@ -42,12 +42,31 @@ MEDIA_HOSTS: Final = ("tile.loc.gov",)
 NKR_NOTE: Final = "Assessed by the Library of Congress for the United States; status elsewhere may differ."
 
 _ITEM_PATH_RE: Final = re.compile(r"^https?://www\.loc\.gov/item/([^/?#]+)/?$")
-# Anchored: only a statement that *is* the determination counts, never collection prose that mentions the phrase.
-# Live variants: "No known restrictions on publication.", "No known restrictions on use or reproduction." and
-# "No known restrictions. For information, see ...". The phrase must end the sentence, so a qualified statement such
-# as "No known restrictions on images made by the U.S. Government; images copied from other sources may be
-# restricted." never counts.
-_NKR_RE: Final = re.compile(r"\s*no known restrictions(?: on (?:publication|use or reproduction))?\s*(?:\.|$)", re.IGNORECASE)
+# A title or credit without a sentence break, so nothing can qualify the statement behind it.
+_PLAIN: Final = r"(?:U\.S\.|[^.;:!?])+"
+_LOC_URL: Final = r"https?://(?:www\.|guides\.)?loc\.gov/[\w./#-]*"
+# The whole statement must be the determination. Live variants: "No known restrictions on publication.", "No known
+# restrictions on use or reproduction." and "No known restrictions. For information, see <page title> <loc.gov URL>".
+_NKR_RE: Final = re.compile(
+    rf"no known restrictions(?: on (?:publication|use or reproduction))?(?:\.?|\. For information,? see:? {_PLAIN}(?:{_LOC_URL}|\.)?)",
+    re.IGNORECASE,
+)
+# Paragraphs that may stand next to the determination: recorded boilerplate that adds no limit of its own.
+_NEUTRAL_RIGHTS_RE: Final = re.compile(
+    r"The contents of (?:the )?[^.;:!?]+ are in the public domain and are free to use and reuse\."
+    rf"|Credit Line: {_PLAIN}\.?"
+    r"|For information about reproducing, publishing, and citing material from this collection, as well as access to the "
+    rf"original items, see: {_PLAIN}\.?"
+    r"|More about Copyright and other Restrictions\.?"
+    r"|For guidance about compiling full citations consult Citing Primary Sources\.?",
+    re.IGNORECASE,
+)
+# Limits that could hide inside a page title or a credit line.
+_LIMIT_RE: Final = re.compile(
+    r"\b(?:restricted|copyright(?:ed)?|permission|not evaluated|reserved|except|only|may|must|some)\b|\u00a9|\(c\)", re.IGNORECASE
+)
+_COPYRIGHT_LINK_RE: Final = re.compile(r"More about Copyright and other Restrictions\.?", re.IGNORECASE)
+_PARAGRAPH_END_RE: Final = re.compile(r"</p\s*>|</li\s*>|</div\s*>|<br\s*/?>", re.IGNORECASE)
 _CREDIT_RE: Final = re.compile(r"Credit Line:\s*([^.]+)")
 _CONTAINERS: Final = {"video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm", "video/mpeg": "mpg"}
 # JPEG 2000 masters are left out: browsers do not render them and the IIIF service serves the same image as JPEG.
@@ -149,6 +168,32 @@ def _text(value: list[str] | str | None) -> str:
     if value is None:
         return ""
     return licenses.strip_html(" ".join(value) if isinstance(value, list) else value)
+
+
+def _statements(value: list[str] | str | None) -> list[str]:
+    """The paragraphs of a rights field as plain text; empty ones are dropped."""
+    entries = [value] if isinstance(value, str) else value or []
+    return [text for entry in entries for part in _PARAGRAPH_END_RE.split(entry) if (text := licenses.strip_html(part))]
+
+
+def _is_determination(text: str) -> bool:
+    return _NKR_RE.fullmatch(text) is not None and _LIMIT_RE.search(text) is None
+
+
+def _is_neutral(text: str) -> bool:
+    if _COPYRIGHT_LINK_RE.fullmatch(text):
+        return True
+    return _NEUTRAL_RIGHTS_RE.fullmatch(text) is not None and _LIMIT_RE.search(text) is None
+
+
+def no_known_restrictions(advisory: list[str], rights: list[str]) -> bool:
+    """Whether the item's whole rights text amounts to "no known restrictions".
+
+    Every advisory must be the determination itself, and every rights paragraph must be the determination or recorded
+    neutral boilerplate. One qualified, contradictory or unrecognised paragraph makes the licence unknown.
+    """
+    determined = any(_is_determination(text) for text in (*advisory, *rights))
+    return determined and all(map(_is_determination, advisory)) and all(_is_determination(text) or _is_neutral(text) for text in rights)
 
 
 def _single_duration(resources: list[_Resource]) -> float | None:
@@ -390,8 +435,11 @@ class LocProvider:
         # The Library asks for its credit line; it reads better than a catalogue name with a role suffix.
         credit = _CREDIT_RE.search(statement)
         parts = self._parts(title, credit.group(1).strip() if credit else creator, clip_id)
-        first_rights = _text(item.rights[0] if isinstance(item.rights, list) and item.rights else item.rights)
-        if _NKR_RE.match(_text(item.rights_advisory)) or _NKR_RE.match(first_rights):
+        advisory = _text(item.rights_advisory)
+        # The advisory decides, so the evidence shows it first (unless the rights text already opens with it).
+        if advisory and not statement.startswith(advisory):
+            statement = f"{advisory} / {statement}" if statement else advisory
+        if no_known_restrictions(_statements(item.rights_advisory), _statements(item.rights)):
             return licenses.build_license(
                 license_id=licenses.NO_KNOWN_RESTRICTIONS,
                 basis=RightsBasis.RIGHTSSTATEMENTS,
