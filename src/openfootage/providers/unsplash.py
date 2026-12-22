@@ -31,6 +31,7 @@ from openfootage.providers.base import (
     pick_rendition,
     unusable_clip,
     validate_clip_id,
+    warn_if_unflagged,
 )
 
 API: Final = "https://api.unsplash.com"
@@ -267,7 +268,8 @@ class UnsplashProvider:
         async def fetch(page: int, page_size: int) -> ProviderPage:
             return await self._fetch_page(request, page, page_size, headers)
 
-        return await fetch_page_window(request.offset, min(request.size, self.info.max_page_size), fetch)
+        page = await fetch_page_window(request.offset, min(request.size, self.info.max_page_size), fetch)
+        return warn_if_unflagged(page, self.info.id, NOT_MARKED_FREE)
 
     # --- details -------------------------------------------------------------------------------------------------
 

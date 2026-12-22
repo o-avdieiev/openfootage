@@ -96,6 +96,7 @@ Every error has a stable code and a message written for the calling model. In th
 | `upstream_timeout` | yes | The source did not answer in time. |
 | `rate_limited` | yes | The source is rate-limiting requests. |
 | `deadline_exceeded` | yes | The source was still running at the search deadline. |
+| `license_flag_missing` | no | The source's results lack the flag that marks an item as free, so all of them are hidden. Use other sources; check for a newer openfootage. |
 | `deep_paging_limit` | no | The source cannot page deeper; refine the query. |
 | `source_gave_up` | yes | The source failed twice in a row and was dropped from this result set. |
 | `host_not_allowed` | no | A download URL or redirect left the source's allowed hosts. |

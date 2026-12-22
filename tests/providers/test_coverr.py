@@ -11,7 +11,7 @@ from pydantic import JsonValue, SecretStr
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError
-from openfootage.http import HttpClient
+from openfootage.http import HttpClient, create_client
 from openfootage.models import Caveat, Confidence, License, MediaType, RightsBasis
 from openfootage.providers import BUILTIN_PROVIDERS, coverr
 from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch
@@ -173,6 +173,16 @@ class TestCoverrContract(ProviderContract):
         details = await provider.details(VIDEO_ID)
         assert details.clip.license.id == licenses.UNKNOWN
         assert details.renditions == ()
+
+    async def test_source_without_free_flags_is_explained(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("search_page.json")
+        assert (await self.search_with(provider, respx_mock, body)).warnings == ()
+        for record in body["hits"]:
+            record.pop("is_premium", None)
+        fresh = self.make_provider(HttpClient(create_client(self.settings())), self.settings())
+        (warning,) = (await self.search_with(fresh, respx_mock, body)).warnings
+        assert (warning.code, warning.source) == (ErrorCode.LICENSE_FLAG_MISSING, "coverr")
+        assert "free" in warning.message
 
     @pytest.mark.parametrize("value", ["absent", None, 0, "", "false"])
     async def test_without_an_explicit_free_flag_nothing_is_usable(

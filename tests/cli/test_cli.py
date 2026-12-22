@@ -19,6 +19,7 @@ from openfootage.errors import ErrorCode, OpenFootageError, ProviderError
 from openfootage.http import HttpClient, create_client
 from openfootage.models import Confidence, MediaType, Rendition, SearchQuery
 from openfootage.providers.base import ProviderFactory
+from openfootage.providers.coverr import CoverrProvider
 from openfootage.registry import Registry
 from openfootage.service import FootageService
 from tests.download_support import MP4_BODY
@@ -554,3 +555,22 @@ def test_sources_and_details_show_media_types() -> None:
     assert "media_type" in details.stdout
     assert "image" in details.stdout
     assert "4000" in details.stdout
+
+
+def _unflagged_coverr(respx_mock: respx.MockRouter) -> None:
+    """Coverr answers a valid key, but no video carries the premium flag."""
+    body = json.loads((Path(__file__).resolve().parents[1] / "fixtures" / "coverr" / "search_page.json").read_text(encoding="utf-8"))
+    for hit in body["hits"]:
+        hit.pop("is_premium", None)
+    respx_mock.get(url__startswith="https://api.coverr.co/videos").respond(200, json=body)
+
+
+def test_search_explains_a_source_hidden_for_missing_flags(respx_mock: respx.MockRouter, monkeypatch: pytest.MonkeyPatch) -> None:
+    _unflagged_coverr(respx_mock)
+    monkeypatch.setenv("OPENFOOTAGE_COVERR_API_KEY", "test-coverr-key")
+    monkeypatch.setattr(cli, "open_service", opener(CoverrProvider))
+    result = runner.invoke(cli.app, ["search", "apollo"])
+    assert result.exit_code == 0
+    assert "Warning (license_flag_missing): Source 'coverr'" in result.stdout
+    payload = json.loads(runner.invoke(cli.app, ["search", "apollo", "--json"]).stdout)
+    assert [w["code"] for w in payload["warnings"]] == ["license_flag_missing"]

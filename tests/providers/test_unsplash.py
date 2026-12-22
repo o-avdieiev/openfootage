@@ -11,7 +11,7 @@ from pydantic import JsonValue, SecretStr
 from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError
-from openfootage.http import HttpClient
+from openfootage.http import HttpClient, create_client
 from openfootage.models import Caveat, Confidence, License, MediaType, Orientation, RightsBasis
 from openfootage.providers import BUILTIN_PROVIDERS, unsplash
 from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch, ServerFilter
@@ -164,6 +164,17 @@ class TestUnsplashContract(ProviderContract):
             assert clip.license.commercial_use is None
             assert clip.license.source_statement == unsplash.PREMIUM_STATEMENT
         assert page.clips[2].license.id == licenses.UNSPLASH_LICENSE
+
+    async def test_source_without_free_flags_is_explained(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("search_page.json")
+        assert (await self.search_with(provider, respx_mock, body)).warnings == ()
+        for record in body["results"]:
+            record.pop("premium", None)
+            record.pop("plus", None)
+        fresh = self.make_provider(HttpClient(create_client(self.settings())), self.settings())
+        (warning,) = (await self.search_with(fresh, respx_mock, body)).warnings
+        assert (warning.code, warning.source) == (ErrorCode.LICENSE_FLAG_MISSING, "unsplash")
+        assert "free" in warning.message
 
     async def test_without_an_explicit_free_flag_nothing_is_usable(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         photo, page = load("photo.json"), load("search_page.json")

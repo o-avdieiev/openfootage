@@ -73,7 +73,7 @@ API Terms (<https://unsplash.com/api-terms>, the `terms_url`; it answered HTTP 4
 - **Free must be stated**: a photo counts as free only with an explicit `premium: false` or `plus: false` *and* a file
   on `images.unsplash.com`. Otherwise it is unknown, unusable in search and offers no files. The field names are not in
   the documentation **[verify with key]**: if the live API omits them, every Unsplash hit stays hidden (`filtered`)
-  until the mapping is adjusted to what it does send.
+  and the search carries a `license_flag_missing` warning, until the mapping is adjusted to what it does send.
 - Goldens: `tests/fixtures/licenses/unsplash/` (`plain`, `premium`, `no_user`; synthetic).
 
 ## Open verification items

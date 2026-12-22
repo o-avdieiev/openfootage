@@ -32,6 +32,7 @@ class ErrorCode(StrEnum):
     DOWNLOAD_BAD_CONTENT = "download_bad_content"
     DOWNLOAD_FAILED = "download_failed"
     PROVIDER_LOAD_FAILED = "provider_load_failed"
+    LICENSE_FLAG_MISSING = "license_flag_missing"
     INTERNAL = "internal"
 
 
@@ -80,6 +81,11 @@ ERROR_SPECS: Final[Mapping[ErrorCode, ErrorSpec]] = MappingProxyType(
         ErrorCode.DOWNLOAD_BAD_CONTENT: ErrorSpec("The downloaded content is not a video file: {detail}", retryable=False),
         ErrorCode.DOWNLOAD_FAILED: ErrorSpec("The download failed: {detail}", retryable=True),
         ErrorCode.PROVIDER_LOAD_FAILED: ErrorSpec("Provider '{source}' could not be loaded: {detail}", retryable=False),
+        ErrorCode.LICENSE_FLAG_MISSING: ErrorSpec(
+            "Source '{source}' returned {count} results that do not say whether they are free or premium, so they are hidden "
+            "and nothing from this source is usable. The source's API may have changed; use other sources.",
+            retryable=False,
+        ),
         ErrorCode.INTERNAL: ErrorSpec("An internal error occurred. Check the server log for details.", retryable=False),
     }
 )

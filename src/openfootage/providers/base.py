@@ -10,9 +10,9 @@ from pydantic import Field, field_validator, model_validator
 
 from openfootage.config import Settings
 from openfootage.cursor import page_window
-from openfootage.errors import ErrorCode, OpenFootageError, SourceWarning
+from openfootage.errors import ErrorCode, OpenFootageError, ProviderError, SourceWarning
 from openfootage.http import HttpClient, Politeness
-from openfootage.licenses import AttributionParts, unknown_license
+from openfootage.licenses import UNKNOWN, AttributionParts, unknown_license
 from openfootage.models import Clip, ClipDetails, MediaType, Orientation, Rendition, StrictModel
 
 # Protocol 2 (v0.3) adds media types: ``ProviderInfo.media_types``, ``ProviderSearch.media_type`` and
@@ -216,6 +216,18 @@ def pick_rendition(
             if rendition.id == wanted:
                 return rendition
     raise OpenFootageError(ErrorCode.RENDITION_NOT_FOUND, source=source, rendition=wanted)
+
+
+def warn_if_unflagged(page: ProviderPage, source: str, reason: str) -> ProviderPage:
+    """Add a warning when items were hidden for ``reason`` (no explicit free flag) and no item is licensed.
+
+    Without it, a source whose API stops sending the flag would look like a source that finds nothing.
+    """
+    count = sum(clip.unusable_reason == reason for clip in page.clips)
+    if not count or any(clip.unusable_reason is None and clip.license.id != UNKNOWN for clip in page.clips):
+        return page
+    warning = ProviderError(ErrorCode.LICENSE_FLAG_MISSING, source=source, count=count).to_warning()
+    return page.model_copy(update={"warnings": (*page.warnings, warning)})
 
 
 async def fetch_page_window(off: int, size: int, fetch_page: Callable[[int, int], Awaitable[ProviderPage]]) -> ProviderPage:

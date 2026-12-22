@@ -49,7 +49,7 @@ downloads per hour.
 | `is_premium: false` and no other flag | `LicenseRef-openfootage-coverr-license`, basis `platform-license`, `source-default`; commercial use and derivatives true, attribution true; caveats `publicity_likeness`, `trademark_insignia`, `no_endorsement` |
 | `is_ai_generated: true` | adds the `ai_generated` caveat (hidden by default by `exclude_ai_generated`) |
 | `is_premium`/`premium` or any sponsored/partner flag (`is_sponsored`, `sponsored`, `sponsor`, `is_partner`, `partner`) set | unknown, and details offer no renditions |
-| `is_premium` missing or not the literal `false` | unknown, unusable in search, no renditions: only an explicit flag shows that an item is free. If the live API omits it, every hit stays hidden |
+| `is_premium` missing or not the literal `false` | unknown, unusable in search, no renditions: only an explicit flag shows that an item is free. If the live API omits it, every hit stays hidden and the search carries a `license_flag_missing` warning |
 
 Goldens: `tests/fixtures/licenses/coverr/` (synthetic).
 

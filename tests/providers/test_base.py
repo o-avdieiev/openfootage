@@ -21,6 +21,7 @@ from openfootage.providers.base import (
     pick_rendition,
     supported_media_types,
     validate_clip_id,
+    warn_if_unflagged,
 )
 from tests.providers.fake_provider import FakeProvider, scripted_license
 
@@ -194,3 +195,28 @@ def test_container_sets() -> None:
     assert frozenset({"jpg", "jpeg", "png", "webp", "gif", "avif"}) == WEB_IMAGE_CONTAINERS
     assert frozenset({"tif", "tiff", "svg"}) == EXPLICIT_ONLY_IMAGE_CONTAINERS
     assert WEB_IMAGE_CONTAINERS | EXPLICIT_ONLY_IMAGE_CONTAINERS <= IMAGE_CONTAINERS
+
+
+def _flag_page(*reasons: str | None, known: bool = True) -> ProviderPage:
+    lic = scripted_license(True) if known else scripted_license(None)
+    clips = tuple(
+        Clip(source="x", clip_id=f"c{i}", title="T", page_url="https://x.example/1", license=lic, unusable_reason=reason)
+        for i, reason in enumerate(reasons)
+    )
+    return ProviderPage(clips=clips, native_count=len(clips), exhausted=True)
+
+
+@pytest.mark.parametrize(
+    ("page", "warned"),
+    [
+        (_flag_page("no flag", "no flag"), True),
+        (_flag_page("no flag", "other"), True),
+        (_flag_page("no flag", None, known=False), True),  # the other item is premium: unknown licence
+        (_flag_page("no flag", None), False),  # some items are marked free, so the flag exists
+        (_flag_page("other"), False),
+        (_flag_page(), False),
+    ],
+)
+def test_warn_if_unflagged(page: ProviderPage, warned: bool) -> None:
+    warnings = warn_if_unflagged(page, "x", "no flag").warnings
+    assert [w.code for w in warnings] == ([ErrorCode.LICENSE_FLAG_MISSING] if warned else [])
