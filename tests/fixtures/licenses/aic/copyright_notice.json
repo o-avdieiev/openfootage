@@ -1,0 +1,35 @@
+{
+  "note": "recorded GET /api/v1/artworks/28067 (2026-12-19): is_public_domain false with a copyright notice",
+  "input": {
+    "id": 28067,
+    "title": "The Old Guitarist",
+    "thumbnail": {
+      "width": 10727,
+      "height": 15979,
+      "alt_text": "Painting, mostly in shades of blue, of a thin, bent, older man wearing ragged clothes and sitting cross-legged playing a guitar positioned upright in his lap."
+    },
+    "date_display": "late 1903–early 1904",
+    "artist_display": "Pablo Picasso\nSpanish, active France, 1881–1973",
+    "credit_line": "Helen Birch Bartlett Memorial Collection",
+    "is_public_domain": false,
+    "copyright_notice": "© 2018 Estate of Pablo Picasso / Artists Rights Society (ARS), New York",
+    "artist_title": "Pablo Picasso",
+    "image_id": "4e7f3081-179a-af18-8abd-7908a7ae8c4e"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"The Old Guitarist\" — Art Institute of Chicago, https://www.artic.edu/artworks/28067 (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": "© 2018 Estate of Pablo Picasso / Artists Rights Society (ARS), New York"
+  }
+}
