@@ -14,7 +14,7 @@ from openfootage.errors import ErrorCode, OpenFootageError
 from openfootage.http import HttpClient, create_client
 from openfootage.licenses import NO_KNOWN_RESTRICTIONS, UNKNOWN
 from openfootage.models import Confidence, License, MediaType, RightsBasis
-from openfootage.providers import BUILTIN_PROVIDERS
+from openfootage.providers import BUILTIN_PROVIDERS, loc
 from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch
 from openfootage.providers.loc import IMAGE_SEARCH_URL, ITEM_URL, SEARCH_URL, LocProvider, clip_id_from_url
 from openfootage.registry import Registry
@@ -613,7 +613,7 @@ def test_item_media_type(item: dict[str, list[str]], resources: list[dict[str, J
 @pytest.mark.parametrize(
     ("advisory", "expected"),
     [
-        ("No known restrictions. For information, see U.S. Farm Security Administration", NO_KNOWN_RESTRICTIONS),
+        ("No known restrictions. For information, see U.S. Farm Security Administration", UNKNOWN),
         ("No known restrictions on use or reproduction.", NO_KNOWN_RESTRICTIONS),
         ("No known restrictions", NO_KNOWN_RESTRICTIONS),
         ("No known restrictions on images made by the U.S. Government; images copied from other sources may be restricted.", UNKNOWN),
@@ -633,6 +633,14 @@ async def test_image_rights_advisory_variants(respx_mock: respx.MockRouter, advi
 
 
 NKR = "No known restrictions on publication."
+FSA_ADVISORY = (
+    "No known restrictions. For information, see U.S. Farm Security Administration/Office of War Information "
+    "Black & White Photographs https://www.loc.gov/rr/print/res/071_fsab.html"
+)
+REPRODUCTION = (
+    "For information about reproducing, publishing, and citing material from this collection, "
+    "as well as access to the original items, see: {}"
+)
 
 
 @pytest.mark.parametrize(
@@ -653,6 +661,19 @@ NKR = "No known restrictions on publication."
         ("No known restrictions. For information, see https://example.com/terms", []),
         (NKR, ["Credit Line: Photo copyrighted by AP"]),
         (None, ["Credit Line: Library of Congress"]),
+        ("No known restrictions. For information, see donor agreement prohibiting commercial use", []),
+        ("No known restrictions. For information, see Getty Images who owns all rights", []),
+        ("No known restrictions. For information, see donor terms https://www.loc.gov/rr/print/res/071_fsab.html", []),
+        (f"{FSA_ADVISORY} Fees apply", []),
+        (FSA_ADVISORY.replace("https://www.loc.gov/", "https://www.loc.gov.example/"), []),
+        (NKR, ["Credit Line: Getty Images holds all rights"]),
+        (NKR, ["Credit Line: Library of Congress, courtesy of Getty Images"]),
+        (NKR, ["Credit Line: Library of Congress, Prints & Photographs Division, a licence fee applies"]),
+        (
+            NKR,
+            ["The contents of the collection apart from the Getty images are in the public domain and are free to use and reuse."],
+        ),
+        (NKR, [REPRODUCTION.format("the owner, who forbids commercial use")]),
     ],
 )
 @pytest.mark.respx(assert_all_mocked=True)
@@ -669,3 +690,10 @@ async def test_qualified_or_contradictory_rights_are_unknown(
     first = advisory[0] if isinstance(advisory, list) else advisory
     if first:  # the sidecar must show the advisory that decided
         assert lic.source_statement is not None and lic.source_statement.startswith(first)
+
+
+@pytest.mark.parametrize("name", ["item_2017759848.json", "item_afc9999005.10348.json", "item_no_known_restrictions.json"])
+def test_recorded_items_stay_no_known_restrictions(name: str) -> None:
+    body: Any = fixture(name)
+    advisory, rights = body["item"].get("rights_advisory"), body["item"].get("rights")
+    assert loc.no_known_restrictions(loc._statements(advisory), loc._statements(rights))

@@ -41,30 +41,27 @@ MEDIA_HOSTS: Final = ("tile.loc.gov",)
 NKR_NOTE: Final = "Assessed by the Library of Congress for the United States; status elsewhere may differ."
 
 _ITEM_PATH_RE: Final = re.compile(r"^https?://www\.loc\.gov/item/([^/?#]+)/?$")
-# A title or credit without a sentence break, so nothing can qualify the statement behind it.
-_PLAIN: Final = r"(?:U\.S\.|[^.;:!?])+"
-_LOC_URL: Final = r"https?://(?:www\.|guides\.)?loc\.gov/[\w./#-]*"
-# The whole statement must be the determination. Live variants: "No known restrictions on publication.", "No known
-# restrictions on use or reproduction." and "No known restrictions. For information, see <page title> <loc.gov URL>".
-_NKR_RE: Final = re.compile(
-    rf"no known restrictions(?: on (?:publication|use or reproduction))?(?:\.?|\. For information,? see:? {_PLAIN}(?:{_LOC_URL}|\.)?)",
-    re.IGNORECASE,
+# An allowlist of whole paragraphs recorded from live items. Free text (a page title, a credit line, a collection name)
+# can hold any limit, so an unrecorded form is unknown even when it looks harmless. Add one only from a recorded item.
+_FSA_TITLE: Final = "U.S. Farm Security Administration/Office of War Information Black & White Photographs"
+_FSA_NEGATIVES: Final = "Farm Security Administration/Office of War Information Black-and-White Negatives"
+_DETERMINATIONS: Final = (
+    "No known restrictions",
+    "No known restrictions on publication",
+    "No known restrictions on use or reproduction",
+    f"No known restrictions. For information, see {_FSA_TITLE} https://www.loc.gov/rr/print/res/071_fsab.html",
 )
-# Paragraphs that may stand next to the determination: recorded boilerplate that adds no limit of its own.
-_NEUTRAL_RIGHTS_RE: Final = re.compile(
-    r"The contents of (?:the )?[^.;:!?]+ are in the public domain and are free to use and reuse\."
-    rf"|Credit Line: {_PLAIN}\.?"
-    r"|For information about reproducing, publishing, and citing material from this collection, as well as access to the "
-    rf"original items, see: {_PLAIN}\.?"
-    r"|More about Copyright and other Restrictions\.?"
-    r"|For guidance about compiling full citations consult Citing Primary Sources\.?",
-    re.IGNORECASE,
+_NEUTRAL_RIGHTS: Final = (
+    f"The contents of the Library of Congress {_FSA_NEGATIVES} are in the public domain and are free to use and reuse",
+    "The contents of the Traditional Music and Spoken Word Card Catalog are in the public domain and are free to use and reuse",
+    f"Credit Line: Library of Congress, Prints & Photographs Division, {_FSA_NEGATIVES}",
+    "Credit Line: Library of Congress, Motion Picture, Broadcasting, and Recorded Sound Division",
+    "Credit Line: American Folklife Center, Library of Congress",
+    "For information about reproducing, publishing, and citing material from this collection, as well as access to the original items, "
+    f"see: {_FSA_TITLE} - Rights and Restrictions Information",
+    "More about Copyright and other Restrictions",
+    "For guidance about compiling full citations consult Citing Primary Sources",
 )
-# Limits that could hide inside a page title or a credit line.
-_LIMIT_RE: Final = re.compile(
-    r"\b(?:restricted|copyright(?:ed)?|permission|not evaluated|reserved|except|only|may|must|some)\b|\u00a9|\(c\)", re.IGNORECASE
-)
-_COPYRIGHT_LINK_RE: Final = re.compile(r"More about Copyright and other Restrictions\.?", re.IGNORECASE)
 _PARAGRAPH_END_RE: Final = re.compile(r"</p\s*>|</li\s*>|</div\s*>|<br\s*/?>", re.IGNORECASE)
 _CREDIT_RE: Final = re.compile(r"Credit Line:\s*([^.]+)")
 _CONTAINERS: Final = {"video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm", "video/mpeg": "mpg"}
@@ -171,24 +168,23 @@ def _statements(value: list[str] | str | None) -> list[str]:
     return [text for entry in entries for part in _PARAGRAPH_END_RE.split(entry) if (text := licenses.strip_html(part))]
 
 
-def _is_determination(text: str) -> bool:
-    return _NKR_RE.fullmatch(text) is not None and _LIMIT_RE.search(text) is None
+def _normal_form(text: str) -> str:
+    return " ".join(text.split()).removesuffix(".").rstrip().casefold()
 
 
-def _is_neutral(text: str) -> bool:
-    if _COPYRIGHT_LINK_RE.fullmatch(text):
-        return True
-    return _NEUTRAL_RIGHTS_RE.fullmatch(text) is not None and _LIMIT_RE.search(text) is None
+_DETERMINATION_FORMS: Final = frozenset(map(_normal_form, _DETERMINATIONS))
+_ACCEPTED_FORMS: Final = _DETERMINATION_FORMS | frozenset(map(_normal_form, _NEUTRAL_RIGHTS))
 
 
 def no_known_restrictions(advisory: list[str], rights: list[str]) -> bool:
     """Whether the item's whole rights text amounts to "no known restrictions".
 
-    Every advisory must be the determination itself, and every rights paragraph must be the determination or recorded
-    neutral boilerplate. One qualified, contradictory or unrecognised paragraph makes the licence unknown.
+    Every advisory must be a recorded determination, and every rights paragraph a recorded determination or recorded
+    boilerplate. One qualified, contradictory or unrecorded paragraph makes the licence unknown.
     """
-    determined = any(_is_determination(text) for text in (*advisory, *rights))
-    return determined and all(map(_is_determination, advisory)) and all(_is_determination(text) or _is_neutral(text) for text in rights)
+    advisories, paragraphs = set(map(_normal_form, advisory)), set(map(_normal_form, rights))
+    determined = bool((advisories | paragraphs) & _DETERMINATION_FORMS)
+    return determined and advisories <= _DETERMINATION_FORMS and paragraphs <= _ACCEPTED_FORMS
 
 
 def _single_duration(resources: list[_Resource]) -> float | None:
