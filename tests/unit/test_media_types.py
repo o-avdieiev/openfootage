@@ -195,20 +195,65 @@ def test_dedupe_never_merges_across_media_types() -> None:
     assert duplicates == []
 
 
-def test_dedupe_images_by_title_and_aspect() -> None:
-    commons = clip("a", source="commons", title="The Starry Night", width=2000, height=1584)
-    openverse = clip("b", source="openverse", title="the starry  night", width=1000, height=792, confidence=Confidence.UPLOADER_ASSERTED)
-    other_crop = clip("c", source="openverse", title="The Starry Night", width=1000, height=1000)
-    kept, duplicates = R.dedupe(visible(openverse, commons, other_crop))
+def image(clip_id: str, source: str, page_url: str, **size: int) -> Clip:
+    return clip(clip_id, source=source, width=size.get("width"), height=size.get("height")).model_copy(update={"page_url": page_url})
+
+
+def test_dedupe_never_merges_images_on_title_and_aspect_ratio() -> None:
+    photos = [
+        clip("a", source="unsplash", title="Kyiv", width=3000, height=2000),
+        clip("b", source="pexels", title="Kyiv", width=6000, height=4000),
+        clip("c", source="unsplash", title="Kyiv", width=3000, height=2000),
+    ]
+    kept, duplicates = R.dedupe(visible(*photos))
+    assert (len(kept), duplicates) == (3, [])
+
+
+@pytest.mark.parametrize(
+    ("url", "other"),
+    [
+        ("https://commons.wikimedia.org/wiki/File:Starry_Night.jpg", "http://commons.wikimedia.org/wiki/File:Starry%20Night.jpg"),
+        ("https://www.clevelandart.org/art/1958.31", "https://clevelandart.org/art/1958.31/#image"),
+        ("https://museum.example/work?id=7", "https://MUSEUM.example/work?id=7"),
+    ],
+)
+def test_dedupe_images_on_the_same_landing_page(url: str, other: str) -> None:
+    kept, duplicates = R.dedupe(
+        visible(image("a", "museum", url, width=2000, height=1584), image("b", "index", other, width=1000, height=792))
+    )
+    assert [c.clip.clip_id for c in kept] == ["a"]
     assert [c.clip.clip_id for c in duplicates] == ["b"]
-    assert {c.clip.clip_id for c in kept} == {"a", "c"}
 
 
-def test_dedupe_never_merges_images_without_dimensions() -> None:
-    kept, duplicates = R.dedupe(visible(clip("a"), clip("b")))
-    assert len(kept) == 2
-    assert duplicates == []
-    assert R.dedupe_key(clip("a")) is None
+@pytest.mark.parametrize(
+    "clips",
+    [
+        # another crop
+        [("a", "museum", "https://m.example/1", 2000, 1584), ("b", "index", "https://m.example/1", 1000, 1000)],
+        # another query string is another item
+        [("a", "museum", "https://m.example/w?id=1", 100, 100), ("b", "index", "https://m.example/w?id=2", 100, 100)],
+        # one source, two ids: two photos of one object
+        [("a", "museum", "https://m.example/1", 100, 100), ("b", "museum", "https://m.example/1", 100, 100)],
+        # a page that lists several photos in one source identifies none of them
+        [
+            ("a", "museum", "https://m.example/1", 100, 100),
+            ("b", "index", "https://m.example/1", 100, 100),
+            ("c", "index", "https://m.example/1", 100, 100),
+        ],
+        # a site root or a malformed URL identifies nothing
+        [("a", "museum", "https://m.example/", 100, 100), ("b", "index", "https://m.example/", 100, 100)],
+        [("a", "museum", "https://[m.example/1", 100, 100), ("b", "index", "https://[m.example/1", 100, 100)],
+    ],
+)
+def test_dedupe_keeps_images_without_a_shared_identity(clips: list[tuple[str, str, str, int, int]]) -> None:
+    photos = [image(clip_id, source, url, width=width, height=height) for clip_id, source, url, width, height in clips]
+    kept, duplicates = R.dedupe(visible(*photos))
+    assert (len(kept), duplicates) == (len(clips), [])
+
+
+def test_dedupe_same_source_id() -> None:
+    kept, duplicates = R.dedupe(visible(clip("a"), clip("a")))
+    assert (len(kept), len(duplicates)) == (1, 1)
 
 
 def test_video_dedupe_unchanged() -> None:

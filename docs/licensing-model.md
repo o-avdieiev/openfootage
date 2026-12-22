@@ -4,7 +4,7 @@ openfootage turns each archive's rights information into one `License` model. Th
 
 > **Not legal advice.** These rules are conservative and documented, but they only describe what an archive states. Verify the license on the source page before you use a clip.
 
-**Media types.** Licences are per item for still images exactly as for video: the same ids, bases, confidence levels, caveats and rules apply to both, and a provider that serves both maps them with the same code. Dedupe never merges a video with an image; between two copies of the same image the higher confidence survives, so a reviewed per-item licence beats an aggregator's copy.
+**Media types.** Licences are per item for still images exactly as for video: the same ids, bases, confidence levels, caveats and rules apply to both, and a provider that serves both maps them with the same code. Dedupe never merges a video with an image; between two copies of the same image (same source and id, or the same landing page in two sources; a similar title is not enough) the higher confidence survives, so a reviewed per-item licence beats an aggregator's copy.
 
 ## The `License` model
 

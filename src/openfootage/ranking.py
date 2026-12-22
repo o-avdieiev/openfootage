@@ -3,17 +3,21 @@
 import math
 import re
 import unicodedata
-from collections import Counter
-from collections.abc import Sequence
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Final
+from urllib.parse import unquote
 
+from openfootage.http import split_url
 from openfootage.models import Caveat, Clip, FilterName, License, LicenseSummary, MediaType, Orientation, SearchHit, SearchQuery
 
 RRF_K: Final = 60
 TITLE_MAX: Final = 120
 DUPLICATE_TOLERANCE_S: Final = 1.0
+# Relative; covers the rounding of a scaled-down frame.
+ASPECT_TOLERANCE: Final = 0.01
 # Aspect ratios (width / height) inside this closed range count as square; above it landscape, below it portrait.
 SQUARE_RANGE: Final = (0.9, 1.1)
 _BM25_K1: Final = 1.5
@@ -108,26 +112,56 @@ def _normalise_title(title: str) -> str:
 
 
 def dedupe_key(clip: Clip) -> tuple[MediaType, str, float] | None:
-    """Media type, normalised title and a size measure; ``None`` when that measure is unknown (never merged).
+    """Media type, normalised title and rounded duration of a video; ``None`` for an image or an unknown duration.
 
-    Video: the rounded duration (durations within 1 s merge). Image: the aspect ratio rounded to two decimals.
+    Images have no such key: a title and an aspect ratio ("Kyiv", 3:2) are shared by many different photos.
     """
-    if clip.media_type is MediaType.VIDEO:
-        if clip.duration_s is None:
-            return None
-        return clip.media_type, _normalise_title(clip.title), round(clip.duration_s)
-    if not clip.width or not clip.height:
+    if clip.media_type is not MediaType.VIDEO or clip.duration_s is None:
         return None
-    return clip.media_type, _normalise_title(clip.title), round(clip.width / clip.height, 2)
+    return clip.media_type, _normalise_title(clip.title), round(clip.duration_s)
 
 
-def _same_item(kept: Clip, candidate: Clip) -> bool:
-    key, other = dedupe_key(candidate), dedupe_key(kept)
-    if key is None or other is None or key[:2] != other[:2]:
+def page_identity(clip: Clip) -> str | None:
+    """The clip's landing page without its scheme, ``www.``, fragment, trailing slash or percent-encoding.
+
+    On a file repository this is the canonical file name. ``None`` for a site root or an unparseable URL.
+    """
+    parts = split_url(clip.page_url)
+    path = unquote(parts.path).replace(" ", "_").rstrip("/")
+    if not parts.netloc or not (path or parts.query):
+        return None
+    return f"{parts.netloc.lower().removeprefix('www.')}{path}?{parts.query}"
+
+
+def _ambiguous_pages(clips: Iterable[Clip]) -> frozenset[str]:
+    """Landing pages that one source gives for several images; such a page does not identify an image."""
+    ids: defaultdict[tuple[str, str], set[str]] = defaultdict(set)
+    for clip in clips:
+        page = page_identity(clip) if clip.media_type is MediaType.IMAGE else None
+        if page is not None:
+            ids[clip.source, page].add(clip.clip_id)
+    return frozenset(page for (_source, page), clip_ids in ids.items() if len(clip_ids) > 1)
+
+
+def _same_shape(a: Clip, b: Clip) -> bool:
+    """False only when both frame sizes are known and their aspect ratios differ (another crop)."""
+    if not (a.width and a.height and b.width and b.height):
+        return True
+    return math.isclose(a.width / a.height, b.width / b.height, rel_tol=ASPECT_TOLERANCE)
+
+
+def _same_item(kept: Clip, candidate: Clip, ambiguous: frozenset[str]) -> bool:
+    if kept.media_type is not candidate.media_type:
         return False
-    if candidate.media_type is MediaType.VIDEO:
-        return abs((kept.duration_s or 0.0) - (candidate.duration_s or 0.0)) <= DUPLICATE_TOLERANCE_S
-    return key == other
+    if candidate.media_type is MediaType.IMAGE:
+        if kept.source == candidate.source:
+            return kept.clip_id == candidate.clip_id
+        page = page_identity(candidate)
+        return page is not None and page not in ambiguous and page == page_identity(kept) and _same_shape(kept, candidate)
+    key, other = dedupe_key(candidate), dedupe_key(kept)
+    if key is None or other is None or key[1] != other[1]:
+        return False
+    return abs((kept.duration_s or 0.0) - (candidate.duration_s or 0.0)) <= DUPLICATE_TOLERANCE_S
 
 
 def _keep_order(c: Candidate) -> tuple[int, int, str, str]:
@@ -137,15 +171,17 @@ def _keep_order(c: Candidate) -> tuple[int, int, str, str]:
 def dedupe(candidates: Sequence[Candidate]) -> tuple[list[Candidate], list[Candidate]]:
     """Merge visible duplicates of the same media type. Returns ``(kept, duplicates)``.
 
-    Videos: same normalised title, durations within 1 s. Images: same normalised title and aspect ratio.
+    Videos: same normalised title, durations within 1 s. Images need an identity: the same source and id, or two sources
+    that give the same landing page (and no other crop).
 
     Only visible candidates take part, so a hidden duplicate can never displace a visible one. The survivor has the
     higher license confidence, then the lower provider rank, then the smaller ``(source, clip_id)``.
     """
+    ambiguous = _ambiguous_pages(c.clip for c in candidates)
     survivors: list[Candidate] = []
     duplicates: list[Candidate] = []
     for candidate in sorted((c for c in candidates if c.verdict is Verdict.VISIBLE), key=_keep_order):
-        is_duplicate = any(_same_item(kept.clip, candidate.clip) for kept in survivors)
+        is_duplicate = any(_same_item(kept.clip, candidate.clip, ambiguous) for kept in survivors)
         (duplicates if is_duplicate else survivors).append(candidate)
     dropped = {id(c) for c in duplicates}
     return [c for c in candidates if id(c) not in dropped], [c for c in candidates if id(c) in dropped]
