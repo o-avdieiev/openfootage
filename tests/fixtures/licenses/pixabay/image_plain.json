@@ -1,0 +1,50 @@
+{
+  "note": "recorded: search_lighthouse_images.json, first hit (image lane)",
+  "media_type": "image",
+  "input": {
+    "id": 2372461,
+    "pageURL": "https://pixabay.com/photos/lighthouse-sea-sunset-evening-2372461/",
+    "type": "photo",
+    "tags": "lighthouse, sea, ocean, sunset, dusk, twilight, horizon, coast, shore, rocky, beacon, tower, seascape, wave, water, sky, cloud, silhouette, evening, landscape",
+    "previewURL": "https://cdn.pixabay.com/photo/2017/06/04/23/17/lighthouse-2372461_150.jpg",
+    "previewWidth": 150,
+    "previewHeight": 96,
+    "webformatURL": "https://pixabay.com/get/g3e7d43b320876d2d78b8ec52e862fa4d48bfe64d513d463ae3299fd6ff0d7ebf3f8b0808886e484d1b37c44e27035fcf44ef24199ae43edc50d45b37372df714_640.jpg",
+    "webformatWidth": 640,
+    "webformatHeight": 410,
+    "largeImageURL": "https://pixabay.com/get/g4c644025ab13f335e21e30d5cdcfa36fae82f4a0902b377f446b062618edade4e94551a1617f1bcc11ceba8b50e9ed92e5f789272ba4d0f144b8a100f28a77cb_1280.jpg",
+    "imageWidth": 3500,
+    "imageHeight": 2246,
+    "imageSize": 1432805,
+    "user_id": 2707530,
+    "user": "PIRO4D",
+    "noAiTraining": false,
+    "isAiGenerated": false,
+    "isGRated": true,
+    "isLowQuality": false,
+    "userURL": "https://pixabay.com/users/2707530/",
+    "name": "lighthouse, sea, ocean",
+    "heading": "Lighthouse at sunset by the sea photo",
+    "description": "Lighthouse at sunset by a rocky shore and calm sea."
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-pixabay-content-license",
+    "url": "https://pixabay.com/service/license-summary/",
+    "version": null,
+    "basis": "platform-license",
+    "confidence": "source-default",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [
+      "no_endorsement",
+      "publicity_likeness",
+      "trademark_insignia"
+    ],
+    "attribution_text": "\"Lighthouse at sunset by the sea\" — courtesy PIRO4D, via Pixabay (Pixabay Content License). Source: https://pixabay.com/photos/lighthouse-sea-sunset-evening-2372461/",
+    "alternatives": [],
+    "source_statement": "Pixabay Content License: free commercial use; no standalone redistribution or sale, no trademark use on goods, no deceptive or offensive use of depicted people."
+  }
+}

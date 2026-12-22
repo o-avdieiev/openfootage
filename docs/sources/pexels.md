@@ -1,6 +1,6 @@
 # Pexels (`pexels`)
 
-Status: implemented (v0.2), **unverified against the live API**. Needs a free API key in
+Status: implemented (videos v0.2, photos v0.3), **unverified against the live API**. Media types: `video`, `image`. Needs a free API key in
 `OPENFOOTAGE_PEXELS_API_KEY`; without it the source is disabled (`missing API key: set OPENFOOTAGE_PEXELS_API_KEY`).
 
 > **New Pexels API keys are currently paused.** As of 2026-12-19 the key request page says new API key issuance is
@@ -52,6 +52,35 @@ Media are under the Pexels License (<https://www.pexels.com/license/>).
   the first `video_pictures[].picture` (HTTPS only); `creator` = `user.name`. No description or date.
 - A record without a positive numeric id becomes an unusable placeholder clip (never dropped).
 
+## Photo search mapping (v0.3)
+
+Built from the documentation ("Search for Photos", "Get a Photo", the Photo resource) with synthetic fixtures
+(`search_photos.json`, `photo.json`); same key, header, politeness bucket, paging and exhaustion rules as videos.
+
+- `GET https://api.pexels.com/v1/search?query=<query>&page=<n>&per_page=<size>[&orientation=…][&size=…]`
+  (page size ≤ 80). A body without a `photos` list is an error.
+- `orientation` is sent as is (`landscape`, `portrait`, `square` are Pexels' own values). `min_width` is a hint for
+  the `size` minimum (megapixels): ≥ 6000 → `large` (24 MP), ≥ 4000 → `medium` (12 MP), ≥ 2400 → `small` (4 MP);
+  the service still checks every hit's width. Video searches send neither.
+- Clip: `clip_id` = `photo-<id>` (video ids stay bare digits; the prefix tells `details` which endpoint to ask);
+  `media_type` `image`; `duration_s` null; `title` = `alt`, else the `url` slug (`/photo/<slug>-<id>/`), else
+  `Pexels photo <id>`; `page_url` = `url` on `https://www.pexels.com/`, else `https://www.pexels.com/photo/<id>/`;
+  `width`/`height` = the original's; `thumbnail_url` = `src.medium`; `creator` = `photographer`. No date.
+- A photo without a usable rendition is a clip with `unusable_reason` "no downloadable rendition".
+
+## Photo details and renditions (v0.3)
+
+- `GET https://api.pexels.com/v1/photos/<id>`. HTTP 404 → `clip_not_found`; 401/403 → `api_key_rejected`.
+- Renditions from `src`: `original` (the upload, the photo's width/height), `large2x` (fits 1880×1300), `large`
+  (fits 940×650), `medium` (350 px tall). Frames of resized renditions are computed from the documented imgix
+  parameters, never upscaled **[verify with key: imgix `fit` default]**. `small`, `portrait`, `landscape` and `tiny`
+  (crops or thumbnails) are not offered.
+- Container from each URL's extension (`.jpeg`/`.jpg` → `jpg`, `.png` → `png`); other formats, non-HTTPS URLs and any
+  host other than exactly `images.pexels.com` are skipped **[verify with key: host]**. No byte sizes.
+- Licence exactly as for videos (Pexels License, same caveats and statement); credit form "Photo by <name> on
+  Pexels" is covered by `creator` and the courtesy `attribution_text`. Goldens `photo_plain`, `photo_no_alt`
+  (synthetic).
+
 ## Details and renditions
 
 - `GET https://api.pexels.com/v1/videos/videos/<id>` (the documented path repeats `videos`). HTTP 404 →
@@ -78,5 +107,6 @@ Media are under the Pexels License (<https://www.pexels.com/license/>).
 ## Open verification items
 
 All **[verify with key]** items above: API path, error status codes and bodies for a bad key, the deep-paging
-behaviour, `size` on portrait videos, and the download hosts. Fixtures in `tests/fixtures/pexels/` are synthetic
+behaviour, `size` on portrait videos, the download hosts, and for photos the `/v1/search` and `/v1/photos/<id>`
+paths, the `images.pexels.com` host and the computed rendition frames. Fixtures in `tests/fixtures/pexels/` are synthetic
 until then; `tests/live/test_live_pexels.py` skips without a key.

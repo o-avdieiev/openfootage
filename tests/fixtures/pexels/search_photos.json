@@ -1,0 +1,74 @@
+{
+  "total_results": 8000,
+  "page": 1,
+  "per_page": 3,
+  "photos": [
+    {
+      "id": 2014422,
+      "width": 3024,
+      "height": 3024,
+      "url": "https://www.pexels.com/photo/brown-rocks-during-golden-hour-2014422/",
+      "photographer": "Joey Farina",
+      "photographer_url": "https://www.pexels.com/@joey",
+      "photographer_id": 680589,
+      "avg_color": "#978E82",
+      "src": {
+        "original": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg",
+        "large2x": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "large": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&h=650&w=940",
+        "medium": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&h=350",
+        "small": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&h=130",
+        "portrait": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=1200&w=800",
+        "landscape": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200",
+        "tiny": "https://images.pexels.com/photos/2014422/pexels-photo-2014422.jpeg?auto=compress&cs=tinysrgb&dpr=1&fit=crop&h=200&w=280"
+      },
+      "liked": false,
+      "alt": "Brown Rocks During Golden Hour"
+    },
+    {
+      "id": 1323550,
+      "width": 6000,
+      "height": 4000,
+      "url": "https://www.pexels.com/photo/lighthouse-on-a-cliff-1323550/",
+      "photographer": "Pixabay",
+      "photographer_url": "https://www.pexels.com/@pixabay",
+      "photographer_id": 2659,
+      "avg_color": "#5C6E7A",
+      "src": {
+        "original": "https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg",
+        "large2x": "https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "large": "https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg?auto=compress&cs=tinysrgb&h=650&w=940",
+        "medium": "https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg?auto=compress&cs=tinysrgb&h=350",
+        "small": "https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg?auto=compress&cs=tinysrgb&h=130",
+        "portrait": "https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=1200&w=800",
+        "landscape": "https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200",
+        "tiny": "https://images.pexels.com/photos/1323550/pexels-photo-1323550.jpeg?auto=compress&cs=tinysrgb&dpr=1&fit=crop&h=200&w=280"
+      },
+      "liked": false,
+      "alt": ""
+    },
+    {
+      "id": 3408744,
+      "width": 2400,
+      "height": 3600,
+      "url": "https://www.pexels.com/photo/3408744/",
+      "photographer": "Eberhard Grossgasteiger",
+      "photographer_url": "https://www.pexels.com/@eberhardgross",
+      "photographer_id": 121938,
+      "avg_color": "#3E4A3F",
+      "src": {
+        "original": "https://images.pexels.com/photos/3408744/pexels-photo-3408744.png",
+        "large2x": "https://images.pexels.com/photos/3408744/pexels-photo-3408744.png?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "large": "https://images.pexels.com/photos/3408744/pexels-photo-3408744.png?auto=compress&cs=tinysrgb&h=650&w=940",
+        "medium": "https://images.pexels.com/photos/3408744/pexels-photo-3408744.png?auto=compress&cs=tinysrgb&h=350",
+        "small": "https://images.pexels.com/photos/3408744/pexels-photo-3408744.png?auto=compress&cs=tinysrgb&h=130",
+        "portrait": "https://images.pexels.com/photos/3408744/pexels-photo-3408744.png?auto=compress&cs=tinysrgb&fit=crop&h=1200&w=800",
+        "landscape": "https://images.pexels.com/photos/3408744/pexels-photo-3408744.png?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200",
+        "tiny": "https://images.pexels.com/photos/3408744/pexels-photo-3408744.png?auto=compress&cs=tinysrgb&dpr=1&fit=crop&h=200&w=280"
+      },
+      "liked": false,
+      "alt": null
+    }
+  ],
+  "next_page": "https://api.pexels.com/v1/search/?page=2&per_page=3&query=nature"
+}
