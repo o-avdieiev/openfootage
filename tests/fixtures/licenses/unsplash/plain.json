@@ -1,0 +1,54 @@
+{
+  "note": "synthetic: photo.json",
+  "input": {
+    "id": "Ab3dEf9GhIj",
+    "created_at": "2024-03-14T09:12:00Z",
+    "width": 6000,
+    "height": 4000,
+    "description": "Steam locomotive at the station",
+    "alt_description": null,
+    "user": {
+      "id": "uAb3dEf9GhIj",
+      "username": "janeexample",
+      "name": "Jane Example",
+      "links": {
+        "html": "https://unsplash.com/@janeexample"
+      }
+    },
+    "urls": {
+      "raw": "https://images.unsplash.com/photo-1700000000001-aaaaaaaaaaaa?ixid=M3w0MDAwMDB8MHwxfHNlYXJjaHwxfHx0ZXN0&ixlib=rb-4.0.3",
+      "full": "https://images.unsplash.com/photo-1700000000001-aaaaaaaaaaaa?ixid=M3w0MDAwMDB8MHwxfHNlYXJjaHwxfHx0ZXN0&ixlib=rb-4.0.3&fm=jpg&q=85",
+      "regular": "https://images.unsplash.com/photo-1700000000001-aaaaaaaaaaaa?ixid=M3w0MDAwMDB8MHwxfHNlYXJjaHwxfHx0ZXN0&ixlib=rb-4.0.3&fm=jpg&q=80&w=1080&fit=max",
+      "small": "https://images.unsplash.com/photo-1700000000001-aaaaaaaaaaaa?ixid=M3w0MDAwMDB8MHwxfHNlYXJjaHwxfHx0ZXN0&ixlib=rb-4.0.3&fm=jpg&q=80&w=400&fit=max",
+      "thumb": "https://images.unsplash.com/photo-1700000000001-aaaaaaaaaaaa?ixid=M3w0MDAwMDB8MHwxfHNlYXJjaHwxfHx0ZXN0&ixlib=rb-4.0.3&fm=jpg&q=80&w=200&fit=max"
+    },
+    "links": {
+      "self": "https://api.unsplash.com/photos/Ab3dEf9GhIj",
+      "html": "https://unsplash.com/photos/Ab3dEf9GhIj",
+      "download": "https://unsplash.com/photos/Ab3dEf9GhIj/download",
+      "download_location": "https://api.unsplash.com/photos/Ab3dEf9GhIj/download?ixid=M3w0MDAwMDB8MHwxfHNlYXJjaHwxfHx0ZXN0"
+    },
+    "premium": false,
+    "plus": false
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unsplash-license",
+    "url": "https://unsplash.com/license",
+    "version": null,
+    "basis": "platform-license",
+    "confidence": "source-default",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [
+      "no_endorsement",
+      "publicity_likeness",
+      "trademark_insignia"
+    ],
+    "attribution_text": "\"Steam locomotive at the station\" — photo by Jane Example on Unsplash (Unsplash License). Source: https://unsplash.com/photos/Ab3dEf9GhIj",
+    "alternatives": [],
+    "source_statement": "Unsplash License: free to use, commercial included; no sale without significant modification; no compiling to replicate a similar or competing service."
+  }
+}
