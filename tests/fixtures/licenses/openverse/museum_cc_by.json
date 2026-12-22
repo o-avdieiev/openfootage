@@ -1,0 +1,46 @@
+{
+  "note": "recorded: search_clock_museums.json first result (Brooklyn Museum, 2026-12-19), trimmed",
+  "input": {
+    "id": "2136eb9c-9097-4a1f-8714-dd9c74375a8f",
+    "title": "Clock",
+    "indexed_on": "2019-05-28T11:45:03.107587Z",
+    "foreign_landing_url": "https://www.brooklynmuseum.org/opencollection/objects/164772",
+    "url": "https://d1lfxha3ugu3d4.cloudfront.net/images/opencollection/objects/size4/2002.123_mark_bw.jpg",
+    "creator": "G. Grachev",
+    "creator_url": null,
+    "license": "by",
+    "license_version": "3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "provider": "brooklynmuseum",
+    "source": "brooklynmuseum",
+    "category": "digitized_artwork",
+    "filesize": null,
+    "filetype": "jpg",
+    "attribution": "\"Clock\" by G. Grachev is licensed under CC BY 3.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/3.0/.",
+    "mature": false,
+    "height": 1536,
+    "width": 1201,
+    "thumbnail": "https://api.openverse.org/v1/images/2136eb9c-9097-4a1f-8714-dd9c74375a8f/thumb/",
+    "detail_url": "https://api.openverse.org/v1/images/2136eb9c-9097-4a1f-8714-dd9c74375a8f/",
+    "related_url": "https://api.openverse.org/v1/images/2136eb9c-9097-4a1f-8714-dd9c74375a8f/related/",
+    "unstable__sensitivity": [
+      "sensitive_text"
+    ]
+  },
+  "expected": {
+    "id": "CC-BY-3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "version": "3.0",
+    "basis": "cc-license",
+    "confidence": "collection-default",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": true,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Clock\" by G. Grachev is licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Source: https://www.brooklynmuseum.org/opencollection/objects/164772",
+    "alternatives": [],
+    "source_statement": "\"Clock\" by G. Grachev is licensed under CC BY 3.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/3.0/."
+  }
+}

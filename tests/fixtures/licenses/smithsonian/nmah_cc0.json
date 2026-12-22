@@ -1,0 +1,155 @@
+{
+  "note": "recorded: search_locomotive.json row 1 (NMAH, 2026-12-19, DEMO_KEY), trimmed",
+  "input": {
+    "id": "ld1-1643399486815-1643399504077-0",
+    "title": "Cumberland Valley Railroad Steam Locomotive, <I>Pioneer</I>",
+    "unitCode": "NMAH",
+    "type": "edanmdm",
+    "url": "edanmdm:nmah_875724",
+    "content": {
+      "freetext": {
+        "date": [
+          {
+            "label": "date made",
+            "content": "1851"
+          },
+          {
+            "label": "date made",
+            "content": "ca. 1851"
+          },
+          {
+            "label": "used date",
+            "content": "1851-1948"
+          }
+        ],
+        "name": [
+          {
+            "label": "maker",
+            "content": "Seth Wilmarth"
+          },
+          {
+            "label": "maker",
+            "content": "Union Works"
+          }
+        ],
+        "notes": [
+          {
+            "label": "Description",
+            "content": "The <I>Pioneer</I> is a steam locomotive made in 1851 by Seth Wilmarth, owner of a large machine shop in Boston who made few locomotives. <I>Pioneer</I> is a..."
+          },
+          {
+            "label": "Description",
+            "content": "<I>Pioneer</I> served the Cumberland Valley RR, connecting Harrisburg, Pa. with Hagerstown, Md. and Winchester, Va. The locomotive was designed specifically..."
+          }
+        ],
+        "creditLine": [
+          {
+            "label": "Credit Line",
+            "content": "The Pennsylvania Railroad Company"
+          }
+        ],
+        "dataSource": [
+          {
+            "label": "Data Source",
+            "content": "National Museum of American History"
+          }
+        ]
+      },
+      "descriptiveNonRepeating": {
+        "guid": "https://n2t.net/ark:/65665/ng49ca746a6-f469-704b-e053-15f76fa0b4fa",
+        "title": {
+          "label": "Title",
+          "content": "Cumberland Valley Railroad Steam Locomotive, <I>Pioneer</I>"
+        },
+        "record_ID": "nmah_875724",
+        "unit_code": "NMAH",
+        "data_source": "National Museum of American History",
+        "online_media": {
+          "media": [
+            {
+              "id": "media:NMAH-MAH-63352",
+              "type": "Images",
+              "idsId": "NMAH-MAH-63352",
+              "usage": {
+                "access": "CC0"
+              },
+              "width": 2880,
+              "height": 2290,
+              "caption": "Pioneer",
+              "content": "https://ids.si.edu/ids/deliveryService?id=NMAH-MAH-63352",
+              "maxsize": 0,
+              "thumbnail": "https://ids.si.edu/ids/deliveryService?id=NMAH-MAH-63352&max=150",
+              "resources": [
+                {
+                  "label": "High-resolution JPEG",
+                  "url": "https://ids.si.edu/ids/download?id=NMAH-MAH-63352.jpg",
+                  "width": 3012,
+                  "height": 2395,
+                  "dimensions": "3012x2395"
+                },
+                {
+                  "label": "Screen Image",
+                  "url": "https://ids.si.edu/ids/download?id=NMAH-MAH-63352_screen"
+                },
+                {
+                  "label": "Thumbnail Image",
+                  "url": "https://ids.si.edu/ids/download?id=NMAH-MAH-63352_thumb"
+                }
+              ]
+            },
+            {
+              "id": "media:NMAH-MAH-63344-C",
+              "type": "Images",
+              "idsId": "NMAH-MAH-63344-C",
+              "usage": {
+                "access": "CC0"
+              },
+              "width": 2328,
+              "height": 2880,
+              "content": "https://ids.si.edu/ids/deliveryService?id=NMAH-MAH-63344-C",
+              "maxsize": 0,
+              "thumbnail": "https://ids.si.edu/ids/deliveryService?id=NMAH-MAH-63344-C&max=150",
+              "resources": [
+                {
+                  "label": "High-resolution JPEG",
+                  "url": "https://ids.si.edu/ids/download?id=NMAH-MAH-63344-C.jpg",
+                  "width": 2415,
+                  "height": 2987,
+                  "dimensions": "2415x2987"
+                },
+                {
+                  "label": "Screen Image",
+                  "url": "https://ids.si.edu/ids/download?id=NMAH-MAH-63344-C_screen"
+                },
+                {
+                  "label": "Thumbnail Image",
+                  "url": "https://ids.si.edu/ids/download?id=NMAH-MAH-63344-C_thumb"
+                }
+              ]
+            }
+          ],
+          "mediaCount": 2
+        },
+        "metadata_usage": {
+          "access": "CC0"
+        }
+      }
+    }
+  },
+  "expected": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "version": "1.0",
+    "basis": "cc0",
+    "confidence": "explicit-per-item",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Cumberland Valley Railroad Steam Locomotive, Pioneer\" — courtesy National Museum of American History, via Smithsonian Open Access (CC0 1.0). Source: https://collections.si.edu/search/detail/edanmdm:nmah_875724",
+    "alternatives": [],
+    "source_statement": "Credit line: The Pennsylvania Railroad Company"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "note": "recorded: search_locomotive.json row 3 (Cooper Hewitt, objectRights CC0, record_link), trimmed",
+  "input": {
+    "id": "ld1-1643399887910-1643399945332-0",
+    "title": "Steam Locomotive",
+    "unitCode": "CHNDM",
+    "type": "edanmdm",
+    "url": "edanmdm:chndm_1975-31-1-a_b",
+    "content": {
+      "freetext": {
+        "date": [
+          {
+            "label": "Date",
+            "content": "ca. 1835"
+          }
+        ],
+        "notes": [
+          {
+            "label": "Catalogue Status",
+            "content": "Research in Progress"
+          },
+          {
+            "label": "Description",
+            "content": "a) Bandbox, covered with scenic wallpaper called \"Steam Locomotive\". Blue background, with dark green trees, hills, buildings, a couple (lady with parasol) a..."
+          }
+        ],
+        "creditLine": [
+          {
+            "label": "Credit Line",
+            "content": "Gift of Mrs. H.P. Davison"
+          }
+        ],
+        "dataSource": [
+          {
+            "label": "Data Source",
+            "content": "Cooper Hewitt, Smithsonian Design Museum"
+          }
+        ],
+        "objectRights": [
+          {
+            "label": "Restrictions & Rights",
+            "content": "CC0"
+          }
+        ]
+      },
+      "descriptiveNonRepeating": {
+        "guid": "http://n2t.net/ark:/65665/kq4cb988f8d-7a52-42b1-9a49-8603d63f2e45",
+        "title": {
+          "label": "Title",
+          "content": "Steam Locomotive"
+        },
+        "record_ID": "chndm_1975-31-1-a_b",
+        "unit_code": "CHNDM",
+        "data_source": "Cooper Hewitt, Smithsonian Design Museum",
+        "record_link": "https://collection.cooperhewitt.org/view/objects/asitem/id/154926",
+        "online_media": {
+          "media": [
+            {
+              "id": "media:CHSDM-09593E1863632-000001",
+              "type": "Images",
+              "idsId": "CHSDM-09593E1863632-000001",
+              "usage": {
+                "access": "CC0"
+              },
+              "width": 4800,
+              "height": 4294,
+              "content": "https://ids.si.edu/ids/deliveryService?id=CHSDM-09593E1863632-000001",
+              "maxsize": 0,
+              "thumbnail": "https://ids.si.edu/ids/deliveryService?id=CHSDM-09593E1863632-000001",
+              "resources": [
+                {
+                  "label": "High-resolution JPEG",
+                  "url": "https://ids.si.edu/ids/download?id=CHSDM-09593E1863632-000001.jpg",
+                  "width": 4894,
+                  "height": 4378,
+                  "dimensions": "4894x4378"
+                },
+                {
+                  "label": "Screen Image",
+                  "url": "https://ids.si.edu/ids/download?id=CHSDM-09593E1863632-000001_screen"
+                },
+                {
+                  "label": "Thumbnail Image",
+                  "url": "https://ids.si.edu/ids/download?id=CHSDM-09593E1863632-000001_thumb"
+                }
+              ]
+            },
+            {
+              "id": "media:CHSDM-CHP8260",
+              "type": "Images",
+              "idsId": "CHSDM-CHP8260",
+              "usage": {
+                "access": "CC0"
+              },
+              "width": 2880,
+              "height": 2509,
+              "content": "https://ids.si.edu/ids/deliveryService?id=CHSDM-CHP8260",
+              "maxsize": 3000,
+              "thumbnail": "https://ids.si.edu/ids/deliveryService?id=CHSDM-CHP8260",
+              "resources": [
+                {
+                  "label": "High-resolution JPEG",
+                  "url": "https://ids.si.edu/ids/download?id=CHSDM-CHP8260.jpg",
+                  "width": 3000,
+                  "height": 2614,
+                  "dimensions": "3000x2614"
+                },
+                {
+                  "label": "Screen Image",
+                  "url": "https://ids.si.edu/ids/download?id=CHSDM-CHP8260_screen"
+                },
+                {
+                  "label": "Thumbnail Image",
+                  "url": "https://ids.si.edu/ids/download?id=CHSDM-CHP8260_thumb"
+                }
+              ]
+            }
+          ],
+          "mediaCount": 2
+        },
+        "metadata_usage": {
+          "access": "CC0"
+        }
+      }
+    }
+  },
+  "expected": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "version": "1.0",
+    "basis": "cc0",
+    "confidence": "explicit-per-item",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"Steam Locomotive\" — courtesy Cooper Hewitt, Smithsonian Design Museum, via Smithsonian Open Access (CC0 1.0). Source: https://collection.cooperhewitt.org/view/objects/asitem/id/154926",
+    "alternatives": [],
+    "source_statement": "Credit line: Gift of Mrs. H.P. Davison"
+  }
+}

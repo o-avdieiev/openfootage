@@ -1,0 +1,184 @@
+{
+ "status": 200,
+ "responseCode": 1,
+ "response": {
+  "id": "ld1-1643399486815-1643399503405-0",
+  "title": "Steam Locomotive, <I>John Bull</I>",
+  "unitCode": "NMAH",
+  "type": "edanmdm",
+  "url": "edanmdm:nmah_841968",
+  "content": {
+   "freetext": {
+    "date": [
+     {
+      "label": "Date made",
+      "content": "1831"
+     }
+    ],
+    "name": [
+     {
+      "label": "user",
+      "content": "Camden and Amboy Railroad"
+     },
+     {
+      "label": "user",
+      "content": "Stevens, Robert"
+     },
+     {
+      "label": "assembled by",
+      "content": "Dripps, Isaac"
+     },
+     {
+      "label": "maker",
+      "content": "Robert Stephenson and Company"
+     }
+    ],
+    "notes": [
+     {
+      "label": "Description",
+      "content": "Knowing the best locomotives were made in England, Robert Stevens ordered one from Robert Stevenson & Company of New Castle for the Camden and Amboy Railroad..."
+     },
+     {
+      "label": "Description",
+      "content": "The locomotive was built as a standard 0-4-0 Planet class. Never seeing a locomotive before, Isaac Dripps, a young steamboat mechanic, assembled the engine f..."
+     }
+    ],
+    "creditLine": [
+     {
+      "label": "Credit Line",
+      "content": "Pennsylvania Railroad Co."
+     }
+    ],
+    "dataSource": [
+     {
+      "label": "Data Source",
+      "content": "National Museum of American History"
+     }
+    ]
+   },
+   "descriptiveNonRepeating": {
+    "guid": "https://n2t.net/ark:/65665/ng49ca746b3-4fa3-704b-e053-15f76fa0b4fa",
+    "title": {
+     "label": "Title",
+     "content": "Steam Locomotive, <I>John Bull</I>"
+    },
+    "record_ID": "nmah_841968",
+    "unit_code": "NMAH",
+    "data_source": "National Museum of American History",
+    "online_media": {
+     "media": [
+      {
+       "id": "media:NMAH-ET2013-16571",
+       "type": "Images",
+       "idsId": "NMAH-ET2013-16571",
+       "usage": {
+        "access": "CC0"
+       },
+       "width": 7680,
+       "height": 5589,
+       "content": "https://ids.si.edu/ids/deliveryService?id=NMAH-ET2013-16571",
+       "maxsize": 0,
+       "thumbnail": "https://ids.si.edu/ids/deliveryService?id=NMAH-ET2013-16571&max=150",
+       "resources": [
+        {
+         "label": "High-resolution TIFF",
+         "url": "https://ids.si.edu/ids/download?id=NMAH-ET2013-16571.tif",
+         "width": 3000,
+         "height": 2183,
+         "dimensions": "3000x2183"
+        },
+        {
+         "label": "High-resolution JPEG",
+         "url": "https://ids.si.edu/ids/download?id=NMAH-ET2013-16571.jpg",
+         "width": 7920,
+         "height": 5764,
+         "dimensions": "7920x5764"
+        },
+        {
+         "label": "Screen Image",
+         "url": "https://ids.si.edu/ids/download?id=NMAH-ET2013-16571_screen"
+        },
+        {
+         "label": "Thumbnail Image",
+         "url": "https://ids.si.edu/ids/download?id=NMAH-ET2013-16571_thumb"
+        }
+       ]
+      },
+      {
+       "id": "media:NMAH-86-9636",
+       "type": "Images",
+       "idsId": "NMAH-86-9636",
+       "usage": {
+        "access": "CC0"
+       },
+       "width": 960,
+       "height": 760,
+       "caption": "Locomotive, John Bull",
+       "content": "https://ids.si.edu/ids/deliveryService?id=NMAH-86-9636",
+       "maxsize": 0,
+       "thumbnail": "https://ids.si.edu/ids/deliveryService?id=NMAH-86-9636&max=150",
+       "resources": [
+        {
+         "label": "High-resolution JPEG",
+         "url": "https://ids.si.edu/ids/download?id=NMAH-86-9636.jpg",
+         "width": 970,
+         "height": 768,
+         "dimensions": "970x768"
+        },
+        {
+         "label": "Screen Image",
+         "url": "https://ids.si.edu/ids/download?id=NMAH-86-9636_screen"
+        },
+        {
+         "label": "Thumbnail Image",
+         "url": "https://ids.si.edu/ids/download?id=NMAH-86-9636_thumb"
+        }
+       ]
+      },
+      {
+       "id": "media:NMAH-ET2013-16629",
+       "type": "Images",
+       "idsId": "NMAH-ET2013-16629",
+       "usage": {
+        "access": "CC0"
+       },
+       "width": 8000,
+       "height": 5807,
+       "content": "https://ids.si.edu/ids/deliveryService?id=NMAH-ET2013-16629",
+       "maxsize": 0,
+       "thumbnail": "https://ids.si.edu/ids/deliveryService?id=NMAH-ET2013-16629&max=150",
+       "resources": [
+        {
+         "label": "High-resolution TIFF",
+         "url": "https://ids.si.edu/ids/download?id=NMAH-ET2013-16629.tif",
+         "width": 3000,
+         "height": 2178,
+         "dimensions": "3000x2178"
+        },
+        {
+         "label": "High-resolution JPEG",
+         "url": "https://ids.si.edu/ids/download?id=NMAH-ET2013-16629.jpg",
+         "width": 8049,
+         "height": 5843,
+         "dimensions": "8049x5843"
+        },
+        {
+         "label": "Screen Image",
+         "url": "https://ids.si.edu/ids/download?id=NMAH-ET2013-16629_screen"
+        },
+        {
+         "label": "Thumbnail Image",
+         "url": "https://ids.si.edu/ids/download?id=NMAH-ET2013-16629_thumb"
+        }
+       ]
+      }
+     ],
+     "mediaCount": 3
+    },
+    "metadata_usage": {
+     "access": "CC0"
+    }
+   }
+  }
+ }
+}
