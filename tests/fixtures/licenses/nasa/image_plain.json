@@ -1,0 +1,78 @@
+{
+  "note": "recorded: /search?q=apollo 11&media_type=image, JSC photo without credits (keywords and album dropped)",
+  "input": {
+    "href": "https://images-assets.nasa.gov/image/jsc2007e034221/collection.json",
+    "data": [
+      {
+        "center": "JSC",
+        "date_created": "1969-07-11T00:00:00Z",
+        "description": "Personnel atop the 402-ft. Mobile Service Structure look back at the Apollo 11 spacecraft as the tower is moved away during a Countdown Demonstration Test. Photo filed 11 July 1969. ",
+        "media_type": "image",
+        "nasa_id": "jsc2007e034221",
+        "title": "Apollo 11 spacecraft pre-launch"
+      }
+    ],
+    "links": [
+      {
+        "href": "https://images-assets.nasa.gov/image/jsc2007e034221/jsc2007e034221~medium.jpg",
+        "rel": "alternate",
+        "render": "image",
+        "width": 975,
+        "size": 176000,
+        "height": 1280
+      },
+      {
+        "href": "https://images-assets.nasa.gov/image/jsc2007e034221/jsc2007e034221~small.jpg",
+        "rel": "alternate",
+        "render": "image",
+        "width": 487,
+        "size": 60000,
+        "height": 640
+      },
+      {
+        "href": "https://images-assets.nasa.gov/image/jsc2007e034221/jsc2007e034221~thumb.jpg",
+        "rel": "preview",
+        "render": "image",
+        "width": 487,
+        "size": 60000,
+        "height": 640
+      },
+      {
+        "href": "https://images-assets.nasa.gov/image/jsc2007e034221/jsc2007e034221~large.jpg",
+        "rel": "alternate",
+        "render": "image",
+        "width": 1463,
+        "size": 332000,
+        "height": 1920
+      },
+      {
+        "href": "https://images-assets.nasa.gov/image/jsc2007e034221/jsc2007e034221~orig.jpg",
+        "rel": "canonical",
+        "render": "image",
+        "height": 3072,
+        "width": 2341,
+        "size": 1402000
+      }
+    ]
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-us-gov-pd",
+    "url": null,
+    "version": null,
+    "basis": "us-gov-work",
+    "confidence": "source-default",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": false,
+    "share_alike": false,
+    "jurisdiction_note": "Public domain in the United States as a US government work (17 U.S.C. §105); status elsewhere may differ.",
+    "caveats": [
+      "trademark_insignia",
+      "no_endorsement",
+      "publicity_likeness"
+    ],
+    "attribution_text": "\"Apollo 11 spacecraft pre-launch\" — courtesy NASA (public domain, US government work). Source: https://images.nasa.gov/details/jsc2007e034221",
+    "alternatives": [],
+    "source_statement": null
+  }
+}

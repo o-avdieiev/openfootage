@@ -4,6 +4,32 @@ Status: implemented, enabled by default. Only four collections are ever queried:
 `usgovfilms` and `nasa` (`TRUSTED_COLLECTIONS`). Open upload collections such as `opensource_movies` are never queried,
 and `get_clip_details` on an item outside these collections returns it with `unusable_reason` and an unknown license.
 
+Media types: `video`, `image` (since v0.3). Still images come from the `nasa` collection **only**
+(`TRUSTED_IMAGE_COLLECTIONS`); other image collections (`flickrcommons`, uploads) are uploader-asserted at best and
+are never queried. An image item outside `nasa` (including the three film collections) is returned by
+`get_clip_details` with `unusable_reason="not in an allowlisted Internet Archive image collection"` and an unknown
+licence.
+
+## Images (v0.3)
+
+- Lane query: `<q> AND mediatype:image AND collection:(nasa)`, same escaping, title clause, fields (`mediatype`
+  added to `fl[]`), sort and paging as the video lane. Verified live on 2026-12-19: 188,766 image items in the
+  collection (5,499 for `apollo`); prefixes seen include `HSF-photo-*` (14,799 items), `GPN-*` (Great Images in
+  NASA), `MSFC-*`, `C-*` (Glenn), `VE-*` (Visible Earth), `PLAN-PIA*` (Planetary Photojournal), `sts*`/`iss*`.
+- Media type: a record's `mediatype` must match the lane (`movies` ↔ video, `image` ↔ image), otherwise the clip is
+  unusable (`not an image (movies)`, `not a video (image)`). Details use the item's own `mediatype`; any other value
+  (`texts`, `audio`) is unusable with no renditions. Identifiers are unique across media types, so ids are unchanged.
+- Licence: the existing `nasa`-collection rules, unchanged: every creator NASA or federal → `us-gov-work`,
+  `collection-default`; NASA with a partner or contractor credit (e.g. `NASA/JPL/Space Science Institute`) →
+  `nasa-media-guidelines`; a creator that is not NASA (e.g. the Soviet photographer `I. Snegirev` on
+  `GPN-2002-000167`) → the item's own fields (often none → unknown); an item's own restrictive rights always win.
+- Renditions: files whose extension is an image container (`jpg`, `jpeg`, `png`, `gif`, `webp`, `avif`, `tif`,
+  `tiff`, `svg`), excluding the `Item Tile` (`__ia_thumb.jpg`), the ~160 px `JPEG Thumb` derivative and `*.thumbs/`.
+  `JPEG 2000` (`.jp2`) is not offered (not renderable). Typical items: one `JPEG` original (`HSF-photo-*`, `GPN-*`),
+  or a `TIFF` original with a `JPEG` derivative (`sts110-361-004`: 17.6 MB TIFF, 1.1 MB JPEG). IA lists no image
+  dimensions, so width/height are unknown and `best`/`smallest` go by bytes among web-renderable files (a TIFF only
+  by name, or when nothing else exists).
+
 ## Terms of use
 
 - Terms: <https://archive.org/about/terms.php>. The Internet Archive does not grant rights in the items it hosts;

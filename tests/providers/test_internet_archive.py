@@ -12,7 +12,7 @@ from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError
 from openfootage.http import HttpClient
 from openfootage.licenses import RS_NOC_US, UNKNOWN, US_GOV_NOTE, US_GOV_PD
-from openfootage.models import Caveat, Confidence, License, RightsBasis
+from openfootage.models import Caveat, Confidence, License, MediaType, RightsBasis
 from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch
 from openfootage.providers.internet_archive import (
     FIELDS,
@@ -42,6 +42,15 @@ def search_body(*docs: JsonValue, num_found: int | None = None) -> JsonValue:
 
 def route_metadata(respx_mock: respx.MockRouter, clip_id: str, body: JsonValue) -> respx.Route:
     return respx_mock.get(f"{METADATA_URL}/{clip_id}").respond(200, json=body)
+
+
+def image_request(query: str = "apollo", size: int = 10) -> ProviderSearch:
+    return ProviderSearch(
+        query=query, offset=0, size=size, filters=MetadataFilters(), deadline=time.monotonic() + 60, media_type=MediaType.IMAGE
+    )
+
+
+IMAGE_FILTER: Final = "mediatype:image AND collection:(nasa)"
 
 
 class TestInternetArchiveContract(ProviderContract):
@@ -74,6 +83,13 @@ class TestInternetArchiveContract(ProviderContract):
 
     def error_200_fixture(self) -> JsonValue:
         return load("search_error_200.json")
+
+    def image_search_fixture(self) -> JsonValue:
+        return load("search_images_apollo.json")
+
+    def image_details_fixture(self, respx_mock: respx.MockRouter) -> str:
+        route_metadata(respx_mock, "sts110-361-004", load("metadata_sts110-361-004.json"))
+        return "sts110-361-004"
 
     def deep_paging_response(self) -> httpx.Response:
         return httpx.Response(507, json=load("search_deep_paging_507.json"))
@@ -338,6 +354,121 @@ class TestInternetArchiveContract(ProviderContract):
             await provider.resolve_download("audio-only", "best")
         assert exc.value.code is ErrorCode.RENDITION_NOT_FOUND
 
+    # --- images (NASA collection only) ----------------------------------------------------------------------------
+
+    async def test_image_lane_queries_the_nasa_collection_only(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route = self.route_search(respx_mock, httpx.Response(200, json=self.empty_fixture()))
+        await provider.search(image_request())
+        await provider.search(image_request("apollo moon landing"))
+        await provider.search(image_request("  "))
+        queries = [call.request.url.params["q"] for call in route.calls]
+        assert queries == [
+            f"(apollo) AND {IMAGE_FILTER}",
+            f"title:(apollo OR moon OR landing) AND (apollo moon landing) AND {IMAGE_FILTER}",
+            IMAGE_FILTER,
+        ]
+        assert "mediatype" in route.calls[0].request.url.params["fl[]"].split(",")
+
+    async def test_image_search_maps_recorded_fixture(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        self.route_search(respx_mock, httpx.Response(200, json=load("search_images_apollo.json")))
+        page = await provider.search(image_request())
+        assert page.native_count == 10
+        assert page.total == 5499
+        assert not page.exhausted
+        assert all(c.media_type is MediaType.IMAGE and c.duration_s is None for c in page.clips)
+        assert all(c.unusable_reason is None for c in page.clips)
+        first = page.clips[0]
+        assert first.clip_id == "MSFC-6900937"
+        assert first.thumbnail_url == "https://archive.org/services/img/MSFC-6900937"
+        assert first.license.id == US_GOV_PD
+        assert first.license.confidence is Confidence.COLLECTION_DEFAULT
+        # A photo by a Soviet photographer in the NASA collection is not a NASA work: unknown, never public domain.
+        soviet = next(c for c in page.clips if c.clip_id == "GPN-2002-000167")
+        assert soviet.license.id == UNKNOWN
+
+    async def test_image_lane_marks_other_records_unusable(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        docs: list[JsonValue] = [
+            {"identifier": "a-film", "title": "F", "mediatype": "movies", "creator": "NASA", "collection": ["nasa"]},
+            {"identifier": "flickr-photo", "title": "P", "mediatype": "image", "collection": ["flickrcommons"], "rights": "Public Domain"},
+            {"identifier": "fedflix-still", "title": "S", "mediatype": "image", "creator": "NASA", "collection": ["FedFlix"]},
+            {"identifier": "nasa-photo", "title": "N", "creator": "NASA", "collection": ["nasa"]},
+        ]
+        self.route_search(respx_mock, httpx.Response(200, json=search_body(*docs)))
+        clips = (await provider.search(image_request())).clips
+        assert clips[0].unusable_reason == "not an image (movies)"
+        assert clips[1].unusable_reason == clips[2].unusable_reason == "not in an allowlisted Internet Archive image collection"
+        assert clips[1].license.id == clips[2].license.id == UNKNOWN
+        assert clips[3].unusable_reason is None  # a record without mediatype takes the lane's type
+        assert clips[3].media_type is MediaType.IMAGE
+
+    async def test_video_lane_marks_image_records_unusable(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        doc: JsonValue = {"identifier": "nasa-photo", "title": "N", "mediatype": "image", "creator": "NASA", "collection": ["nasa"]}
+        page = await self.search_with(provider, respx_mock, search_body(doc))
+        assert page.clips[0].unusable_reason == "not a video (image)"
+        assert page.clips[0].media_type is MediaType.VIDEO
+
+    async def test_image_details_tiff_original_with_jpeg_derivative(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        clip_id = self.image_details_fixture(respx_mock)
+        details = await provider.details(clip_id)
+        clip = details.clip
+        assert clip.media_type is MediaType.IMAGE
+        assert clip.duration_s is None
+        assert clip.unusable_reason is None
+        assert clip.license.id == US_GOV_PD
+        # The JPEG Thumb, the item tile and the .tif_meta.txt are not renditions.
+        assert {r.id: (r.container, r.bytes) for r in details.renditions} == {
+            "sts110-361-004.jpg": ("jpg", 1_113_260),
+            "sts110-361-004.tif": ("tif", 17_573_292),
+        }
+        tif = next(r for r in details.renditions if r.container == "tif")
+        assert tif.checksum is not None and tif.checksum.startswith("md5:")
+        best = await provider.resolve_download(clip_id, "best")
+        assert (best.rendition.id, best.suggested_ext) == ("sts110-361-004.jpg", "jpg")
+        assert best.url == "https://archive.org/download/sts110-361-004/sts110-361-004.jpg"
+        assert (await provider.resolve_download(clip_id, "smallest")).rendition.id == "sts110-361-004.jpg"
+        assert (await provider.resolve_download(clip_id, "sts110-361-004.tif")).suggested_ext == "tif"
+
+    async def test_image_details_hsf_photo(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route_metadata(respx_mock, "HSF-photo-iss015e15670", load("metadata_HSF-photo-iss015e15670.json"))
+        details = await provider.details("HSF-photo-iss015e15670")
+        assert details.clip.media_type is MediaType.IMAGE
+        assert [r.id for r in details.renditions] == ["iss015e15670.jpg"]
+        assert details.renditions[0].url == "https://archive.org/download/HSF-photo-iss015e15670/iss015e15670.jpg"
+        assert (await provider.resolve_download("HSF-photo-iss015e15670", "best")).rendition.id == "iss015e15670.jpg"
+
+    async def test_image_details_outside_nasa_collection_is_unusable(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body: JsonValue = {
+            "metadata": {"identifier": "fedflix-still", "mediatype": "image", "title": "S", "creator": "NASA", "collection": ["FedFlix"]},
+            "files": [{"name": "s.jpg", "format": "JPEG", "source": "original", "size": "5"}],
+        }
+        route_metadata(respx_mock, "fedflix-still", body)
+        details = await provider.details("fedflix-still")
+        assert details.clip.media_type is MediaType.IMAGE
+        assert details.clip.unusable_reason == "not in an allowlisted Internet Archive image collection"
+        assert details.clip.license.id == UNKNOWN
+
+    async def test_details_of_other_mediatypes_is_unusable(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body: JsonValue = {
+            "metadata": {"identifier": "a-book", "mediatype": "texts", "title": "B", "creator": "NASA", "collection": ["nasa"]},
+            "files": [{"name": "b.pdf", "format": "Text PDF", "source": "original", "size": "5"}],
+        }
+        route_metadata(respx_mock, "a-book", body)
+        details = await provider.details("a-book")
+        assert details.clip.unusable_reason == "not a video or image (texts)"
+        assert details.renditions == ()
+
+    async def test_image_without_web_renditions_falls_back_to_tiff(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body: JsonValue = {
+            "metadata": {"identifier": "tiff-only", "mediatype": "image", "title": "T", "creator": "NASA", "collection": ["nasa"]},
+            "files": [
+                {"name": "t.tif", "format": "TIFF", "source": "original", "size": "50"},
+                {"name": "t.jp2", "format": "JPEG 2000", "source": "derivative", "size": "20"},
+            ],
+        }
+        route_metadata(respx_mock, "tiff-only", body)
+        assert [r.id for r in (await provider.details("tiff-only")).renditions] == ["t.tif"]
+        assert (await provider.resolve_download("tiff-only", "best")).rendition.id == "t.tif"
+
 
 # --- pure helpers --------------------------------------------------------------------------------------------------
 
@@ -411,8 +542,10 @@ async def test_license_goldens(path: Path, respx_mock: respx.MockRouter) -> None
     case = json.loads(path.read_text(encoding="utf-8"))
     respx_mock.get(SEARCH_URL).respond(200, json=search_body(case["doc"]))
     provider = InternetArchiveProvider(HttpClient(httpx.AsyncClient()), Settings())
-    request = ProviderSearch(query="golden", offset=0, size=5, filters=MetadataFilters(), deadline=time.monotonic() + 60)
+    lane = MediaType(case.get("lane", "video"))
+    request = ProviderSearch(query="golden", offset=0, size=5, filters=MetadataFilters(), deadline=time.monotonic() + 60, media_type=lane)
     page = await provider.search(request)
+    assert page.clips[0].media_type is lane
     lic = page.clips[0].license
     expected = case["expected"]
     assert lic.id == expected["id"]

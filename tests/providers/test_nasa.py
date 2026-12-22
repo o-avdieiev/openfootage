@@ -12,7 +12,7 @@ from openfootage import licenses
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError
 from openfootage.http import HttpClient
-from openfootage.models import Caveat, Confidence, License, RightsBasis
+from openfootage.models import Caveat, Confidence, License, MediaType, RightsBasis
 from openfootage.providers import nasa
 from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch
 from openfootage.providers.nasa import NasaProvider
@@ -23,9 +23,10 @@ GOLDENS = Path(__file__).resolve().parents[1] / "fixtures" / "licenses" / "nasa"
 API = "https://images-api.nasa.gov"
 SEARCH_Q = r"^https://images-api\.nasa\.gov/search\?(?:.*&)?q="
 SEARCH_ID = r"^https://images-api\.nasa\.gov/search\?(?:.*&)?nasa_id="
-METADATA_FILE = r"^https://images-assets\.nasa\.gov/video/.+/metadata\.json$"
+METADATA_FILE = r"^https://images-assets\.nasa\.gov/(?:video|image)/.+/metadata\.json$"
 JPL_ID = "JPL-20231227-M2020f-0001-Perseverance Rover Zooms in on Ancient Mars River"
 KSC_ID = "KSC_69-71212-sRGB"
+IMAGE_ID = "NHQ202409270001"
 
 
 def load(name: str) -> Any:  # noqa: ANN401 - fixtures are edited freely in tests
@@ -49,8 +50,20 @@ def route_details(
     }
 
 
-def search_request(offset: int = 0, size: int = 10) -> ProviderSearch:
-    return ProviderSearch(query="apollo", offset=offset, size=size, filters=MetadataFilters(), deadline=time.monotonic() + 60)
+def route_image_details(respx_mock: respx.MockRouter, *, metadata: JsonValue | httpx.Response = None) -> dict[str, respx.Route]:
+    return route_details(
+        respx_mock,
+        record="search_by_id_image.json",
+        asset="asset_image.json",
+        pointer="metadata_location_image.json",
+        metadata=metadata if metadata is not None else load("metadata_image.json"),
+    )
+
+
+def search_request(offset: int = 0, size: int = 10, media_type: MediaType = MediaType.VIDEO) -> ProviderSearch:
+    return ProviderSearch(
+        query="apollo", offset=offset, size=size, filters=MetadataFilters(), deadline=time.monotonic() + 60, media_type=media_type
+    )
 
 
 class TestNasaContract(ProviderContract):
@@ -78,6 +91,14 @@ class TestNasaContract(ProviderContract):
 
     def route_search(self, respx_mock: respx.MockRouter, response: httpx.Response) -> respx.Route:
         return respx_mock.get(url__regex=SEARCH_Q).mock(return_value=response)
+
+    def image_search_fixture(self) -> JsonValue:
+        result: JsonValue = load("search_images.json")
+        return result
+
+    def image_details_fixture(self, respx_mock: respx.MockRouter) -> str:
+        route_image_details(respx_mock)
+        return IMAGE_ID
 
     def expected_native_params(self, offset: int, size: int) -> list[dict[str, str]]:
         first, start = divmod(offset, size)
@@ -147,6 +168,7 @@ class TestNasaContract(ProviderContract):
         assert page.native_count == 5
         assert len(page.clips) == 5
         assert page.clips[0].unusable_reason == "not a video (image)"
+        assert page.clips[0].media_type is MediaType.VIDEO
         assert [c.unusable_reason for c in page.clips[1:3]] == ["unusable record", "unusable record"]
         assert all(c.unusable_reason is None for c in page.clips[3:])
 
@@ -306,6 +328,142 @@ class TestNasaContract(ProviderContract):
             await provider.resolve_download(JPL_ID, "8k")
         assert exc.value.code is ErrorCode.RENDITION_NOT_FOUND
 
+    # --- images ------------------------------------------------------------------------------------------------
+
+    async def test_image_search_sends_image_media_type(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route = self.route_search(respx_mock, httpx.Response(200, json=load("search_images.json")))
+        await provider.search(search_request(size=5, media_type=MediaType.IMAGE))
+        assert route.calls.last.request.url.params["media_type"] == "image"
+
+    async def test_image_search_maps_fields(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        self.route_search(respx_mock, httpx.Response(200, json=load("search_images.json")))
+        page = await provider.search(search_request(size=5, media_type=MediaType.IMAGE))
+        assert page.native_count == 5
+        assert page.total == 1522
+        assert page.exhausted is False
+        clip = page.clips[0]
+        assert clip.clip_id == "jsc2007e034221"
+        assert clip.media_type is MediaType.IMAGE
+        assert clip.unusable_reason is None
+        assert clip.duration_s is None
+        assert (clip.width, clip.height) == (2341, 3072)  # from the rel=canonical (~orig) link
+        assert clip.thumbnail_url == "https://images-assets.nasa.gov/image/jsc2007e034221/jsc2007e034221~thumb.jpg"
+        assert clip.page_url == "https://images.nasa.gov/details/jsc2007e034221"
+        assert clip.license.id == licenses.US_GOV_PD
+        credited = page.clips[1]
+        assert credited.creator == "NASA/Aubrey Gemignani"
+        assert credited.license.commercial_use is True
+
+    async def test_image_lane_marks_video_records_unusable(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("search_images.json")
+        body["collection"]["items"][0]["data"][0]["media_type"] = "video"
+        body["collection"]["items"][1]["data"][0]["media_type"] = "audio"
+        self.route_search(respx_mock, httpx.Response(200, json=body))
+        page = await provider.search(search_request(size=5, media_type=MediaType.IMAGE))
+        assert page.clips[0].unusable_reason == "not an image (video)"
+        assert page.clips[1].unusable_reason == "not an image (audio)"
+        assert page.clips[0].media_type is MediaType.IMAGE
+        assert all(c.unusable_reason is None for c in page.clips[2:])
+
+    async def test_image_without_canonical_size_has_unknown_frame(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        body = load("search_images.json")
+        for link in body["collection"]["items"][0]["links"]:
+            link.pop("width", None)
+            link.pop("height", None)
+        self.route_search(respx_mock, httpx.Response(200, json=body))
+        page = await provider.search(search_request(size=5, media_type=MediaType.IMAGE))
+        assert (page.clips[0].width, page.clips[0].height) == (None, None)
+
+    async def test_image_details(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        routes = route_image_details(respx_mock)
+        details = await provider.details(IMAGE_ID)
+        assert "media_type" not in routes["record"].calls.last.request.url.params  # the id alone names one record
+        clip = details.clip
+        assert clip.media_type is MediaType.IMAGE
+        assert clip.duration_s is None
+        assert (clip.width, clip.height) == (8256, 4019)
+        assert [r.id for r in details.renditions] == ["orig", "large", "medium", "small"]
+        orig, large, _medium, small = details.renditions
+        assert (orig.container, orig.width, orig.height, orig.bytes) == ("jpg", 8256, 4019, 19_922_944)
+        assert (large.width, large.height, large.bytes) == (1920, 934, 238_000)
+        assert (small.width, small.height, small.bytes) == (640, 311, 32_000)
+        assert all(r.url.startswith(f"https://images-assets.nasa.gov/image/{IMAGE_ID}/") for r in details.renditions)
+        # NASA's own "For copyright and restrictions refer to <guidelines>" boilerplate is not a third-party notice.
+        assert clip.license.id == licenses.US_GOV_PD
+        assert clip.license.commercial_use is True
+        assert clip.license.source_statement is not None
+        assert clip.license.source_statement.startswith("(NASA/Keegan Barber) For copyright and restrictions refer to")
+
+    async def test_image_best_and_smallest(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        route_image_details(respx_mock)
+        best = await provider.resolve_download(IMAGE_ID, "best")
+        assert (best.rendition.id, best.suggested_ext) == ("orig", "jpg")
+        assert (await provider.resolve_download(IMAGE_ID, "smallest")).rendition.id == "small"
+        assert (await provider.resolve_download(IMAGE_ID, "medium")).rendition.id == "medium"
+
+    async def test_tiff_original_is_explicit_only(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        asset = load("asset_image.json")
+        for item in asset["collection"]["items"]:
+            item["href"] = item["href"].replace("~orig.jpg", "~orig.tif")
+        record = load("search_by_id_image.json")
+        for link in record["collection"]["items"][0]["links"]:
+            link["href"] = link["href"].replace("~orig.jpg", "~orig.tif")
+        routes = route_image_details(respx_mock)
+        routes["asset"].respond(200, json=asset)
+        routes["record"].respond(200, json=record)
+        details = await provider.details(IMAGE_ID)
+        assert details.renditions[0].container == "tif"
+        assert (await provider.resolve_download(IMAGE_ID, "best")).rendition.id == "large"
+        orig = await provider.resolve_download(IMAGE_ID, "orig")
+        assert (orig.rendition.id, orig.suggested_ext) == ("orig", "tif")
+
+    async def test_image_size_falls_back_to_metadata(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        record = load("search_by_id_image.json")
+        record["collection"]["items"][0]["links"] = []
+        routes = route_image_details(respx_mock)
+        routes["record"].respond(200, json=record)
+        details = await provider.details(IMAGE_ID)
+        orig = details.renditions[0]
+        assert (orig.width, orig.height, orig.bytes) == (8256, 4019, 19 * 1024**2)
+        assert details.renditions[1].width is None
+        assert details.clip.thumbnail_url is None
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("EXIF:Copyright", "© 2024 SpaceX"),
+            ("IPTC:CopyrightNotice", "Copyright Lockheed Martin. For copyright and restrictions refer to http://www.nasa.gov/x"),
+            ("AVAIL:Copyright", "Copyright 2019 Blue Sky Films"),
+            ("XMP:Credit", "SpaceX"),
+            ("IPTC:Credit", "NASA/JPL-Caltech"),
+            ("AVAIL:UseRestrictions", "Not for commercial use"),
+        ],
+    )
+    async def test_image_metadata_restrictive_evidence_wins(
+        self, provider: Provider, respx_mock: respx.MockRouter, field: str, value: str
+    ) -> None:
+        metadata = {**load("metadata_image.json"), field: value}
+        if field.endswith("Copyright") or field.endswith("CopyrightNotice"):
+            del metadata["XMP:Rights"]
+        route_image_details(respx_mock, metadata=metadata)
+        lic = (await provider.details(IMAGE_ID)).clip.license
+        assert lic.id == licenses.NASA_MEDIA_GUIDELINES
+        assert lic.commercial_use is None
+        assert lic.caveats & {Caveat.THIRD_PARTY_CONTENT, Caveat.CONTRACTOR_MADE}
+
+    async def test_unrestricted_use_terms_stay_us_gov(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        metadata = {**load("metadata_image.json"), "AVAIL:UseRestrictions": "none", "AVAIL:Copyright": None}
+        route_image_details(respx_mock, metadata=metadata)
+        assert (await provider.details(IMAGE_ID)).clip.license.id == licenses.US_GOV_PD
+
+    async def test_details_of_audio_record_is_unusable(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
+        record = load("search_by_id_image.json")
+        record["collection"]["items"][0]["data"][0]["media_type"] = "audio"
+        routes = route_image_details(respx_mock)
+        routes["record"].respond(200, json=record)
+        details = await provider.details(IMAGE_ID)
+        assert details.clip.unusable_reason == "not a video or image (audio)"
+
 
 # --- pure helpers ----------------------------------------------------------------------------------------------
 
@@ -402,7 +560,15 @@ def _golden_cases() -> list[Path]:
 
 
 def test_golden_directory_is_populated() -> None:
-    assert {p.stem for p in _golden_cases()} >= {"plain_nasa", "jpl", "esa_credit", "nasa_person_credit", "jpl_asu_msss"}
+    assert {p.stem for p in _golden_cases()} >= {
+        "plain_nasa",
+        "jpl",
+        "esa_credit",
+        "nasa_person_credit",
+        "jpl_asu_msss",
+        "image_plain",
+        "image_esa_credit",
+    }
 
 
 @pytest.mark.parametrize("path", _golden_cases(), ids=lambda p: p.stem)
@@ -511,3 +677,35 @@ def test_description_is_html_stripped_and_capped() -> None:
     assert clip is not None and clip.description is not None
     assert clip.description.startswith("Hello world")
     assert len(clip.description) <= 500
+
+
+def test_image_esa_credit_author_is_the_credit_without_html() -> None:
+    case = json.loads((GOLDENS / "image_esa_credit.json").read_text(encoding="utf-8"))
+    lic = License.model_validate_json(json.dumps(case["expected"]))
+    assert lic.id == licenses.NASA_MEDIA_GUIDELINES
+    assert Caveat.THIRD_PARTY_CONTENT in lic.caveats
+    assert "courtesy ESA/Hubble, NASA" in lic.attribution_text or "ESA/Hubble, NASA (" in lic.attribution_text
+    assert "<" not in lic.attribution_text
+
+
+@pytest.mark.parametrize(
+    ("description", "expected"),
+    [
+        ("Credit: ESA/Hubble &amp; NASA  <b><a href='x'>NASA image use policy.</a></b>", "ESA/Hubble & NASA"),
+        ("Photo Credit: (NASA/Keegan Barber)", "(NASA/Keegan Barber)"),
+        ("Credit: NASA/Bill Ingalls", "NASA/Bill Ingalls"),
+        ("No credit", None),
+    ],
+)
+def test_display_credit(description: str, expected: str | None) -> None:
+    assert nasa.display_credit(description) == expected
+
+
+def test_nasa_guidelines_boilerplate_is_not_a_notice() -> None:
+    assert not nasa.rights_notice(
+        "(NASA/K. B.)\n\nFor copyright and restrictions refer to - http://www.nasa.gov/multimedia/guidelines/index.html"
+    )
+    assert not nasa.rights_notice("For copyright and restrictions refer to https://www.nasa.gov/nasa-brand-center/images-and-media/")
+    assert nasa.rights_notice("For copyright and restrictions refer to http://example.com/terms")
+    assert nasa.rights_notice("© ESA. For copyright and restrictions refer to http://www.nasa.gov/x")
+    assert not nasa.rights_notice(None)
