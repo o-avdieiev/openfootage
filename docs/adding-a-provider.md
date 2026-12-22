@@ -61,7 +61,8 @@ Before you write code, open a [new source request](https://github.com/o-avdieiev
 | `max_offset` | Deep-paging cap, or `None`. Past it the service reports `DEEP_PAGING_LIMIT`. |
 | `server_side_filters` | Filters the API applies upstream (`duration`, `min_height`, `min_width`, `orientation`, `license`). The service applies them again anyway. |
 | `max_concurrency`, `min_interval_s`, `timeout_s` | Politeness. Follow the source's published limits. `timeout_s=None` uses `OPENFOOTAGE_PROVIDER_TIMEOUT_S`. |
-| `download_host_suffixes` | Hosts that media and redirects may use. A suffix matches the host itself and its subdomains. |
+| `download_host_suffixes` | Hosts that media and redirects may use. A suffix matches the host itself and its subdomains. Never list a multi-tenant host (object storage, a user-content CDN). |
+| `download_redirect_prefixes` | Optional. Places on shared storage that a download may be redirected to, as `https://<exact host>/<path>/`. |
 | `clip_id_pattern` | Regular expression every clip id must fully match. |
 
 ## Template

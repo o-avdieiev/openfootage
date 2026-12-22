@@ -291,7 +291,12 @@ async def _stream_to(
     head = b""
     total = 0
     async with http.stream_download(
-        source, politeness, target.url, allowed_suffixes=info.download_host_suffixes, headers=target.headers
+        source,
+        politeness,
+        target.url,
+        allowed_suffixes=info.download_host_suffixes,
+        redirect_prefixes=info.download_redirect_prefixes,
+        headers=target.headers,
     ) as response:
         allowed, mime = _content_type_allowed(response.headers.get("Content-Type"), media_type)
         if not allowed:

@@ -89,6 +89,17 @@ def url_allowed(url: str | None, suffixes: Sequence[str]) -> bool:
     return parsed is not None and host_allowed(parsed, suffixes)
 
 
+def prefix_allowed(url: httpx.URL, prefixes: Sequence[str]) -> bool:
+    """Whether ``url`` is under one of ``prefixes`` (``https://<exact host>/<path>/``), for hosts many parties share.
+
+    Subdomains, ports, user info and paths that could climb out of the prefix (``..``, double encoding) never match.
+    """
+    path = url.path  # percent-decoded once
+    if url.scheme != "https" or url.userinfo or url.port is not None or ".." in path.split("/") or "%" in path or "\\" in path:
+        return False
+    return f"https://{url.host.lower()}{path}".startswith(tuple(prefixes))
+
+
 @dataclass(frozen=True)
 class Politeness:
     max_concurrency: int
@@ -357,15 +368,17 @@ class HttpClient:
         url: str,
         *,
         allowed_suffixes: Sequence[str],
+        redirect_prefixes: Sequence[str] = (),
         headers: Mapping[str, str] | None = None,
         max_redirects: int = 5,
     ) -> AbstractAsyncContextManager[httpx.Response]:
         """Open a streamed GET, following redirects manually; every hop must be HTTPS on an allowed host.
 
+        A redirect (never ``url`` itself) may also lead to one of ``redirect_prefixes``; see :func:`prefix_allowed`.
         ``headers`` go only to the host and port of ``url``: the first redirect elsewhere drops them for good. They are
         never logged.
         """
-        return self._stream(provider_id, politeness, url, allowed_suffixes, headers, max_redirects)
+        return self._stream(provider_id, politeness, url, allowed_suffixes, redirect_prefixes, headers, max_redirects)
 
     @asynccontextmanager
     async def _stream(
@@ -374,6 +387,7 @@ class HttpClient:
         politeness: Politeness,
         url: str,
         allowed_suffixes: Sequence[str],
+        redirect_prefixes: Sequence[str],
         headers: Mapping[str, str] | None,
         max_redirects: int,
     ) -> AsyncIterator[httpx.Response]:
@@ -381,8 +395,8 @@ class HttpClient:
         if current is None:
             raise ProviderError(ErrorCode.DOWNLOAD_FAILED, source=provider_id, detail="malformed URL")
         origin = (current.host, current.port)
-        for _hop in range(max_redirects + 1):
-            if not host_allowed(current, allowed_suffixes):
+        for hop in range(max_redirects + 1):
+            if not host_allowed(current, allowed_suffixes) and not (hop and prefix_allowed(current, redirect_prefixes)):
                 raise ProviderError(ErrorCode.HOST_NOT_ALLOWED, source=provider_id, host=f"{current.scheme}://{current.host}")
             if (current.host, current.port) != origin:
                 headers = None

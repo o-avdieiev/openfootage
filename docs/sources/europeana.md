@@ -104,24 +104,21 @@ over HTTPS, following redirects. Exact hosts only:
 | `fotothek.slub-dresden.de` | 330 | links are `http://`; HTTPS verified (302 to a path on the same host) |
 | `collections.smvk.se` | 281 | |
 | `mm.dimu.org`, `ems.dimu.org` | 264 | DigitaltMuseum; serves JPEG bytes labelled `image/webp` (magic check decides) |
-| `media.jhn.ngo` + `s3.eu-central-1.wasabisys.com` | 159 | National Library of Israel proxy redirects to that exact Wasabi host |
+| `media.jhn.ngo` | 159 | National Library of Israel; redirects to its own bucket, `https://s3.eu-central-1.wasabisys.com/nlicached/` (verified 2026-12-21). Only that prefix is accepted, and only as a redirect target |
 | `dryades.units.it` | 105 | links are `http://`; HTTPS verified |
 | `collections.ajtte.com` | 88 | |
-| `lh3.googleusercontent.com` | 56 | Rijksmuseum (exact host only) |
 | `iiif.wellcomecollection.org`, `sammlungenonline.albertina.at` | 84 | |
 | `upload.wikimedia.org` | 39 | Commons-community records are skipped anyway |
 | `pub.raa.se`, `izw-medienarchiv.baw.de`, `iiif.universiteitleiden.nl`, `architekturmuseum.ub.tu-berlin.de`, `metadata.j-story.org` | 85 | |
 | `samlingar.`/`carlotta.goteborgsstadsmuseum.se`, `lib.is` + `repository.teneo.libis.be`, `images.is.ed.ac.uk` + `digital.collections.ed.ac.uk` | 37 | each pair is a redirect chain |
 
-Coverage: about 61 % of the sampled records (target was 70 %). The rest cannot be downloaded safely: `www.muis.ee`
+Coverage: about 59 % of the sampled records (target was 70 %). The rest cannot be downloaded safely: `www.muis.ee`
 (222, HTTP 403 to scripts), `blm.kulturhotell.se` (133) and `api.smk.dk` (timeouts), `eliaserver.elia.org.gr` (99, no
 HTTPS), `www.esbirky.cz` (77) and `www.historypin.org` (53, HTTP 404), `mpfinlandrepox.zetcom.app` (67, HTTP 401),
-numeric IP hosts and a long tail under 15 records each. They are counted as `filtered`.
+numeric IP hosts and a long tail under 15 records each. `lh3.googleusercontent.com` (56, Rijksmuseum) is left out on purpose: any Google user can
+host files there and its opaque paths do not name the owner. These records are counted as `filtered`.
 
 ## Open items
-
-- The two multi-tenant hosts (`lh3.googleusercontent.com`, `s3.eu-central-1.wasabisys.com`) are allowed as exact hosts
-  only; the licence-safety review should confirm that is acceptable.
 
 - rightsstatements.org NoC-US is mapped to unknown here (unlike Internet Archive's `rs-noc-us`): Europeana's providers
   are European archives, and "no copyright in the United States" says nothing about use elsewhere.

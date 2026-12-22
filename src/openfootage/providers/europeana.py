@@ -53,7 +53,7 @@ COMMONS_DUPLICATE: Final = "duplicate of Commons"
 COMMONS_PROVIDER: Final = "Wikimedia Commons Community"
 
 # Exact media hosts, each verified live (2026-12-19) to serve the file over HTTPS, including every redirect hop. Video:
-# Openbeelden and filmportal.de. Images: tallied over 25 image queries (2,500 open results); the hosts below cover 61 %
+# Openbeelden and filmportal.de. Images: tallied over 25 image queries (2,500 open results); the hosts below cover 59 %
 # of them. The rest point at hosts that do not serve the file over HTTPS (eliaserver.elia.org.gr, register.muinas.ee,
 # numeric IPs), refuse scripts (www.muis.ee 403, mpfinlandrepox.zetcom.app 401), answer 404 (www.historypin.org,
 # www.esbirky.cz) or time out (blm.kulturhotell.se, api.smk.dk). ``http://`` links are upgraded only for these hosts.
@@ -65,9 +65,7 @@ IMAGE_HOSTS: Final = (
     "ems.dimu.org",
     "dryades.units.it",  # University of Trieste; links are http://, HTTPS verified
     "collections.ajtte.com",  # Ájtte, Swedish Mountain and Sámi Museum
-    "media.jhn.ngo",  # National Library of Israel; redirects to the Wasabi bucket below
-    "s3.eu-central-1.wasabisys.com",
-    "lh3.googleusercontent.com",  # Rijksmuseum
+    "media.jhn.ngo",  # National Library of Israel; redirects to IMAGE_REDIRECT_PREFIXES
     "upload.wikimedia.org",
     "iiif.wellcomecollection.org",
     "sammlungenonline.albertina.at",
@@ -83,6 +81,10 @@ IMAGE_HOSTS: Final = (
     "images.is.ed.ac.uk",  # University of Edinburgh; links are http://, redirects to digital.collections.ed.ac.uk
     "digital.collections.ed.ac.uk",
 )
+
+# Wasabi hosts anyone's files, so only the library's bucket counts (verified 2026-12-21), and only as a redirect target.
+# lh3.googleusercontent.com (Rijksmuseum) is left out: its opaque paths do not say whose file it is.
+IMAGE_REDIRECT_PREFIXES: Final = ("https://s3.eu-central-1.wasabisys.com/nlicached/",)
 
 _LANE_TYPE: Final = {MediaType.VIDEO: "VIDEO", MediaType.IMAGE: "IMAGE"}
 _SEARCH_PARAMS: Final[dict[str, str | int]] = {
@@ -332,6 +334,7 @@ class EuropeanaProvider:
         min_interval_s=0.2,
         timeout_s=None,
         download_host_suffixes=(*VIDEO_HOSTS, *IMAGE_HOSTS),
+        download_redirect_prefixes=IMAGE_REDIRECT_PREFIXES,
         clip_id_pattern=r"[0-9A-Za-z_]{1,64}~[0-9A-Za-z_.-]{1,200}",
         media_types=frozenset({MediaType.VIDEO, MediaType.IMAGE}),
     )

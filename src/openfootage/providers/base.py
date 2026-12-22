@@ -63,6 +63,9 @@ class ProviderInfo(StrictModel):
     min_interval_s: float = Field(default=0.0, ge=0)
     timeout_s: float | None = None
     download_host_suffixes: tuple[str, ...]
+    # Places on shared storage that a download may be redirected to, as ``https://<exact host>/<path>/``. Never put a
+    # multi-tenant host in ``download_host_suffixes``: anyone can publish files there.
+    download_redirect_prefixes: tuple[str, ...] = ()
     clip_id_pattern: str
     # Media types the provider can search. The service searches one lane per (provider, requested type); a provider
     # with tighter paging caps for one type sets ``max_page_size``/``max_offset`` to the tighter value.
@@ -73,6 +76,13 @@ class ProviderInfo(StrictModel):
     def _some_media_type(cls, value: frozenset[MediaType]) -> frozenset[MediaType]:
         if not value:
             raise ValueError("a provider supports at least one media type")
+        return value
+
+    @field_validator("download_redirect_prefixes")
+    @classmethod
+    def _specific_prefixes(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        if any(re.fullmatch(r"https://[a-z0-9.-]+/[^?#%]+/", prefix) is None for prefix in value):
+            raise ValueError("a redirect prefix is https://<host>/<path>/")
         return value
 
     def politeness(self, settings: Settings) -> Politeness:

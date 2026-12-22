@@ -561,7 +561,10 @@ async def test_image_search_maps_hosts_and_commons_duplicates(respx_mock: respx.
     [
         ("http://fotothek.slub-dresden.de/fotos/df_ld_0023155.jpg", True),
         ("https://collections.smvk.se/carlotta-vkm/web/image/zoom/1905191/image.jpg", True),
-        ("https://lh3.googleusercontent.com/abc", True),
+        ("https://lh3.googleusercontent.com/abc", False),  # any Google user can host files there
+        ("https://s3.eu-central-1.wasabisys.com/someone-else/x.jpg", False),
+        ("https://s3.eu-central-1.wasabisys.com/nlicached/x.jpg", False),  # only as a redirect target
+        ("https://media.jhn.ngo/proxy?url=https://media.jhn.ngo/NLI/x/full/max/0/default.jpg", True),
         ("https://upload.wikimedia.org/wikipedia/commons/b/b5/x.jpg", True),
         ("https://mm.dimu.org/image/022wYWioPYAc?dimension=1200x1200", True),
         ("https://www.muis.ee/digitaalhoidla/api/meedia/originaal?id=1", False),
@@ -697,3 +700,45 @@ async def test_image_search_empty(respx_mock: respx.MockRouter) -> None:
     page = await make_provider().search(image_request(query="zzqxjvbnotaword"))
     assert page.clips == ()
     assert page.exhausted
+
+
+@pytest.mark.parametrize(
+    ("location", "allowed"),
+    [
+        ("https://s3.eu-central-1.wasabisys.com/nlicached/FL1.jpg", True),
+        ("https://s3.eu-central-1.wasabisys.com/someone-else/FL1.jpg", False),
+        ("https://s3.eu-central-1.wasabisys.com/nlicached-evil/FL1.jpg", False),
+        ("https://s3.eu-central-1.wasabisys.com/nlicached/../evil/FL1.jpg", False),
+        ("https://s3.eu-central-1.wasabisys.com/nlicached/%2e%2e/evil/FL1.jpg", False),
+        ("https://s3.eu-central-1.wasabisys.com/nlicached/%252e%252e/evil/FL1.jpg", False),
+        ("https://evil.s3.eu-central-1.wasabisys.com/nlicached/FL1.jpg", False),
+        ("https://s3.eu-central-1.wasabisys.com:8443/nlicached/FL1.jpg", False),
+        ("https://user@s3.eu-central-1.wasabisys.com/nlicached/FL1.jpg", False),
+        ("http://s3.eu-central-1.wasabisys.com/nlicached/FL1.jpg", False),
+        ("https://lh3.googleusercontent.com/abc", False),
+    ],
+)
+async def test_redirects_to_shared_storage_are_limited_to_the_library_bucket(
+    location: str, allowed: bool, respx_mock: respx.MockRouter
+) -> None:
+    start = "https://media.jhn.ngo/proxy?url=x"
+    respx_mock.get(start).respond(302, headers={"Location": location})
+    target = respx_mock.route(host__regex="wasabisys|googleusercontent").respond(200, content=b"x")
+    info = EuropeanaProvider.info
+    async with create_client(Settings()) as client:
+        stream = HttpClient(client).stream_download(
+            info.id,
+            info.politeness(Settings()),
+            start,
+            allowed_suffixes=info.download_host_suffixes,
+            redirect_prefixes=info.download_redirect_prefixes,
+        )
+        if allowed:
+            async with stream as response:
+                assert response.status_code == 200
+        else:
+            with pytest.raises(OpenFootageError) as exc:
+                async with stream:
+                    pass
+            assert exc.value.code is ErrorCode.HOST_NOT_ALLOWED
+    assert target.called is allowed
