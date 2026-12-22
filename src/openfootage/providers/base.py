@@ -128,6 +128,9 @@ class DownloadTarget(StrictModel):
     url: str
     rendition: Rendition
     suggested_ext: str
+    # Request headers the media host needs. Sent only to the host of ``url`` (dropped on a redirect to another host);
+    # they may identify or authenticate the user, so they stay out of reprs, dumps, logs and the sidecar.
+    headers: dict[str, str] = Field(default_factory=dict, repr=False, exclude=True)
 
 
 class Provider(Protocol):

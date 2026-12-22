@@ -271,7 +271,8 @@ class AicProvider:
     async def resolve_download(self, clip_id: str, rendition: str) -> DownloadTarget:
         details = await self.details(clip_id)
         chosen = pick_rendition(details.renditions, rendition, source=self.info.id, media_type=MediaType.IMAGE)
-        return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container)
+        # The image server answers 403 (a CDN challenge) without this header.
+        return DownloadTarget(url=chosen.url, rendition=chosen, suggested_ext=chosen.container, headers=self._headers)
 
 
 PROVIDER: Final[ProviderFactory] = AicProvider

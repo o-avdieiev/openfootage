@@ -318,23 +318,43 @@ class HttpClient:
             attempt += 1
 
     def stream_download(
-        self, provider_id: str, politeness: Politeness, url: str, *, allowed_suffixes: Sequence[str], max_redirects: int = 5
+        self,
+        provider_id: str,
+        politeness: Politeness,
+        url: str,
+        *,
+        allowed_suffixes: Sequence[str],
+        headers: Mapping[str, str] | None = None,
+        max_redirects: int = 5,
     ) -> AbstractAsyncContextManager[httpx.Response]:
-        """Open a streamed GET, following redirects manually; every hop must be HTTPS on an allowed host."""
-        return self._stream(provider_id, politeness, url, allowed_suffixes, max_redirects)
+        """Open a streamed GET, following redirects manually; every hop must be HTTPS on an allowed host.
+
+        ``headers`` go only to the host and port of ``url``: the first redirect elsewhere drops them for good. They are
+        never logged.
+        """
+        return self._stream(provider_id, politeness, url, allowed_suffixes, headers, max_redirects)
 
     @asynccontextmanager
     async def _stream(
-        self, provider_id: str, politeness: Politeness, url: str, allowed_suffixes: Sequence[str], max_redirects: int
+        self,
+        provider_id: str,
+        politeness: Politeness,
+        url: str,
+        allowed_suffixes: Sequence[str],
+        headers: Mapping[str, str] | None,
+        max_redirects: int,
     ) -> AsyncIterator[httpx.Response]:
         current = httpx.URL(url)
+        origin = (current.host, current.port)
         for _hop in range(max_redirects + 1):
             if not host_allowed(current, allowed_suffixes):
                 raise ProviderError(ErrorCode.HOST_NOT_ALLOWED, source=provider_id, host=f"{current.scheme}://{current.host}")
+            if (current.host, current.port) != origin:
+                headers = None
             await self._wait_for_slot(self._lane(provider_id, politeness), politeness)
             logger.debug("GET (stream) %s", redact_url(str(current)))
             try:
-                response = await self.client.send(self.client.build_request("GET", current), stream=True)
+                response = await self.client.send(self.client.build_request("GET", current, headers=headers), stream=True)
             except httpx.HTTPError as exc:
                 raise ProviderError(ErrorCode.DOWNLOAD_FAILED, source=provider_id, detail=type(exc).__name__) from None
             if response.status_code in REDIRECT_STATUSES:

@@ -10,12 +10,14 @@ from pydantic import JsonValue
 
 from openfootage.config import Settings
 from openfootage.errors import ErrorCode, OpenFootageError
-from openfootage.http import HttpClient
+from openfootage.http import HttpClient, create_client
 from openfootage.licenses import UNKNOWN
 from openfootage.models import Confidence, License, MediaType, RightsBasis
 from openfootage.providers import BUILTIN_PROVIDERS, aic
 from openfootage.providers.aic import AicProvider
 from openfootage.providers.base import MetadataFilters, Provider, ProviderSearch
+from openfootage.registry import Registry
+from openfootage.service import FootageService
 from tests.providers.contract import ProviderContract
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "aic"
@@ -161,6 +163,24 @@ class TestAicContract(ProviderContract):
         assert (await provider.resolve_download(PD_ID, "best")).rendition.id == "w1686"
         smallest = await provider.resolve_download(PD_ID, "smallest")
         assert (smallest.rendition.id, smallest.suggested_ext) == ("w843", "jpg")
+
+    async def test_download_sends_the_aic_header(self, respx_mock: respx.MockRouter, tmp_path: Path) -> None:
+        """AIC's image server answers 403 to a download without ``AIC-User-Agent``."""
+
+        def image(request: httpx.Request) -> httpx.Response:
+            if "AIC-User-Agent" not in request.headers:
+                return httpx.Response(403)
+            return httpx.Response(200, content=b"\xff\xd8\xff\xe0" + b"\0" * 100, headers={"Content-Type": "image/jpeg"})
+
+        clip_id = self.details_fixture(respx_mock)
+        respx_mock.get(url__startswith="https://www.artic.edu/iiif/2/").mock(side_effect=image)
+        settings = Settings()
+        async with create_client(settings) as client:
+            http = HttpClient(client)
+            service = FootageService(Registry.load(http, settings, builtins=(AicProvider,), entry_points=lambda: ()), http, settings)
+            result = await service.download("aic", clip_id, "smallest", download_dir=tmp_path)
+        assert Path(result.path).suffix == ".jpg"
+        assert "AIC-User-Agent" not in Path(result.sidecar_path).read_text(encoding="utf-8")
 
     async def test_details_copyrighted_work_is_unknown_and_843_only(self, provider: Provider, respx_mock: respx.MockRouter) -> None:
         route_artwork(respx_mock, "28067")

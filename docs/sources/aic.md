@@ -45,10 +45,6 @@ IIIF JPEGs on `www.artic.edu`: `https://www.artic.edu/iiif/2/<image_id>/full/<w>
 not upscale; an image narrower than 843 px gets one rendition at its own width); heights are scaled from the full
 size. `full/full` answers 403, so there is no `max`.
 
-## Open items
-
-- **Downloads need the `AIC-User-Agent` header.** Verified 2026-12-21: `www.artic.edu/iiif/…` answers HTTP 403
-  (a Cloudflare challenge) to a request with only the openfootage User-Agent, and 200 when `AIC-User-Agent` is also
-  sent. The core downloader (`HttpClient.stream_download`) sends no provider headers, so `download_clip` fails for
-  this source until the core can carry a per-provider download header (for example a `DownloadTarget.headers` or
-  `ProviderInfo` field). The live test fetches the rendition with the header itself.
+Downloads need the `AIC-User-Agent` header too: `www.artic.edu/iiif/…` answers HTTP 403 (a CDN challenge) to a request
+with only the openfootage User-Agent, and 200 with it (verified 2026-12-21). The provider passes it in
+`DownloadTarget.headers`; the downloader sends it only to `www.artic.edu`.

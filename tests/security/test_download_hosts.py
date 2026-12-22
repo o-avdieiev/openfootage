@@ -4,6 +4,7 @@ import json
 import logging
 from pathlib import Path
 
+import httpx
 import pytest
 import respx
 
@@ -74,3 +75,60 @@ async def test_secrets_redacted_in_errors(tmp_path: Path, respx_mock: respx.Mock
     with pytest.raises(OpenFootageError) as exc:
         await _download(tmp_path, url=url)
     assert "s3cret" not in str(exc.value)
+
+
+HEADER = {"X-Provider-Token": "h3ader-s3cret"}
+
+
+async def _download_with_headers(root: Path, url: str = MEDIA_URL) -> DownloadResult:
+    target = make_target(url=url).model_copy(update={"headers": HEADER})
+    return await dl.download(make_http(), provider(), make_clip(), target, root=root, max_bytes=10_000)
+
+
+async def test_target_headers_are_sent_and_never_shown(
+    tmp_path: Path, respx_mock: respx.MockRouter, caplog: pytest.LogCaptureFixture
+) -> None:
+    route = respx_mock.get(MEDIA_URL).respond(200, content=MP4_BODY, headers=VIDEO)
+    caplog.set_level(logging.DEBUG)
+    result = await _download_with_headers(tmp_path)
+    assert route.calls.last.request.headers["X-Provider-Token"] == "h3ader-s3cret"
+    target = make_target().model_copy(update={"headers": HEADER})
+    shown = [repr(target), str(target), target.model_dump_json(), Path(result.sidecar_path).read_text(encoding="utf-8"), caplog.text]
+    assert not any("h3ader-s3cret" in text for text in shown)
+
+
+async def test_target_headers_follow_same_host_redirects_only(tmp_path: Path, respx_mock: respx.MockRouter) -> None:
+    same = MEDIA_URL.replace("/files/", "/moved/")
+    other = same.replace("https://", "https://cdn1.")
+    back = MEDIA_URL.replace("/files/", "/back/")
+    respx_mock.get(MEDIA_URL).respond(302, headers={"Location": same})
+    second = respx_mock.get(same).respond(302, headers={"Location": other})
+    third = respx_mock.get(other).respond(302, headers={"Location": back})
+    fourth = respx_mock.get(back).respond(200, content=MP4_BODY, headers=VIDEO)
+    await _download_with_headers(tmp_path)
+    assert second.calls.last.request.headers["X-Provider-Token"] == "h3ader-s3cret"
+    assert "X-Provider-Token" not in third.calls.last.request.headers
+    # Once another host chose the next URL, the header stays dropped, even back on the first host.
+    assert "X-Provider-Token" not in fourth.calls.last.request.headers
+
+
+async def test_target_headers_are_dropped_on_another_port(tmp_path: Path, respx_mock: respx.MockRouter) -> None:
+    other_port = MEDIA_URL.replace(".example/", ".example:8443/")
+    seen: list[tuple[int | None, bool]] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        seen.append((request.url.port, "X-Provider-Token" in request.headers))
+        if request.url.port is None:
+            return httpx.Response(302, headers={"Location": other_port})
+        return httpx.Response(200, content=MP4_BODY, headers=VIDEO)
+
+    respx_mock.route().mock(side_effect=answer)
+    await _download_with_headers(tmp_path)
+    assert seen == [(None, True), (8443, False)]
+
+
+async def test_target_headers_absent_from_errors(tmp_path: Path, respx_mock: respx.MockRouter) -> None:
+    respx_mock.get(MEDIA_URL).respond(403)
+    with pytest.raises(OpenFootageError) as exc:
+        await _download_with_headers(tmp_path)
+    assert "h3ader-s3cret" not in str(exc.value)

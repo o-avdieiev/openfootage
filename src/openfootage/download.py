@@ -290,7 +290,9 @@ async def _stream_to(
     too_large = OpenFootageError(ErrorCode.DOWNLOAD_TOO_LARGE, source=source, max_bytes=max_bytes)
     head = b""
     total = 0
-    async with http.stream_download(source, politeness, target.url, allowed_suffixes=info.download_host_suffixes) as response:
+    async with http.stream_download(
+        source, politeness, target.url, allowed_suffixes=info.download_host_suffixes, headers=target.headers
+    ) as response:
         allowed, mime = _content_type_allowed(response.headers.get("Content-Type"), media_type)
         if not allowed:
             raise OpenFootageError(ErrorCode.DOWNLOAD_BAD_CONTENT, source=source, detail=f"the server sent '{mime}'")
