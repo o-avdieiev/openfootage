@@ -1,0 +1,92 @@
+{
+  "note": "synthetic variant of guvv7htb: pdm on the image location, cc-by on the presentation location; conflicting licences give unknown",
+  "input": {
+    "locations": [
+      {
+        "url": "https://iiif.wellcomecollection.org/image/b12037424_0002.jp2/info.json",
+        "license": {
+          "id": "pdm",
+          "type": "License",
+          "label": "Public Domain Mark",
+          "url": "https://creativecommons.org/share-your-work/public-domain/pdm/"
+        },
+        "accessConditions": [
+          {
+            "method": {
+              "id": "view-online",
+              "type": "AccessMethod",
+              "label": "View online"
+            },
+            "status": {
+              "id": "open",
+              "type": "AccessStatus",
+              "label": "Open"
+            },
+            "type": "AccessCondition"
+          }
+        ],
+        "locationType": {
+          "id": "iiif-image",
+          "type": "LocationType",
+          "label": "IIIF Image API"
+        },
+        "type": "DigitalLocation"
+      },
+      {
+        "url": "https://iiif.wellcomecollection.org/presentation/v2/b12037424",
+        "license": {
+          "id": "cc-by",
+          "type": "License",
+          "label": "Attribution 4.0 International (CC BY 4.0)",
+          "url": "http://creativecommons.org/licenses/by/4.0/"
+        },
+        "accessConditions": [
+          {
+            "method": {
+              "id": "view-online",
+              "type": "AccessMethod",
+              "label": "View online"
+            },
+            "status": {
+              "id": "open",
+              "type": "AccessStatus",
+              "label": "Open"
+            },
+            "type": "AccessCondition"
+          }
+        ],
+        "locationType": {
+          "id": "iiif-presentation",
+          "type": "LocationType",
+          "label": "IIIF Presentation API"
+        },
+        "type": "DigitalLocation"
+      }
+    ],
+    "source": {
+      "id": "jcu8c8vv",
+      "title": "An anatomy lesson. Oil painting.",
+      "type": "Work",
+      "contributors": []
+    },
+    "aspectRatio": 0.8325,
+    "id": "guvv7htb",
+    "type": "Image"
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-unknown",
+    "url": null,
+    "version": null,
+    "basis": "unknown",
+    "confidence": "unknown",
+    "commercial_use": null,
+    "derivatives_allowed": null,
+    "attribution_required": null,
+    "share_alike": null,
+    "jurisdiction_note": null,
+    "caveats": [],
+    "attribution_text": "\"An anatomy lesson. Oil painting.\" — Wellcome Collection, https://wellcomecollection.org/works/jcu8c8vv/images?id=guvv7htb (license unknown; verify before use)",
+    "alternatives": [],
+    "source_statement": "conflicting licences on the image's locations"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "note": "synthetic: search_page.json hit 2, is_ai_generated true",
+  "input": {
+    "id": "Xr7Ab2Cd9Q",
+    "created_at": "2024-03-12T08:55:42.710Z",
+    "updated_at": "2024-03-12T08:55:42.710Z",
+    "title": "Foggy Forest Road at Dawn",
+    "poster": "https://storage.coverr.co/p/Hd83Jks02LxQpw71ZaQ0vNa1MmPq88sT",
+    "thumbnail": "https://storage.coverr.co/t/Hd83Jks02LxQpw71ZaQ0vNa1MmPq88sT",
+    "description": "A drone flies over a misty road in a pine forest",
+    "is_vertical": true,
+    "tags": [
+      "synthetic"
+    ],
+    "downloads": 4,
+    "views": 1,
+    "published_at": "2024-03-15T09:27:18.578Z",
+    "aspect_ratio": "9:16",
+    "duration": 9.5,
+    "max_height": 1920,
+    "max_width": 1080,
+    "is_premium": false,
+    "is_ai_generated": true
+  },
+  "expected": {
+    "id": "LicenseRef-openfootage-coverr-license",
+    "url": "https://coverr.co/license",
+    "version": null,
+    "basis": "platform-license",
+    "confidence": "source-default",
+    "commercial_use": true,
+    "derivatives_allowed": true,
+    "attribution_required": true,
+    "share_alike": false,
+    "jurisdiction_note": null,
+    "caveats": [
+      "ai_generated",
+      "no_endorsement",
+      "publicity_likeness",
+      "trademark_insignia"
+    ],
+    "attribution_text": "\"Foggy Forest Road at Dawn\" — video by Coverr (https://coverr.co) (Coverr License). Source: https://coverr.co/videos/Xr7Ab2Cd9Q",
+    "alternatives": [],
+    "source_statement": "Coverr License: free for commercial use; free API tier: one 'Videos by Coverr (coverr.co)' credit per post (description, not on screen); no resale or re-upload as-is; no Content ID claims; no competing library; no AI training."
+  }
+}

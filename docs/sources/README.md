@@ -17,6 +17,10 @@ One page per source: terms of use, rate limits (with links), search and license 
 | `openverse` | [Openverse](openverse.md) | on with `OPENFOOTAGE_OPENVERSE_CLIENT_ID` and `OPENFOOTAGE_OPENVERSE_CLIENT_SECRET` | page | 20 / 240 | `live.staticflickr.com`, `d1lfxha3ugu3d4.cloudfront.net` | Images only; registered OAuth client (anonymous: 10 searches a day); per-item CC licences, uploader-asserted except institutional sources. |
 | `unsplash` | [Unsplash](unsplash.md) | on with `OPENFOOTAGE_UNSPLASH_API_KEY` | page | 30 / none documented | `images.unsplash.com` | Images only; Unsplash License (Unsplash+ → unknown); every download triggers the tracking endpoint. Built from the API docs, not yet verified live. |
 | `smithsonian` | [Smithsonian Open Access](smithsonian.md) | on with `OPENFOOTAGE_SMITHSONIAN_API_KEY` | offset | 100 / 10,000 (assumed) | `ids.si.edu` | Images only; CC0 items only (`media_usage:CC0` upstream; record and image must both be CC0); api.data.gov key, 1,000 requests per hour. |
+| `aic` | [Art Institute of Chicago](aic.md) | on | page | 100 / 1,000 | `www.artic.edu` | Images only; public-domain works (CC0 images) only; IIIF up to 1686 px. Downloads need the `AIC-User-Agent` header (core support pending). |
+| `cleveland` | [Cleveland Museum of Art](cleveland.md) | on | offset | 100 / none seen | `openaccess-cdn.clevelandart.org` | Images only; CC0 works only; print JPEG ~3400 px, TIFF masters by explicit id. |
+| `wellcome` | [Wellcome Collection](wellcome.md) | on | page | 100 / 10,000 | `iiif.wellcomecollection.org` | Images only; per-image licence (PDM, CC0, CC BY; NC and in-copyright hidden); IIIF sizes from `info.json`. |
+| `coverr` | [Coverr](coverr.md) | on with `OPENFOOTAGE_COVERR_API_KEY` | page | 50 (unverified) / none documented | `storage.coverr.co` | Video only; Coverr License; free API tier needs one credit link per post (episode description); premium/sponsored items unknown. Built from the docs, not yet verified live. |
 
 The license rules for every source are summarised in [licensing-model.md](../licensing-model.md#per-source-mapping).
 

@@ -1,0 +1,73 @@
+{
+  "locations": [
+    {
+      "url": "https://iiif.wellcomecollection.org/image/b12037424_0002.jp2/info.json",
+      "license": {
+        "id": "pdm",
+        "type": "License",
+        "label": "Public Domain Mark",
+        "url": "https://creativecommons.org/share-your-work/public-domain/pdm/"
+      },
+      "accessConditions": [
+        {
+          "method": {
+            "id": "view-online",
+            "type": "AccessMethod",
+            "label": "View online"
+          },
+          "status": {
+            "id": "open",
+            "type": "AccessStatus",
+            "label": "Open"
+          },
+          "type": "AccessCondition"
+        }
+      ],
+      "locationType": {
+        "id": "iiif-image",
+        "type": "LocationType",
+        "label": "IIIF Image API"
+      },
+      "type": "DigitalLocation"
+    },
+    {
+      "url": "https://iiif.wellcomecollection.org/presentation/v2/b12037424",
+      "license": {
+        "id": "pdm",
+        "type": "License",
+        "label": "Public Domain Mark",
+        "url": "https://creativecommons.org/share-your-work/public-domain/pdm/"
+      },
+      "accessConditions": [
+        {
+          "method": {
+            "id": "view-online",
+            "type": "AccessMethod",
+            "label": "View online"
+          },
+          "status": {
+            "id": "open",
+            "type": "AccessStatus",
+            "label": "Open"
+          },
+          "type": "AccessCondition"
+        }
+      ],
+      "locationType": {
+        "id": "iiif-presentation",
+        "type": "LocationType",
+        "label": "IIIF Presentation API"
+      },
+      "type": "DigitalLocation"
+    }
+  ],
+  "source": {
+    "id": "jcu8c8vv",
+    "title": "An anatomy lesson. Oil painting.",
+    "type": "Work",
+    "contributors": []
+  },
+  "aspectRatio": 0.8325,
+  "id": "guvv7htb",
+  "type": "Image"
+}

@@ -1,0 +1,66 @@
+{
+  "locations": [
+    {
+      "url": "https://iiif.wellcomecollection.org/image/A0000412/info.json",
+      "credit": "Royal Veterinary College",
+      "license": {
+        "id": "cc-by-nc",
+        "type": "License",
+        "label": "Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+        "url": "https://creativecommons.org/licenses/by-nc/4.0/"
+      },
+      "accessConditions": [
+        {
+          "method": {
+            "id": "view-online",
+            "type": "AccessMethod",
+            "label": "View online"
+          },
+          "status": {
+            "id": "open",
+            "type": "AccessStatus",
+            "label": "Open"
+          },
+          "type": "AccessCondition"
+        }
+      ],
+      "locationType": {
+        "id": "iiif-image",
+        "type": "LocationType",
+        "label": "IIIF Image API"
+      },
+      "type": "DigitalLocation"
+    }
+  ],
+  "source": {
+    "id": "zaqes3gr",
+    "title": "Drawing: detailed anatomy horse's forelimb",
+    "type": "Work",
+    "contributors": [
+      {
+        "agent": {
+          "id": "rwt7whcb",
+          "label": "ROYAL VETERINARY COLLEGE",
+          "identifiers": [
+            {
+              "value": "royal veterinary college",
+              "type": "Identifier",
+              "identifierType": {
+                "id": "label-derived",
+                "type": "IdentifierType",
+                "label": "Identifier derived from the label of the referent"
+              }
+            }
+          ],
+          "type": "Agent"
+        },
+        "roles": [],
+        "primary": true,
+        "type": "Contributor"
+      }
+    ]
+  },
+  "aspectRatio": 1.509433962264151,
+  "id": "cbdf9m75",
+  "type": "Image"
+}
